@@ -56,6 +56,13 @@ public final class MedalAttributeHandler {
         }
         for (Map.Entry<Attribute, Double> entry : totals.entrySet()) {
             Attribute attribute = entry.getKey();
+            double amount = entry.getValue();
+            // TAA 的 reload_time 是“装填时间倍率”（数值越大换弹越慢），
+            // 配置里的 reward 语义是“换弹速度加成”，这里转换成等价的时间倍率修饰值。
+            ResourceLocation attributeId = ForgeRegistries.ATTRIBUTES.getKey(attribute);
+            if (TaaAttributes.RELOAD_TIME.equals(attributeId)) {
+                amount = 1.0D / (1.0D + amount) - 1.0D;
+            }
             AttributeInstance instance = player.getAttribute(attribute);
             if (instance == null) {
                 continue;
@@ -63,7 +70,7 @@ public final class MedalAttributeHandler {
             UUID modifierUuid = modifierUuid(medalUuid, attribute);
             if (instance.getModifier(modifierUuid) == null) {
                 AttributeModifier modifier = new AttributeModifier(modifierUuid,
-                        "TaczMedal " + attribute.getDescriptionId(), entry.getValue(),
+                        "TaczMedal " + attribute.getDescriptionId(), amount,
                         AttributeModifier.Operation.ADDITION);
                 instance.addTransientModifier(modifier);
             }

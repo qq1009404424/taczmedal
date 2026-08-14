@@ -27,7 +27,7 @@ public final class TaaAttributes {
     public static final ResourceLocation DAMAGE_LAUNCHER = rl("bullet_gundamage_launcher");
     /** 弹匣容量加成，默认值 1.0，0.05 = +5%（对当前手持枪械生效）。 */
     public static final ResourceLocation MAGAZINE_CAPACITY = rl("magazine_capacity");
-    /** 换弹速度加成，默认值 1.0，0.05 = +5%（对当前手持枪械生效，方向以 TAA 计算为准）。 */
+    /** 装填时间倍率：数值越大换弹越慢（TAA 按时间倍率计算）；本模组配置的“换弹速度加成”在应用时自动取倒数。 */
     public static final ResourceLocation RELOAD_TIME = rl("reload_time");
     /** 护甲穿透加成，默认值 1.0，0.05 = +5%（倍率语义，以 TAA 计算为准）。 */
     public static final ResourceLocation ARMOR_IGNORE = rl("armor_ignore");
