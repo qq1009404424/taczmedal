@@ -28,7 +28,7 @@ public final class CurioSlotEvents {
             MedalAttributeHandler.removeAll(player, from);
         }
         if (MedalItem.isMedal(to)) {
-            MedalAttributeHandler.applyAll(player, to);
+            MedalAttributeHandler.applyAll(player, to, MedalAttributeHandler.currentGunType(player));
         }
     }
 }

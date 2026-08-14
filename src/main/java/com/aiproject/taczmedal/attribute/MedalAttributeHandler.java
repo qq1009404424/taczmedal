@@ -1,9 +1,13 @@
 package com.aiproject.taczmedal.attribute;
 
 import com.aiproject.taczmedal.item.MedalItem;
+import com.aiproject.taczmedal.item.MedalType;
 import com.aiproject.taczmedal.quest.MedalQuests;
 import com.aiproject.taczmedal.quest.QuestDef;
 import com.aiproject.taczmedal.quest.QuestProgress;
+import com.tacz.guns.api.item.IGun;
+import com.tacz.guns.resource.CommonAssetsManager;
+import com.tacz.guns.resource.index.CommonGunIndex;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -20,15 +24,24 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Applies and removes TAA attribute modifiers for a medal. Modifiers are keyed by the
- * medal's own UUID so they can always be removed completely when the medal is unequipped.
+ * Applies and removes TAA attribute modifiers for a medal. A medal's bonuses are only
+ * active while the player holds the matching gun type, and modifiers are keyed by the
+ * medal's own UUID so they can always be removed completely when unequipped.
  */
 public final class MedalAttributeHandler {
     private MedalAttributeHandler() {
     }
 
     public static void applyAll(ServerPlayer player, ItemStack stack) {
+        applyAll(player, stack, currentGunType(player));
+    }
+
+    public static void applyAll(ServerPlayer player, ItemStack stack, MedalType activeType) {
         if (player.level().isClientSide || !(stack.getItem() instanceof MedalItem medal)) {
+            return;
+        }
+        // Bonuses are restricted to the matching gun type: only apply while that gun is held.
+        if (activeType == null || medal.getMedalType() != activeType) {
             return;
         }
         UUID medalUuid = MedalItem.getOrCreateUuid(stack);
@@ -91,6 +104,21 @@ public final class MedalAttributeHandler {
                 }
             }
         });
+    }
+
+    /** Returns the medal type of the gun currently held in the main hand, or null. */
+    public static MedalType currentGunType(ServerPlayer player) {
+        ItemStack stack = player.getMainHandItem();
+        IGun gun = IGun.getIGunOrNull(stack);
+        if (gun == null) {
+            return null;
+        }
+        try {
+            CommonGunIndex index = CommonAssetsManager.getInstance().getGunIndex(gun.getGunId(stack));
+            return index == null ? null : MedalType.fromGunType(index.getType());
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
     private static UUID modifierUuid(UUID medalUuid, Attribute attribute) {
