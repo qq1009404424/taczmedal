@@ -68,6 +68,7 @@
   "tooltip.taczmedal.hidden_no_ammo": "有 %s%% 概率不消耗子弹。",
   "tooltip.taczmedal.hidden_move": "持枪移动速度+50%。",
   "message.taczmedal.quest_completed": "恭喜完成【%s】的【%s】，奖励已发放。",
+  "message.taczmedal.converted": "已将基础勋章转换为%s",
   "message.taczmedal.reward_applied": "奖励已应用",
   "message.taczmedal.reload_success": "勋章配置与属性已重新应用",
   "message.taczmedal.reload_fail": "勋章属性重新应用失败，详见日志",
