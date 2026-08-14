@@ -9,24 +9,42 @@ import java.util.List;
 
 /** Attribute ids registered by TaczAttributeAdd (namespace {@code taa}). */
 public final class TaaAttributes {
+    /** 通用枪械伤害加成（对所有枪械生效），默认值 1.0，0.05 = +5%。 */
     public static final ResourceLocation DAMAGE = rl("bullet_gundamage");
+    /** 手枪专属伤害加成，默认值 1.0，0.05 = +5%（仅手枪子弹伤害）。 */
     public static final ResourceLocation DAMAGE_PISTOL = rl("bullet_gundamage_pistol");
+    /** 步枪专属伤害加成，默认值 1.0，0.05 = +5%（仅步枪子弹伤害）。 */
     public static final ResourceLocation DAMAGE_RIFLE = rl("bullet_gundamage_rifle");
+    /** 霰弹枪专属伤害加成，默认值 1.0，0.05 = +5%（仅霰弹枪子弹伤害）。 */
     public static final ResourceLocation DAMAGE_SHOTGUN = rl("bullet_gundamage_shotgun");
+    /** 狙击枪专属伤害加成，默认值 1.0，0.05 = +5%（仅狙击枪子弹伤害）。 */
     public static final ResourceLocation DAMAGE_SNIPER = rl("bullet_gundamage_sniper");
+    /** 冲锋枪专属伤害加成，默认值 1.0，0.05 = +5%（仅冲锋枪子弹伤害）。 */
     public static final ResourceLocation DAMAGE_SMG = rl("bullet_gundamage_smg");
+    /** 轻机枪专属伤害加成，默认值 1.0，0.05 = +5%（仅轻机枪子弹伤害）。 */
     public static final ResourceLocation DAMAGE_LMG = rl("bullet_gundamage_lmg");
+    /** 发射器专属伤害加成，默认值 1.0，0.05 = +5%（仅发射器爆炸/火箭伤害）。 */
     public static final ResourceLocation DAMAGE_LAUNCHER = rl("bullet_gundamage_launcher");
+    /** 弹匣容量加成，默认值 1.0，0.05 = +5%（对当前手持枪械生效）。 */
     public static final ResourceLocation MAGAZINE_CAPACITY = rl("magazine_capacity");
+    /** 换弹速度加成，默认值 1.0，0.05 = +5%（对当前手持枪械生效，方向以 TAA 计算为准）。 */
     public static final ResourceLocation RELOAD_TIME = rl("reload_time");
+    /** 护甲穿透加成，默认值 1.0，0.05 = +5%（倍率语义，以 TAA 计算为准）。 */
     public static final ResourceLocation ARMOR_IGNORE = rl("armor_ignore");
+    /** 持枪移动速度加成，默认值 1.0，0.05 = +5%（手持枪械时影响玩家移速）。 */
     public static final ResourceLocation MOVE_SPEED = rl("move_speed");
+    /** 爆头倍率加成，默认值 1.0，0.05 = +5%（提升爆头伤害倍率）。 */
     public static final ResourceLocation HEADSHOT_MULTIPLIER = rl("headshot_multiplier");
+    /** 有效射程加成，默认值 1.0，0.05 = +5%（提升枪械最大有效射击距离）。 */
     public static final ResourceLocation EFFECTIVE_RANGE = rl("effective_range");
+    /** 后坐力降低加成，默认值 1.0，0.05 = +5%（数值越大后坐力越小）。 */
     public static final ResourceLocation RECOIL = rl("recoil");
+    /** 爆炸半径加成，默认值 1.0，0.05 = +5%（仅爆炸类枪械生效）。 */
     public static final ResourceLocation EXPLOSION_RADIUS = rl("explosion_radius");
+    /** 爆炸伤害加成，默认值 1.0，0.05 = +5%（仅爆炸类枪械生效）。 */
     public static final ResourceLocation EXPLOSION_DAMAGE = rl("explosion_damage");
 
+    /** 本模组会应用/移除的全部 TAA 属性列表，用于卸载勋章时按列表清理修饰符。 */
     public static final List<ResourceLocation> ALL = List.of(
             DAMAGE, DAMAGE_PISTOL, DAMAGE_RIFLE, DAMAGE_SHOTGUN, DAMAGE_SNIPER, DAMAGE_SMG,
             DAMAGE_LMG, DAMAGE_LAUNCHER, MAGAZINE_CAPACITY, RELOAD_TIME, ARMOR_IGNORE, MOVE_SPEED,
@@ -35,6 +53,7 @@ public final class TaaAttributes {
     private TaaAttributes() {
     }
 
+    /** 按 ResourceLocation 获取已注册的 TAA 属性；未安装/缺失时返回 null 并记录警告。 */
     public static Attribute get(ResourceLocation id) {
         if (id == null) {
             return null;
