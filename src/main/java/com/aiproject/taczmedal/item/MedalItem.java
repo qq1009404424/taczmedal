@@ -73,74 +73,101 @@ public class MedalItem extends Item implements ICurioItem {
                                 TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
         MutableComponent gunType = Component.translatable("medaltype.taczmedal." + medalType.getTypeId());
-        tooltip.add(Component.translatable("tooltip.taczmedal.gun_type", gunType)
-                .withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.taczmedal.type_label").withStyle(ChatFormatting.GOLD)
+                .append(gunType.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)));
 
+        List<QuestDef> quests = MedalQuests.defsFor(medalType);
         boolean allCompleted = true;
-        boolean firstQuest = true;
-        for (QuestDef quest : MedalQuests.defsFor(medalType)) {
-            if (!quest.enabled()) {
-                continue;
-            }
-            if (!firstQuest) {
-                tooltip.add(Component.empty());
-            }
-            firstQuest = false;
-            boolean completed = QuestProgress.isCompleted(stack, quest.id());
-            if (!completed) {
+        for (QuestDef quest : quests) {
+            if (quest.enabled() && !QuestProgress.isCompleted(stack, quest.id())) {
                 allCompleted = false;
-            }
-            int progress = QuestProgress.get(stack, quest.id());
-            MutableComponent questLine = Component.literal("")
-                    .append(Component.literal("★").withStyle(ChatFormatting.GOLD))
-                    .append(Component.translatable(quest.nameKey()).withStyle(ChatFormatting.GOLD))
-                    .append(Component.literal("：").withStyle(ChatFormatting.GOLD))
-                    .append(Component.translatable(descriptionKey(quest.kind()), gunType)
-                            .withStyle(ChatFormatting.GOLD));
-            if (completed) {
-                questLine.append(Component.translatable("tooltip.taczmedal.progress_done")
-                        .withStyle(ChatFormatting.GREEN));
-            } else {
-                questLine.append(Component.literal(" (" + progress + "/" + quest.target() + ")")
-                        .withStyle(ChatFormatting.WHITE));
-            }
-            tooltip.add(questLine);
-
-            if (completed) {
-                int percent = (int) Math.round(quest.reward() * 100.0D);
-                tooltip.add(Component.literal("  -- ").withStyle(ChatFormatting.GOLD)
-                        .append(Component.translatable(rewardKey(quest.attributeId()), percent)
-                                .withStyle(ChatFormatting.GOLD)));
+                break;
             }
         }
 
+        ChatFormatting[] goldBold = new ChatFormatting[]{ChatFormatting.GOLD, ChatFormatting.BOLD};
+        tooltip.add(Component.translatable("tooltip.taczmedal.unlock_header").withStyle(goldBold));
+
+        tooltip.add(Component.literal("  ")
+                .append(Component.translatable("tooltip.taczmedal.common_header").withStyle(ChatFormatting.GOLD))
+                .append(questEntries(stack, quests, true)));
+        tooltip.add(Component.literal("  ")
+                .append(Component.translatable("tooltip.taczmedal.exclusive_header").withStyle(ChatFormatting.GOLD))
+                .append(questEntries(stack, quests, false)));
+
         if (allCompleted) {
-            tooltip.add(Component.empty());
-            ChatFormatting[] goldBold = new ChatFormatting[]{ChatFormatting.GOLD, ChatFormatting.BOLD};
-            tooltip.add(Component.literal("★")
-                    .append(Component.translatable("tooltip.taczmedal.hidden_title").withStyle(goldBold)));
-            ChatFormatting[] gold = new ChatFormatting[]{ChatFormatting.GOLD};
-            tooltip.add(Component.literal("  -- ").withStyle(gold)
-                    .append(Component.translatable("tooltip.taczmedal.hidden_auto").withStyle(gold)));
-            int luck = clientLuck();
-            double chance = Math.max(0.0D, Math.min(0.9D, 0.2D + luck * 0.01D));
-            int chancePercent = (int) Math.round(chance * 100.0D);
-            tooltip.add(Component.literal("  -- ").withStyle(gold)
-                    .append(Component.translatable("tooltip.taczmedal.hidden_no_ammo", chancePercent)
-                            .withStyle(gold)));
-            tooltip.add(Component.literal("  -- ").withStyle(gold)
-                    .append(Component.translatable("tooltip.taczmedal.hidden_move").withStyle(gold)));
+            tooltip.add(Component.literal("  ")
+                    .append(Component.translatable("tooltip.taczmedal.hidden_task")
+                            .withStyle(ChatFormatting.GOLD)));
+        }
+
+        List<Component> unlocked = unlockedAttributes(stack, quests);
+        if (!unlocked.isEmpty()) {
+            tooltip.add(Component.translatable("tooltip.taczmedal.unlocked_header").withStyle(goldBold));
+            for (Component attribute : unlocked) {
+                tooltip.add(Component.literal("  -- ").withStyle(ChatFormatting.BLUE)
+                        .append(attribute.copy().withStyle(ChatFormatting.BLUE)));
+            }
         }
     }
 
-    private static String descriptionKey(QuestKind kind) {
-        return switch (kind) {
-            case COMMON_HIT -> "questdesc.taczmedal.hit";
-            case COMMON_FIRE -> "questdesc.taczmedal.fire";
-            case COMMON_KILL -> "questdesc.taczmedal.kill";
-            case COMMON_RELOAD -> "questdesc.taczmedal.reload";
-            default -> "questdesc.taczmedal." + kind.name().toLowerCase(Locale.ROOT);
-        };
+    private static MutableComponent questEntries(ItemStack stack, List<QuestDef> quests, boolean common) {
+        MutableComponent line = Component.literal("");
+        boolean first = true;
+        for (QuestDef quest : quests) {
+            if (!quest.enabled() || quest.isCommon() != common) {
+                continue;
+            }
+            if (!first) {
+                line.append(Component.literal("，").withStyle(ChatFormatting.GRAY));
+            }
+            first = false;
+            line.append(questEntry(stack, quest));
+        }
+        return line;
+    }
+
+    private static MutableComponent questEntry(ItemStack stack, QuestDef quest) {
+        boolean completed = QuestProgress.isCompleted(stack, quest.id());
+        ChatFormatting color = completed ? ChatFormatting.GOLD : ChatFormatting.GRAY;
+        MutableComponent entry = Component.literal("[").withStyle(color)
+                .append(Component.translatable(quest.nameKey()).withStyle(color));
+        if (completed) {
+            entry.append(Component.translatable("tooltip.taczmedal.progress_done")
+                    .withStyle(ChatFormatting.GREEN));
+        } else {
+            int progress = QuestProgress.get(stack, quest.id());
+            entry.append(Component.literal("(" + progress + "/" + quest.target() + ")")
+                    .withStyle(color));
+        }
+        return entry.append(Component.literal("]").withStyle(color));
+    }
+
+    private static List<Component> unlockedAttributes(ItemStack stack, List<QuestDef> quests) {
+        List<Component> attributes = new java.util.ArrayList<>();
+        for (QuestDef quest : quests) {
+            if (!quest.enabled() || !QuestProgress.isCompleted(stack, quest.id())) {
+                continue;
+            }
+            int percent = (int) Math.round(quest.reward() * 100.0D);
+            attributes.add(Component.translatable(rewardKey(quest.attributeId()), percent));
+        }
+        boolean allCompleted = true;
+        for (QuestDef quest : quests) {
+            if (quest.enabled() && !QuestProgress.isCompleted(stack, quest.id())) {
+                allCompleted = false;
+                break;
+            }
+        }
+        if (allCompleted) {
+            attributes.add(Component.translatable("tooltip.taczmedal.hidden_auto"));
+            int luck = clientLuck();
+            double chance = Math.max(0.0D, Math.min(0.9D, 0.2D + luck * 0.01D));
+            int chancePercent = (int) Math.round(chance * 100.0D);
+            attributes.add(Component.translatable("tooltip.taczmedal.hidden_no_ammo", chancePercent));
+            attributes.add(Component.translatable("tooltip.taczmedal.hidden_move"));
+        }
+        return attributes;
     }
 
     private static String rewardKey(String attributeId) {
