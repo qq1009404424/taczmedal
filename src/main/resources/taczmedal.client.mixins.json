@@ -4,7 +4,10 @@
   "package": "com.aiproject.taczmedal.mixin",
   "compatibilityLevel": "JAVA_17",
   "refmap": "taczmedal.refmap.json",
-  "client": [],
+  "client": [
+    "ShootKeyMixin",
+    "LocalPlayerShootMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

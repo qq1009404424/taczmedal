@@ -2,6 +2,8 @@ package com.aiproject.taczmedal.mixin;
 
 import com.aiproject.taczmedal.hidden.HiddenRewards;
 import com.aiproject.taczmedal.util.ShooterContextHolder;
+import com.tacz.guns.api.item.IGun;
+import com.tacz.guns.api.item.gun.FireMode;
 import com.tacz.guns.entity.shooter.LivingEntityShoot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -10,6 +12,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -39,5 +42,19 @@ public abstract class LivingEntityShootMixin {
         if (HiddenRewards.isActiveForHeldGun(shooter) && HiddenRewards.noAmmoRoll(shooter)) {
             ci.cancel();
         }
+    }
+
+    /**
+     * 强制自动模式只在服务端“射击冷却计算”中把火控视为 AUTO，
+     * 不修改枪械 NBT 的开火模式。
+     */
+    @Redirect(method = "getShootCoolDown(J)J",
+            at = @At(value = "INVOKE",
+                    target = "Lcom/tacz/guns/api/item/IGun;getFireMode(Lnet/minecraft/world/item/ItemStack;)Lcom/tacz/guns/api/item/gun/FireMode;"))
+    private FireMode taczmedal$autoFireModeForCooldown(IGun iGun, ItemStack stack) {
+        if (HiddenRewards.isActiveForGun(shooter, stack)) {
+            return FireMode.AUTO;
+        }
+        return iGun.getFireMode(stack);
     }
 }
