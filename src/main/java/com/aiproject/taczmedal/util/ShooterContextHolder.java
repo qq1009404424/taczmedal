@@ -1,4 +1,4 @@
-package com.aiproject.taczmedal.mixin;
+package com.aiproject.taczmedal.util;
 
 import net.minecraft.world.entity.LivingEntity;
 

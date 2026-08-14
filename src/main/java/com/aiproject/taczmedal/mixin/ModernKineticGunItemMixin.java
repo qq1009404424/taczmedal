@@ -1,6 +1,7 @@
 package com.aiproject.taczmedal.mixin;
 
 import com.aiproject.taczmedal.hidden.HiddenRewards;
+import com.aiproject.taczmedal.util.ShooterContextHolder;
 import com.tacz.guns.api.item.gun.FireMode;
 import com.tacz.guns.api.item.nbt.GunItemDataAccessor;
 import com.tacz.guns.item.ModernKineticGunItem;

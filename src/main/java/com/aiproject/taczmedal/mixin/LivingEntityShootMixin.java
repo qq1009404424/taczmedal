@@ -1,6 +1,7 @@
 package com.aiproject.taczmedal.mixin;
 
 import com.aiproject.taczmedal.hidden.HiddenRewards;
+import com.aiproject.taczmedal.util.ShooterContextHolder;
 import com.tacz.guns.entity.shooter.LivingEntityShoot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
