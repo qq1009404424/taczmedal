@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "taczmedal:medal_pistol",
+    "taczmedal:medal_rifle",
+    "taczmedal:medal_shotgun",
+    "taczmedal:medal_sniper",
+    "taczmedal:medal_smg",
+    "taczmedal:medal_lmg",
+    "taczmedal:medal_launcher"
+  ]
+}

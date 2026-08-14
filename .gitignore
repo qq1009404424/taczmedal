@@ -1,0 +1,13 @@
+# Gradle / IDE
+.gradle/
+build/
+.idea/
+*.iml
+
+# Game run directories
+run/
+logs/
+crash-reports/
+
+# Local archives must never be used as dependencies (all prerequisites come from Maven)
+libs/

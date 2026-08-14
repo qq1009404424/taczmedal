@@ -1,0 +1,34 @@
+package com.aiproject.taczmedal.curio;
+
+import com.aiproject.taczmedal.TaczMedalMod;
+import com.aiproject.taczmedal.attribute.MedalAttributeHandler;
+import com.aiproject.taczmedal.item.MedalItem;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import top.theillusivec4.curios.api.event.CurioChangeEvent;
+
+@Mod.EventBusSubscriber(modid = TaczMedalMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+public final class CurioSlotEvents {
+    public static final String SLOT_ID = "medal";
+
+    private CurioSlotEvents() {
+    }
+
+    @SubscribeEvent
+    public static void onCurioChange(CurioChangeEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !SLOT_ID.equals(event.getIdentifier())) {
+            return;
+        }
+        ItemStack from = event.getFrom();
+        ItemStack to = event.getTo();
+        // Always remove first, then apply: guarantees no leftover modifiers when swapping medals.
+        if (MedalItem.isMedal(from)) {
+            MedalAttributeHandler.removeAll(player, from);
+        }
+        if (MedalItem.isMedal(to)) {
+            MedalAttributeHandler.applyAll(player, to);
+        }
+    }
+}
