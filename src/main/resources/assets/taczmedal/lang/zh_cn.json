@@ -22,6 +22,7 @@
   "tooltip.taczmedal.hidden_task": "隐藏任务：完成全部任务。",
   "tooltip.taczmedal.unlocked_header": "已解锁属性：",
   "tooltip.taczmedal.shift_hint": "按住Shift显示任务目标",
+  "tooltip.taczmedal.reward_label": "奖励：",
   "questdesc.taczmedal.hit": "用%s命中目标",
   "questdesc.taczmedal.fire": "用%s开火",
   "questdesc.taczmedal.kill": "用%s击杀目标",

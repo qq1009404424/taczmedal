@@ -22,6 +22,7 @@
   "tooltip.taczmedal.hidden_task": "Hidden Quest: Complete all quests.",
   "tooltip.taczmedal.unlocked_header": "Unlocked Attributes:",
   "tooltip.taczmedal.shift_hint": "Hold Shift to show quest objectives",
+  "tooltip.taczmedal.reward_label": "Reward: ",
   "questdesc.taczmedal.hit": "Hit targets with %s",
   "questdesc.taczmedal.fire": "Fire with %s",
   "questdesc.taczmedal.kill": "Kill targets with %s",

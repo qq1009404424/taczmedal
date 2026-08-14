@@ -131,6 +131,10 @@ public class MedalItem extends Item implements ICurioItem {
                             .withStyle(ChatFormatting.WHITE));
                 }
                 tooltip.add(detail);
+                int percent = (int) Math.round(quest.reward() * 100.0D);
+                tooltip.add(Component.literal("  奖励：").withStyle(ChatFormatting.GRAY)
+                        .append(Component.translatable(rewardKey(quest.attributeId()), percent)
+                                .withStyle(ChatFormatting.GRAY)));
             }
         } else {
             tooltip.add(Component.translatable("tooltip.taczmedal.shift_hint")
