@@ -22,6 +22,6 @@ public final class TaczMedalMod {
         ModItems.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
         ResourceManager.registerExportResource(TaczMedalMod.class, "/assets/taczmedal/tacz_pack");
-        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, MedalConfig.SPEC);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, MedalConfig.SPEC);
     }
 }

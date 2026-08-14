@@ -217,7 +217,7 @@ taczmedal:
 
 ## 7. 配置设计
 
-- 使用 Forge 原生 TOML 配置（`ForgeConfigSpec`），文件生成在 `config/taczmedal-server.toml`。
+- 使用 Forge 原生 TOML 配置（`ForgeConfigSpec`，COMMON 类型），文件生成在外层 `config/taczmedal-common.toml`（不随存档）。
 - 游戏内直接配置：Mods 界面 → TaczMedal → Config，所有数值无需改文件、无需重启即可修改（服务端配置，服务端生效）。
 - 结构：每种勋章一个分组，每组包含 `enabled` 开关，以及每个任务（通用 4 个 + 专属）的：
   - `enabled`：任务开关；
