@@ -19,9 +19,9 @@ public final class ModItems {
 
     private static final Map<MedalType, RegistryObject<Item>> MEDALS = new EnumMap<>(MedalType.class);
 
-    /** 基础勋章：纯合成材料，不继承任何勋章逻辑，也不能放入 Curios 勋章槽。 */
+    /** 基础勋章：纯合成材料，不继承任何勋章逻辑，也不能放入 Curios 勋章槽，堆叠数量固定为 1。 */
     public static final RegistryObject<Item> BASIC_MEDAL = ITEMS.register("basic_medal",
-            () -> new Item(new Item.Properties().stacksTo(64)));
+            () -> new Item(new Item.Properties().stacksTo(1)));
 
     static {
         for (MedalType type : MedalType.values()) {
