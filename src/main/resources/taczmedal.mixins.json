@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.aiproject.taczmedal.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "taczmedal.refmap.json",
+  "mixins": [
+    "ModernKineticGunItemMixin",
+    "LivingEntityShootMixin",
+    "ModernKineticGunScriptAPIMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

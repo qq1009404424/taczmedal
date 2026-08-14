@@ -2,20 +2,28 @@ package com.aiproject.taczmedal.item;
 
 import com.aiproject.taczmedal.quest.MedalQuests;
 import com.aiproject.taczmedal.quest.QuestDef;
+import com.aiproject.taczmedal.quest.QuestKind;
 import com.aiproject.taczmedal.quest.QuestProgress;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 import top.theillusivec4.curios.api.SlotContext;
 import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
 import javax.annotation.Nullable;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 public class MedalItem extends Item implements ICurioItem {
@@ -64,37 +72,72 @@ public class MedalItem extends Item implements ICurioItem {
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                 TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
-        tooltip.add(Component.translatable("tooltip.taczmedal.quest_header").withStyle(ChatFormatting.GOLD));
+        MutableComponent gunType = Component.translatable("medaltype.taczmedal." + medalType.getTypeId());
+        tooltip.add(Component.literal("  ")
+                .append(Component.translatable("tooltip.taczmedal.gun_type", gunType)
+                        .withStyle(ChatFormatting.GRAY)));
+
+        boolean allCompleted = true;
         for (QuestDef quest : MedalQuests.defsFor(medalType)) {
             if (!quest.enabled()) {
                 continue;
             }
-            int progress = QuestProgress.get(stack, quest.id());
             boolean completed = QuestProgress.isCompleted(stack, quest.id());
-            MutableComponent name = Component.translatable(quest.nameKey());
-            if (completed) {
-                tooltip.add(Component.literal("  ")
-                        .append(name.withStyle(ChatFormatting.GREEN))
-                        .append(Component.literal(" ✓ ")
-                                .withStyle(ChatFormatting.GREEN))
-                        .append(Component.translatable("tooltip.taczmedal.completed")
-                                .withStyle(ChatFormatting.GREEN)));
-            } else {
-                tooltip.add(Component.literal("  ")
-                        .append(name.withStyle(ChatFormatting.WHITE))
-                        .append(Component.literal(" " + progress + "/" + quest.target())
-                                .withStyle(ChatFormatting.GRAY))
-                        .append(progressBar(progress, quest.target())));
+            if (!completed) {
+                allCompleted = false;
             }
+            ChatFormatting[] style = completed
+                    ? new ChatFormatting[]{ChatFormatting.GOLD, ChatFormatting.BOLD}
+                    : new ChatFormatting[]{ChatFormatting.GRAY};
+            int progress = QuestProgress.get(stack, quest.id());
+            MutableComponent questLine = Component.literal("")
+                    .append(Component.translatable(quest.nameKey()).withStyle(style))
+                    .append(Component.literal(" - ").withStyle(style))
+                    .append(Component.translatable(descriptionKey(quest.kind()), gunType).withStyle(style))
+                    .append(Component.literal("(" + progress + "/" + quest.target() + ")。").withStyle(style));
+            tooltip.add(questLine);
+
+            int percent = (int) Math.round(quest.reward() * 100.0D);
+            tooltip.add(Component.literal("  -- ")
+                    .append(Component.translatable(rewardKey(quest.attributeId()), percent)
+                            .withStyle(style)));
+        }
+
+        if (allCompleted) {
+            ChatFormatting[] goldBold = new ChatFormatting[]{ChatFormatting.GOLD, ChatFormatting.BOLD};
+            tooltip.add(Component.translatable("tooltip.taczmedal.hidden_title").withStyle(goldBold));
+            tooltip.add(Component.literal("  -- ")
+                    .append(Component.translatable("tooltip.taczmedal.hidden_auto").withStyle(goldBold)));
+            int luck = clientLuck();
+            double chance = Math.max(0.0D, Math.min(0.9D, 0.2D + luck * 0.01D));
+            int chancePercent = (int) Math.round(chance * 100.0D);
+            tooltip.add(Component.literal("  -- ")
+                    .append(Component.translatable("tooltip.taczmedal.hidden_no_ammo", chancePercent)
+                            .withStyle(goldBold)));
+            tooltip.add(Component.literal("  -- ")
+                    .append(Component.translatable("tooltip.taczmedal.hidden_move").withStyle(goldBold)));
         }
     }
 
-    private static Component progressBar(int progress, int target) {
-        int filled = target <= 0 ? 0 : Math.min(10, (int) Math.floor(10.0D * progress / target));
-        StringBuilder bar = new StringBuilder(" ");
-        for (int i = 0; i < 10; i++) {
-            bar.append(i < filled ? '\u2588' : '\u2591');
-        }
-        return Component.literal(bar.toString()).withStyle(ChatFormatting.DARK_GRAY);
+    private static String descriptionKey(QuestKind kind) {
+        return switch (kind) {
+            case COMMON_HIT -> "questdesc.taczmedal.hit";
+            case COMMON_FIRE -> "questdesc.taczmedal.fire";
+            case COMMON_KILL -> "questdesc.taczmedal.kill";
+            case COMMON_RELOAD -> "questdesc.taczmedal.reload";
+            default -> "questdesc.taczmedal." + kind.name().toLowerCase(Locale.ROOT);
+        };
+    }
+
+    private static String rewardKey(String attributeId) {
+        ResourceLocation id = ResourceLocation.tryParse(attributeId);
+        return id == null ? "reward.taczmedal.unknown" : "reward.taczmedal." + id.getPath();
+    }
+
+    private static int clientLuck() {
+        return DistExecutor.unsafeCallWhenOn(Dist.CLIENT, () -> () -> {
+            LocalPlayer player = Minecraft.getInstance().player;
+            return player == null ? 0 : (int) player.getAttributeValue(Attributes.LUCK);
+        });
     }
 }

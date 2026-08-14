@@ -207,7 +207,7 @@ public final class QuestEventListener {
 
     private static void advanceKind(ServerPlayer player, ItemStack medal, MedalType type, QuestKind kind) {
         for (QuestDef def : MedalQuests.defsFor(type)) {
-            if (def.enabled() && def.kind() == kind) {
+            if (def.enabled() && def.kind() == kind && !QuestProgress.isCompleted(medal, def.id())) {
                 checkCompletion(player, medal, def);
             }
         }

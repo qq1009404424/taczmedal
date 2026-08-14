@@ -2,12 +2,10 @@ package com.aiproject.taczmedal.attribute;
 
 import com.aiproject.taczmedal.item.MedalItem;
 import com.aiproject.taczmedal.item.MedalType;
+import com.aiproject.taczmedal.hidden.HiddenRewards;
 import com.aiproject.taczmedal.quest.MedalQuests;
 import com.aiproject.taczmedal.quest.QuestDef;
 import com.aiproject.taczmedal.quest.QuestProgress;
-import com.tacz.guns.api.item.IGun;
-import com.tacz.guns.resource.CommonAssetsManager;
-import com.tacz.guns.resource.index.CommonGunIndex;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -70,6 +68,21 @@ public final class MedalAttributeHandler {
                 instance.addTransientModifier(modifier);
             }
         }
+        if (HiddenRewards.isActive(player, medal.getMedalType())) {
+            Attribute moveSpeed = TaaAttributes.get(TaaAttributes.MOVE_SPEED);
+            if (moveSpeed != null) {
+                AttributeInstance instance = player.getAttribute(moveSpeed);
+                if (instance != null) {
+                    UUID hiddenUuid = hiddenModifierUuid(medalUuid, moveSpeed);
+                    if (instance.getModifier(hiddenUuid) == null) {
+                        AttributeModifier modifier = new AttributeModifier(hiddenUuid,
+                                "TaczMedal Hidden Reward", HiddenRewards.MOVE_SPEED_BONUS,
+                                AttributeModifier.Operation.ADDITION);
+                        instance.addTransientModifier(modifier);
+                    }
+                }
+            }
+        }
     }
 
     public static void removeAll(ServerPlayer player, ItemStack stack) {
@@ -85,6 +98,7 @@ public final class MedalAttributeHandler {
             AttributeInstance instance = player.getAttribute(attribute);
             if (instance != null) {
                 instance.removeModifier(modifierUuid(medalUuid, attribute));
+                instance.removeModifier(hiddenModifierUuid(medalUuid, attribute));
             }
         }
     }
@@ -108,22 +122,18 @@ public final class MedalAttributeHandler {
 
     /** Returns the medal type of the gun currently held in the main hand, or null. */
     public static MedalType currentGunType(ServerPlayer player) {
-        ItemStack stack = player.getMainHandItem();
-        IGun gun = IGun.getIGunOrNull(stack);
-        if (gun == null) {
-            return null;
-        }
-        try {
-            CommonGunIndex index = CommonAssetsManager.getInstance().getGunIndex(gun.getGunId(stack));
-            return index == null ? null : MedalType.fromGunType(index.getType());
-        } catch (Exception ignored) {
-            return null;
-        }
+        return HiddenRewards.gunTypeOf(player.getMainHandItem());
     }
 
     private static UUID modifierUuid(UUID medalUuid, Attribute attribute) {
         ResourceLocation key = ForgeRegistries.ATTRIBUTES.getKey(attribute);
         String seed = "taczmedal:" + medalUuid + ":" + key;
+        return UUID.nameUUIDFromBytes(seed.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static UUID hiddenModifierUuid(UUID medalUuid, Attribute attribute) {
+        ResourceLocation key = ForgeRegistries.ATTRIBUTES.getKey(attribute);
+        String seed = "taczmedal:hidden:" + medalUuid + ":" + key;
         return UUID.nameUUIDFromBytes(seed.getBytes(StandardCharsets.UTF_8));
     }
 }
