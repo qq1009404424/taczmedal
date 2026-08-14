@@ -7,6 +7,7 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -15,7 +16,8 @@ public final class TaczMedalMod {
     public static final String MOD_ID = "taczmedal";
     public static final Logger LOGGER = LoggerFactory.getLogger(TaczMedalMod.class);
 
-    public TaczMedalMod(IEventBus modEventBus) {
+    public TaczMedalMod() {
+        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
         ModItems.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, MedalConfig.SPEC);
