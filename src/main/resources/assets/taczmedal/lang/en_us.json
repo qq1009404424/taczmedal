@@ -66,7 +66,7 @@
   "tooltip.taczmedal.hidden_auto": "Forced auto fire mode, auto reload.",
   "tooltip.taczmedal.hidden_no_ammo": "%s%% chance (base 20%%, +1%% per Luck, max 90%%) to not consume ammo.",
   "tooltip.taczmedal.hidden_move": "Movement speed while holding gun +50%%.",
-  "message.taczmedal.quest_completed": "Quest %s completed, reward applied!",
+  "message.taczmedal.quest_completed": "Congratulations! Completed [%s]'s [%s]. Reward granted.",
   "message.taczmedal.reward_applied": "Reward applied",
   "message.taczmedal.reload_success": "Medal config and attributes re-applied",
   "message.taczmedal.reload_fail": "Failed to re-apply medal attributes, see log",

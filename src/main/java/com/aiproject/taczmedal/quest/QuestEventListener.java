@@ -13,6 +13,7 @@ import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.gun.FireMode;
 import com.tacz.guns.resource.CommonAssetsManager;
 import com.tacz.guns.resource.index.CommonGunIndex;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -217,7 +218,9 @@ public final class QuestEventListener {
         if (QuestProgress.advance(medal, def.id(), 1, def.target())) {
             MedalAttributeHandler.refresh(player, medal);
             player.displayClientMessage(Component.translatable("message.taczmedal.quest_completed",
-                    Component.translatable(def.nameKey())), false);
+                    medal.getHoverName(),
+                    Component.translatable(def.nameKey())
+                            .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)), false);
             TaczMedalMod.LOGGER.info("Player {} completed quest {}", player.getGameProfile().getName(), def.id());
         }
     }
