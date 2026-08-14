@@ -7,6 +7,7 @@ import com.aiproject.taczmedal.quest.QuestProgress;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -109,6 +110,42 @@ public class MedalItem extends Item implements ICurioItem {
                         .append(attribute.copy().withStyle(ChatFormatting.BLUE)));
             }
         }
+
+        if (Screen.hasShiftDown()) {
+            for (QuestDef quest : quests) {
+                if (!quest.enabled()) {
+                    continue;
+                }
+                boolean completed = QuestProgress.isCompleted(stack, quest.id());
+                int progress = QuestProgress.get(stack, quest.id());
+                MutableComponent detail = Component.literal("★").withStyle(ChatFormatting.GOLD)
+                        .append(Component.translatable(quest.nameKey()).withStyle(ChatFormatting.GOLD))
+                        .append(Component.literal("：").withStyle(ChatFormatting.GOLD))
+                        .append(Component.translatable(descriptionKey(quest.kind()), gunType)
+                                .withStyle(ChatFormatting.GOLD));
+                if (completed) {
+                    detail.append(Component.translatable("tooltip.taczmedal.progress_done")
+                            .withStyle(ChatFormatting.GREEN));
+                } else {
+                    detail.append(Component.literal("(" + progress + "/" + quest.target() + ")")
+                            .withStyle(ChatFormatting.WHITE));
+                }
+                tooltip.add(detail);
+            }
+        } else {
+            tooltip.add(Component.translatable("tooltip.taczmedal.shift_hint")
+                    .withStyle(ChatFormatting.GRAY));
+        }
+    }
+
+    private static String descriptionKey(QuestKind kind) {
+        return switch (kind) {
+            case COMMON_HIT -> "questdesc.taczmedal.hit";
+            case COMMON_FIRE -> "questdesc.taczmedal.fire";
+            case COMMON_KILL -> "questdesc.taczmedal.kill";
+            case COMMON_RELOAD -> "questdesc.taczmedal.reload";
+            default -> "questdesc.taczmedal." + kind.name().toLowerCase(Locale.ROOT);
+        };
     }
 
     private static MutableComponent questEntries(ItemStack stack, List<QuestDef> quests, boolean common) {
