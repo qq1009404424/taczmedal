@@ -6,6 +6,8 @@ import com.tacz.guns.api.item.gun.FireMode;
 import com.tacz.guns.api.item.nbt.GunItemDataAccessor;
 import com.tacz.guns.item.ModernKineticGunItem;
 import net.minecraft.client.Minecraft;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
@@ -25,7 +27,11 @@ public abstract class ModernKineticGunItemMixin implements GunItemDataAccessor {
         if (shooter != null && HiddenRewards.isActiveForGun(shooter, gun)) {
             return FireMode.AUTO;
         }
-        return GunItemDataAccessor.super.getFireMode(gun);
+        CompoundTag nbt = gun.getOrCreateTag();
+        if (nbt.contains(GunItemDataAccessor.GUN_FIRE_MODE_TAG, Tag.TAG_STRING)) {
+            return FireMode.valueOf(nbt.getString(GunItemDataAccessor.GUN_FIRE_MODE_TAG));
+        }
+        return FireMode.UNKNOWN;
     }
 
     @Override
@@ -35,7 +41,9 @@ public abstract class ModernKineticGunItemMixin implements GunItemDataAccessor {
                 && HiddenRewards.noAmmoRoll(shooter)) {
             return;
         }
-        GunItemDataAccessor.super.reduceCurrentAmmoCount(gun);
+        if (!useInventoryAmmo(gun)) {
+            setCurrentAmmoCount(gun, getCurrentAmmoCount(gun) - 1);
+        }
     }
 
     private static LivingEntity currentShooter() {
