@@ -7,6 +7,7 @@ import com.aiproject.taczmedal.quest.QuestProgress;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -78,6 +79,7 @@ public class MedalItem extends Item implements ICurioItem {
                         .withStyle(ChatFormatting.GRAY)));
 
         boolean allCompleted = true;
+        boolean controlDown = Screen.hasControlDown();
         for (QuestDef quest : MedalQuests.defsFor(medalType)) {
             if (!quest.enabled()) {
                 continue;
@@ -86,36 +88,42 @@ public class MedalItem extends Item implements ICurioItem {
             if (!completed) {
                 allCompleted = false;
             }
-            ChatFormatting[] style = completed
-                    ? new ChatFormatting[]{ChatFormatting.GOLD, ChatFormatting.BOLD}
-                    : new ChatFormatting[]{ChatFormatting.GRAY};
             int progress = QuestProgress.get(stack, quest.id());
             MutableComponent questLine = Component.literal("")
-                    .append(Component.translatable(quest.nameKey()).withStyle(style))
-                    .append(Component.literal(" - ").withStyle(style))
-                    .append(Component.translatable(descriptionKey(quest.kind()), gunType).withStyle(style))
-                    .append(Component.literal("(" + progress + "/" + quest.target() + ")。").withStyle(style));
+                    .append(Component.literal("  ★").withStyle(ChatFormatting.GOLD))
+                    .append(Component.translatable(quest.nameKey()).withStyle(ChatFormatting.GOLD))
+                    .append(Component.literal("：").withStyle(ChatFormatting.GOLD))
+                    .append(Component.translatable(descriptionKey(quest.kind()), gunType)
+                            .withStyle(ChatFormatting.GOLD))
+                    .append(Component.literal(" (" + progress + "/" + quest.target() + ")")
+                            .withStyle(completed ? ChatFormatting.GOLD : ChatFormatting.WHITE));
             tooltip.add(questLine);
 
-            int percent = (int) Math.round(quest.reward() * 100.0D);
-            tooltip.add(Component.literal("  -- ")
-                    .append(Component.translatable(rewardKey(quest.attributeId()), percent)
-                            .withStyle(style)));
+            if (completed && controlDown) {
+                int percent = (int) Math.round(quest.reward() * 100.0D);
+                tooltip.add(Component.literal("  -- ")
+                        .append(Component.translatable(rewardKey(quest.attributeId()), percent)
+                                .withStyle(ChatFormatting.GOLD)));
+            }
         }
 
         if (allCompleted) {
             ChatFormatting[] goldBold = new ChatFormatting[]{ChatFormatting.GOLD, ChatFormatting.BOLD};
-            tooltip.add(Component.translatable("tooltip.taczmedal.hidden_title").withStyle(goldBold));
-            tooltip.add(Component.literal("  -- ")
-                    .append(Component.translatable("tooltip.taczmedal.hidden_auto").withStyle(goldBold)));
-            int luck = clientLuck();
-            double chance = Math.max(0.0D, Math.min(0.9D, 0.2D + luck * 0.01D));
-            int chancePercent = (int) Math.round(chance * 100.0D);
-            tooltip.add(Component.literal("  -- ")
-                    .append(Component.translatable("tooltip.taczmedal.hidden_no_ammo", chancePercent)
-                            .withStyle(goldBold)));
-            tooltip.add(Component.literal("  -- ")
-                    .append(Component.translatable("tooltip.taczmedal.hidden_move").withStyle(goldBold)));
+            tooltip.add(Component.literal("  ★")
+                    .append(Component.translatable("tooltip.taczmedal.hidden_title").withStyle(goldBold)));
+            if (controlDown) {
+                ChatFormatting[] gold = new ChatFormatting[]{ChatFormatting.GOLD};
+                tooltip.add(Component.literal("  -- ")
+                        .append(Component.translatable("tooltip.taczmedal.hidden_auto").withStyle(gold)));
+                int luck = clientLuck();
+                double chance = Math.max(0.0D, Math.min(0.9D, 0.2D + luck * 0.01D));
+                int chancePercent = (int) Math.round(chance * 100.0D);
+                tooltip.add(Component.literal("  -- ")
+                        .append(Component.translatable("tooltip.taczmedal.hidden_no_ammo", chancePercent)
+                                .withStyle(gold)));
+                tooltip.add(Component.literal("  -- ")
+                        .append(Component.translatable("tooltip.taczmedal.hidden_move").withStyle(gold)));
+            }
         }
     }
 
