@@ -126,58 +126,58 @@ public final class MedalQuests {
         return switch (type) {
             // 迅捷勋章（手枪）
             case PISTOL -> List.of(
-                    x("pistol_headshot_kills", QuestKind.HEADSHOT_KILL, 50, // 爆头艺术家：手枪爆头击杀，奖励手枪伤害+5%
-                            "taa:bullet_gundamage_pistol", 0.05D),
-                    x("pistol_low_hp_kills", QuestKind.LOW_HP_KILL, 20, // 绝境反击：低血量时手枪击杀，奖励持枪移动速度+3%
-                            "taa:move_speed", 0.03D),
-                    x("pistol_quick_double_kills", QuestKind.QUICK_DOUBLE_KILL, 15, // 速射连击：3秒双杀，奖励爆头倍率+5%
-                            "taa:headshot_multiplier", 0.05D));
+                    x("pistol_headshot_kills", QuestKind.HEADSHOT_KILL, 50, // 爆头艺术家：手枪爆头击杀，奖励手枪伤害+20%
+                            "taa:bullet_gundamage_pistol", 0.2D),
+                    x("pistol_low_hp_kills", QuestKind.LOW_HP_KILL, 20, // 绝境反击：低血量时手枪击杀，奖励持枪移动速度+30%
+                            "taa:move_speed", 0.3D),
+                    x("pistol_quick_double_kills", QuestKind.QUICK_DOUBLE_KILL, 15, // 速射连击：3秒双杀，奖励爆头倍率+30%
+                            "taa:headshot_multiplier", 0.30D));
             // 制胜勋章（步枪）
             case RIFLE -> List.of(
-                    x("rifle_semi_auto_hits", QuestKind.SEMI_AUTO_HIT, 200, // 点射如风：半自动命中，奖励步枪伤害+5%
-                            "taa:bullet_gundamage_rifle", 0.05D),
-                    x("rifle_distance_50_kills", QuestKind.DISTANCE_KILL_50, 30, // 远射破阵：50米外击杀，奖励有效射程+5%
-                            "taa:effective_range", 0.05D),
-                    x("rifle_one_bullet_double_kills", QuestKind.ONE_BULLET_DOUBLE_KILL, 10, // 一弹双杀，奖励弹匣容量+5%
-                            "taa:magazine_capacity", 0.05D));
+                    x("rifle_semi_auto_hits", QuestKind.SEMI_AUTO_HIT, 200, // 点射如风：半自动命中，奖励步枪伤害+20%
+                            "taa:bullet_gundamage_rifle", 0.2D),
+                    x("rifle_distance_50_kills", QuestKind.DISTANCE_KILL_50, 30, // 远射破阵：50米外击杀，奖励有效射程+20%
+                            "taa:effective_range", 0.2D),
+                    x("rifle_one_bullet_double_kills", QuestKind.ONE_BULLET_DOUBLE_KILL, 10, // 一弹双杀，奖励弹匣容量+30%
+                            "taa:magazine_capacity", 0.3D));
             // 雷霆勋章（霰弹枪）
             case SHOTGUN -> List.of(
-                    x("shotgun_one_shot_multi_kill", QuestKind.ONE_BULLET_DOUBLE_KILL, 20, // 一石二鸟：单发多杀，奖励霰弹枪伤害+5%
-                            "taa:bullet_gundamage_shotgun", 0.05D),
-                    x("shotgun_close_range_kills", QuestKind.CLOSE_RANGE_KILL, 50, // 贴脸轰杀：5米内击杀，奖励护甲穿透+2%
-                            "taa:armor_ignore", 0.02D));
+                    x("shotgun_one_shot_multi_kill", QuestKind.ONE_BULLET_DOUBLE_KILL, 20, // 一石二鸟：单发多杀，奖励霰弹枪伤害+20%
+                            "taa:bullet_gundamage_shotgun", 0.2D),
+                    x("shotgun_close_range_kills", QuestKind.CLOSE_RANGE_KILL, 50, // 贴脸轰杀：5米内击杀，奖励护甲穿透+10%
+                            "taa:armor_ignore", 0.1D));
             // 鹰眼勋章（狙击枪）
             case SNIPER -> List.of(
-                    x("sniper_distance_100_kills", QuestKind.DISTANCE_KILL_100, 30, // 千米一枪：100米外击杀，奖励狙击枪伤害+10%
-                            "taa:bullet_gundamage_sniper", 0.10D),
-                    x("sniper_one_shot_kills", QuestKind.ONE_SHOT_KILL, 30, // 一发入魂：首击即杀，奖励爆头倍率+10%
-                            "taa:headshot_multiplier", 0.10D),
-                    x("sniper_aim_kills", QuestKind.AIM_KILL, 40, // 屏息凝神：开镜状态下击杀，奖励有效射程+5%
-                            "taa:effective_range", 0.05D));
+                    x("sniper_distance_100_kills", QuestKind.DISTANCE_KILL_100, 30, // 千米一枪：100米外击杀，奖励狙击枪伤害+50%
+                            "taa:bullet_gundamage_sniper", 0.50D),
+                    x("sniper_one_shot_kills", QuestKind.ONE_SHOT_KILL, 30, // 一发入魂：首击即杀，奖励爆头倍率+30%
+                            "taa:headshot_multiplier", 0.30D),
+                    x("sniper_aim_kills", QuestKind.AIM_KILL, 40, // 屏息凝神：开镜状态下击杀，奖励有效射程+20%
+                            "taa:effective_range", 0.2D));
             // 疾风勋章（冲锋枪）
             case SMG -> List.of(
-                    x("smg_combo_kills", QuestKind.COMBO_KILL_10S_5, 10, // 弹雨风暴：10秒5杀，奖励冲锋枪伤害+5%
-                            "taa:bullet_gundamage_smg", 0.05D),
-                    x("smg_move_hits", QuestKind.MOVE_HIT, 300, // 边跑边打：移动中命中，奖励持枪移动速度+5%
-                            "taa:move_speed", 0.05D),
-                    x("smg_reload_window_kills", QuestKind.RELOAD_KILL_WINDOW, 20, // 速战速决：换弹后3秒内击杀，奖励换弹速度+5%
-                            "taa:reload_time", 0.05D));
+                    x("smg_combo_kills", QuestKind.COMBO_KILL_10S_5, 10, // 弹雨风暴：10秒5杀，奖励冲锋枪伤害+20%
+                            "taa:bullet_gundamage_smg", 0.2D),
+                    x("smg_move_hits", QuestKind.MOVE_HIT, 300, // 边跑边打：移动中命中，奖励持枪移动速度+30%
+                            "taa:move_speed", 0.3D),
+                    x("smg_reload_window_kills", QuestKind.RELOAD_KILL_WINDOW, 20, // 速战速决：换弹后3秒内击杀，奖励换弹速度+20%
+                            "taa:reload_time", 0.2D));
             // 钢铁勋章（轻机枪）
             case LMG -> List.of(
-                    x("lmg_no_reload_hit_streak", QuestKind.NO_RELOAD_HIT_STREAK, 1, // 火力压制：不换弹连中100发，奖励弹匣容量+10%
-                            "taa:magazine_capacity", 0.10D),
-                    x("lmg_no_reload_kill_streak", QuestKind.NO_RELOAD_KILL_STREAK, 15, // 弹链不息：不换弹4连杀，奖励轻机枪伤害+5%
-                            "taa:bullet_gundamage_lmg", 0.05D),
-                    x("lmg_single_shot_multi_hits", QuestKind.SINGLE_SHOT_MULTI_HIT, 20, // 扫射专家：单次开火多命中，奖励后坐力降低+5%
-                            "taa:recoil", 0.05D));
+                    x("lmg_no_reload_hit_streak", QuestKind.NO_RELOAD_HIT_STREAK, 1, // 火力压制：不换弹连中100发，奖励弹匣容量+20%
+                            "taa:magazine_capacity", 0.20D),
+                    x("lmg_no_reload_kill_streak", QuestKind.NO_RELOAD_KILL_STREAK, 15, // 弹链不息：不换弹4连杀，奖励轻机枪伤害+20%
+                            "taa:bullet_gundamage_lmg", 0.2D),
+                    x("lmg_single_shot_multi_hits", QuestKind.SINGLE_SHOT_MULTI_HIT, 20, // 扫射专家：单次开火多命中，奖励后坐力降低+40%
+                            "taa:recoil", 0.4D));
             // 毁灭勋章（发射器）
             case LAUNCHER -> List.of(
-                    x("launcher_explosion_multi_kill", QuestKind.EXPLOSION_MULTI_KILL, 10, // 一炮三杀：单次爆炸3杀，奖励发射器伤害+10%
-                            "taa:bullet_gundamage_launcher", 0.10D),
-                    x("launcher_explosion_kills", QuestKind.EXPLOSION_KILL, 30, // 夷平战场：爆炸击杀，奖励爆炸半径+5%
-                            "taa:explosion_radius", 0.05D),
-                    x("launcher_explosion_distance_kills", QuestKind.EXPLOSION_DISTANCE_KILL, 15, // 精准轰击：30米外爆炸击杀，奖励爆炸伤害+5%
-                            "taa:explosion_damage", 0.05D));
+                    x("launcher_explosion_multi_kill", QuestKind.EXPLOSION_MULTI_KILL, 10, // 一炮三杀：单次爆炸3杀，奖励发射器伤害+80%
+                            "taa:bullet_gundamage_launcher", 0.80D),
+                    x("launcher_explosion_kills", QuestKind.EXPLOSION_KILL, 30, // 夷平战场：爆炸击杀，奖励爆炸半径+30%
+                            "taa:explosion_radius", 0.3D),
+                    x("launcher_explosion_distance_kills", QuestKind.EXPLOSION_DISTANCE_KILL, 15, // 精准轰击：30米外爆炸击杀，奖励爆炸伤害+30%
+                            "taa:explosion_damage", 0.3D));
         };
     }
 
