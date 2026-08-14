@@ -35,7 +35,7 @@ public abstract class ShootKeyMixin {
             return;
         }
         ItemStack mainHandItem = player.getMainHandItem();
-        if (!HiddenRewards.isActiveForHeldGun(player)) {
+        if (!HiddenRewards.shouldForceAuto(player, mainHandItem)) {
             return;
         }
         IClientPlayerGunOperator operator = IClientPlayerGunOperator.fromLocalPlayer(player);

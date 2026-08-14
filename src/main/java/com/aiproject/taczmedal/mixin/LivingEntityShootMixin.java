@@ -52,7 +52,7 @@ public abstract class LivingEntityShootMixin {
             at = @At(value = "INVOKE",
                     target = "Lcom/tacz/guns/api/item/IGun;getFireMode(Lnet/minecraft/world/item/ItemStack;)Lcom/tacz/guns/api/item/gun/FireMode;"))
     private FireMode taczmedal$autoFireModeForCooldown(IGun iGun, ItemStack stack) {
-        if (HiddenRewards.isActiveForGun(shooter, stack)) {
+        if (HiddenRewards.shouldForceAuto(shooter, stack)) {
             return FireMode.AUTO;
         }
         return iGun.getFireMode(stack);

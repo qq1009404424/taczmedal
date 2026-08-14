@@ -42,7 +42,7 @@ public abstract class ModernKineticGunScriptAPIMixin {
             at = @At(value = "INVOKE",
                     target = "Lcom/tacz/guns/api/item/gun/AbstractGunItem;getFireMode(Lnet/minecraft/world/item/ItemStack;)Lcom/tacz/guns/api/item/gun/FireMode;"))
     private FireMode taczmedal$autoFireModeForScriptInterval(AbstractGunItem gun, ItemStack stack) {
-        if (HiddenRewards.isActiveForGun(getShooter(), stack)) {
+        if (HiddenRewards.shouldForceAuto(getShooter(), stack)) {
             return FireMode.AUTO;
         }
         return gun.getFireMode(stack);

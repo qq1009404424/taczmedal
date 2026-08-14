@@ -5,7 +5,9 @@ import com.aiproject.taczmedal.item.MedalType;
 import com.aiproject.taczmedal.quest.MedalQuests;
 import com.aiproject.taczmedal.quest.QuestDef;
 import com.aiproject.taczmedal.quest.QuestProgress;
+import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.item.IGun;
+import com.tacz.guns.api.item.gun.FireMode;
 import com.tacz.guns.resource.CommonAssetsManager;
 import com.tacz.guns.resource.index.CommonGunIndex;
 import net.minecraft.world.entity.LivingEntity;
@@ -16,6 +18,7 @@ import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
 
 import java.util.Optional;
+import java.util.List;
 
 /**
  * Hidden medal reward: activated only when every enabled quest of a medal is completed.
@@ -50,6 +53,24 @@ public final class HiddenRewards {
         }
         MedalType type = gunTypeOf(entity.getMainHandItem());
         return type != null && isActive(entity, type);
+    }
+
+    /**
+     * 是否触发“强制自动模式”：仅当枪械本身无法切换到 AUTO（开火模式集合不含 AUTO）、
+     * 且当前存储的开火模式为半自动时返回 true。能切 AUTO 的枪不强制，保持玩家自主选择。
+     */
+    public static boolean shouldForceAuto(LivingEntity entity, ItemStack gun) {
+        if (!isActiveForGun(entity, gun)) {
+            return false;
+        }
+        IGun iGun = IGun.getIGunOrNull(gun);
+        if (iGun == null || iGun.getFireMode(gun) != FireMode.SEMI) {
+            return false;
+        }
+        List<FireMode> fireModeSet = TimelessAPI.getCommonGunIndex(iGun.getGunId(gun))
+                .map(index -> index.getGunData().getFireModeSet())
+                .orElse(List.of());
+        return !fireModeSet.contains(FireMode.AUTO);
     }
 
     public static boolean isActiveForGun(LivingEntity entity, ItemStack gun) {

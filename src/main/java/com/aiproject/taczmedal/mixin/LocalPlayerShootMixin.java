@@ -26,7 +26,7 @@ public abstract class LocalPlayerShootMixin {
             at = @At(value = "INVOKE",
                     target = "Lcom/tacz/guns/api/item/IGun;getFireMode(Lnet/minecraft/world/item/ItemStack;)Lcom/tacz/guns/api/item/gun/FireMode;"))
     private FireMode taczmedal$autoFireModeForClientCooldown(IGun iGun, ItemStack stack) {
-        if (HiddenRewards.isActiveForGun(player, stack)) {
+        if (HiddenRewards.shouldForceAuto(player, stack)) {
             return FireMode.AUTO;
         }
         return iGun.getFireMode(stack);
