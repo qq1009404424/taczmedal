@@ -11,3 +11,6 @@ crash-reports/
 
 # Local archives must never be used as dependencies (all prerequisites come from Maven)
 libs/
+
+# AI-generated raw source images (keep local only, not committed)
+design/original/
