@@ -8,10 +8,19 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 勋章任务默认定义表。
+ * <p>
+ * 通用任务（命中/开火/击杀/换弹）所有勋章内容一致，但目标值与加成按枪种区分；
+ * 专属任务每种勋章 2~3 个。这里的数值是“默认值”，最终生效值会经过
+ * {@link MedalConfig#resolve} 套用 Forge 配置中的覆盖项。
+ */
 public final class MedalQuests {
+    /** 每种勋章的任务默认定义（原始值，未套用配置覆盖）。 */
     private static final Map<MedalType, List<QuestDef>> DEFAULTS = new EnumMap<>(MedalType.class);
 
     static {
+        // 初始化时把“4 个通用任务 + 该勋章专属任务”合并为不可变列表存入 DEFAULTS。
         for (MedalType type : MedalType.values()) {
             List<QuestDef> defs = new ArrayList<>(common(type));
             defs.addAll(exclusive(type));
@@ -22,12 +31,12 @@ public final class MedalQuests {
     private MedalQuests() {
     }
 
-    /** Default definitions without config overrides. */
+    /** 返回某勋章未经配置覆盖的原始任务定义列表。 */
     public static List<QuestDef> rawDefsFor(MedalType type) {
         return DEFAULTS.get(type);
     }
 
-    /** Definitions merged with the current config. */
+    /** 返回某勋章套用当前配置（开关/目标/奖励）后的最终任务定义列表。 */
     public static List<QuestDef> defsFor(MedalType type) {
         List<QuestDef> result = new ArrayList<>();
         for (QuestDef def : rawDefsFor(type)) {
@@ -36,9 +45,15 @@ public final class MedalQuests {
         return List.copyOf(result);
     }
 
+    /**
+     * 4 个通用任务（内容相同、数值按枪种区分）：
+     * 弹无虚发=命中、火力全开=开火、猎杀时刻=击杀、行云流水=换弹。
+     * 奖励属性分别为：对应枪种伤害 / 弹匣容量 / 护甲穿透 / 换弹速度。
+     */
     private static List<QuestDef> common(MedalType type) {
         String damage = "taa:bullet_gundamage_" + type.getTypeId();
         return switch (type) {
+            // 手枪：射速中等，命中/击杀目标适中；换弹频繁，给较高换弹速度加成。
             case PISTOL -> List.of(
                     new QuestDef("hit", QuestKind.COMMON_HIT, "quest.taczmedal.hit", 150, damage, 0.08D),
                     new QuestDef("fire", QuestKind.COMMON_FIRE, "quest.taczmedal.fire", 300,
@@ -47,6 +62,7 @@ public final class MedalQuests {
                             "taa:armor_ignore", 0.04D),
                     new QuestDef("reload", QuestKind.COMMON_RELOAD, "quest.taczmedal.reload", 100,
                             "taa:reload_time", 0.06D));
+            // 步枪：各项数值均衡，作为标准模板。
             case RIFLE -> List.of(
                     new QuestDef("hit", QuestKind.COMMON_HIT, "quest.taczmedal.hit", 120, damage, 0.06D),
                     new QuestDef("fire", QuestKind.COMMON_FIRE, "quest.taczmedal.fire", 400,
@@ -55,6 +71,7 @@ public final class MedalQuests {
                             "taa:armor_ignore", 0.05D),
                     new QuestDef("reload", QuestKind.COMMON_RELOAD, "quest.taczmedal.reload", 80,
                             "taa:reload_time", 0.05D));
+            // 霰弹枪：一次开火多弹丸所以命中目标要求低；换弹频繁，弹匣/换弹加成较高。
             case SHOTGUN -> List.of(
                     new QuestDef("hit", QuestKind.COMMON_HIT, "quest.taczmedal.hit", 80, damage, 0.05D),
                     new QuestDef("fire", QuestKind.COMMON_FIRE, "quest.taczmedal.fire", 150,
@@ -63,6 +80,7 @@ public final class MedalQuests {
                             "taa:armor_ignore", 0.06D),
                     new QuestDef("reload", QuestKind.COMMON_RELOAD, "quest.taczmedal.reload", 120,
                             "taa:reload_time", 0.08D));
+            // 狙击枪：开枪/击杀次数少，目标要求低但伤害与穿透加成最高。
             case SNIPER -> List.of(
                     new QuestDef("hit", QuestKind.COMMON_HIT, "quest.taczmedal.hit", 60, damage, 0.12D),
                     new QuestDef("fire", QuestKind.COMMON_FIRE, "quest.taczmedal.fire", 120,
@@ -71,6 +89,7 @@ public final class MedalQuests {
                             "taa:armor_ignore", 0.08D),
                     new QuestDef("reload", QuestKind.COMMON_RELOAD, "quest.taczmedal.reload", 50,
                             "taa:reload_time", 0.06D));
+            // 冲锋枪：射速快，命中/开火目标高，单发伤害加成适中。
             case SMG -> List.of(
                     new QuestDef("hit", QuestKind.COMMON_HIT, "quest.taczmedal.hit", 250, damage, 0.06D),
                     new QuestDef("fire", QuestKind.COMMON_FIRE, "quest.taczmedal.fire", 600,
@@ -79,6 +98,7 @@ public final class MedalQuests {
                             "taa:armor_ignore", 0.04D),
                     new QuestDef("reload", QuestKind.COMMON_RELOAD, "quest.taczmedal.reload", 90,
                             "taa:reload_time", 0.05D));
+            // 轻机枪：持续火力，开火/命中/击杀目标最高，弹匣与换弹加成最高。
             case LMG -> List.of(
                     new QuestDef("hit", QuestKind.COMMON_HIT, "quest.taczmedal.hit", 400, damage, 0.08D),
                     new QuestDef("fire", QuestKind.COMMON_FIRE, "quest.taczmedal.fire", 1200,
@@ -87,6 +107,7 @@ public final class MedalQuests {
                             "taa:armor_ignore", 0.05D),
                     new QuestDef("reload", QuestKind.COMMON_RELOAD, "quest.taczmedal.reload", 150,
                             "taa:reload_time", 0.08D));
+            // 发射器：次数极少，目标要求最低但伤害/穿透加成最高。
             case LAUNCHER -> List.of(
                     new QuestDef("hit", QuestKind.COMMON_HIT, "quest.taczmedal.hit", 40, damage, 0.15D),
                     new QuestDef("fire", QuestKind.COMMON_FIRE, "quest.taczmedal.fire", 80,
@@ -98,55 +119,69 @@ public final class MedalQuests {
         };
     }
 
+    /**
+     * 每种勋章的专属任务（2~3 个），数值为建议默认值，可配置覆盖。
+     */
     private static List<QuestDef> exclusive(MedalType type) {
         return switch (type) {
+            // 迅捷勋章（手枪）
             case PISTOL -> List.of(
-                    x("pistol_headshot_kills", QuestKind.HEADSHOT_KILL, 50,
+                    x("pistol_headshot_kills", QuestKind.HEADSHOT_KILL, 50, // 爆头艺术家：手枪爆头击杀
                             "taa:bullet_gundamage_pistol", 0.05D),
-                    x("pistol_low_hp_kills", QuestKind.LOW_HP_KILL, 20, "taa:move_speed", 0.03D),
-                    x("pistol_quick_double_kills", QuestKind.QUICK_DOUBLE_KILL, 15,
+                    x("pistol_low_hp_kills", QuestKind.LOW_HP_KILL, 20, // 绝境反击：低血量时手枪击杀
+                            "taa:move_speed", 0.03D),
+                    x("pistol_quick_double_kills", QuestKind.QUICK_DOUBLE_KILL, 15, // 速射连击：3秒双杀
                             "taa:headshot_multiplier", 0.05D));
+            // 制胜勋章（步枪）
             case RIFLE -> List.of(
-                    x("rifle_semi_auto_hits", QuestKind.SEMI_AUTO_HIT, 200,
+                    x("rifle_semi_auto_hits", QuestKind.SEMI_AUTO_HIT, 200, // 点射如风：半自动命中
                             "taa:bullet_gundamage_rifle", 0.05D),
-                    x("rifle_distance_50_kills", QuestKind.DISTANCE_KILL_50, 30,
+                    x("rifle_distance_50_kills", QuestKind.DISTANCE_KILL_50, 30, // 远射破阵：50米外击杀
                             "taa:effective_range", 0.05D),
-                    x("rifle_one_bullet_double_kills", QuestKind.ONE_BULLET_DOUBLE_KILL, 10,
+                    x("rifle_one_bullet_double_kills", QuestKind.ONE_BULLET_DOUBLE_KILL, 10, // 一弹双杀
                             "taa:magazine_capacity", 0.05D));
+            // 雷霆勋章（霰弹枪）
             case SHOTGUN -> List.of(
-                    x("shotgun_one_shot_multi_kill", QuestKind.ONE_BULLET_DOUBLE_KILL, 20,
+                    x("shotgun_one_shot_multi_kill", QuestKind.ONE_BULLET_DOUBLE_KILL, 20, // 一石二鸟：单发多杀
                             "taa:bullet_gundamage_shotgun", 0.05D),
-                    x("shotgun_close_range_kills", QuestKind.CLOSE_RANGE_KILL, 50,
+                    x("shotgun_close_range_kills", QuestKind.CLOSE_RANGE_KILL, 50, // 贴脸轰杀：5米内击杀
                             "taa:armor_ignore", 0.02D));
+            // 鹰眼勋章（狙击枪）
             case SNIPER -> List.of(
-                    x("sniper_distance_100_kills", QuestKind.DISTANCE_KILL_100, 30,
+                    x("sniper_distance_100_kills", QuestKind.DISTANCE_KILL_100, 30, // 千米一枪：100米外击杀
                             "taa:bullet_gundamage_sniper", 0.10D),
-                    x("sniper_one_shot_kills", QuestKind.ONE_SHOT_KILL, 30,
+                    x("sniper_one_shot_kills", QuestKind.ONE_SHOT_KILL, 30, // 一发入魂：首击即杀
                             "taa:headshot_multiplier", 0.10D),
-                    x("sniper_aim_kills", QuestKind.AIM_KILL, 40, "taa:effective_range", 0.05D));
+                    x("sniper_aim_kills", QuestKind.AIM_KILL, 40, // 屏息凝神：开镜状态下击杀
+                            "taa:effective_range", 0.05D));
+            // 疾风勋章（冲锋枪）
             case SMG -> List.of(
-                    x("smg_combo_kills", QuestKind.COMBO_KILL_10S_5, 10,
+                    x("smg_combo_kills", QuestKind.COMBO_KILL_10S_5, 10, // 弹雨风暴：10秒5杀
                             "taa:bullet_gundamage_smg", 0.05D),
-                    x("smg_move_hits", QuestKind.MOVE_HIT, 300, "taa:move_speed", 0.05D),
-                    x("smg_reload_window_kills", QuestKind.RELOAD_KILL_WINDOW, 20,
+                    x("smg_move_hits", QuestKind.MOVE_HIT, 300, // 边跑边打：移动中命中
+                            "taa:move_speed", 0.05D),
+                    x("smg_reload_window_kills", QuestKind.RELOAD_KILL_WINDOW, 20, // 速战速决：换弹后3秒内击杀
                             "taa:reload_time", 0.05D));
+            // 钢铁勋章（轻机枪）
             case LMG -> List.of(
-                    x("lmg_no_reload_hit_streak", QuestKind.NO_RELOAD_HIT_STREAK, 1,
+                    x("lmg_no_reload_hit_streak", QuestKind.NO_RELOAD_HIT_STREAK, 1, // 火力压制：不换弹连中100发
                             "taa:magazine_capacity", 0.10D),
-                    x("lmg_no_reload_kill_streak", QuestKind.NO_RELOAD_KILL_STREAK, 15,
+                    x("lmg_no_reload_kill_streak", QuestKind.NO_RELOAD_KILL_STREAK, 15, // 弹链不息：不换弹4连杀
                             "taa:bullet_gundamage_lmg", 0.05D),
-                    x("lmg_single_shot_multi_hits", QuestKind.SINGLE_SHOT_MULTI_HIT, 20,
+                    x("lmg_single_shot_multi_hits", QuestKind.SINGLE_SHOT_MULTI_HIT, 20, // 扫射专家：单次开火多命中
                             "taa:recoil", 0.05D));
+            // 毁灭勋章（发射器）
             case LAUNCHER -> List.of(
-                    x("launcher_explosion_multi_kill", QuestKind.EXPLOSION_MULTI_KILL, 10,
+                    x("launcher_explosion_multi_kill", QuestKind.EXPLOSION_MULTI_KILL, 10, // 一炮三杀：单次爆炸3杀
                             "taa:bullet_gundamage_launcher", 0.10D),
-                    x("launcher_explosion_kills", QuestKind.EXPLOSION_KILL, 30,
+                    x("launcher_explosion_kills", QuestKind.EXPLOSION_KILL, 30, // 夷平战场：爆炸击杀
                             "taa:explosion_radius", 0.05D),
-                    x("launcher_explosion_distance_kills", QuestKind.EXPLOSION_DISTANCE_KILL, 15,
+                    x("launcher_explosion_distance_kills", QuestKind.EXPLOSION_DISTANCE_KILL, 15, // 精准轰击：30米外爆炸击杀
                             "taa:explosion_damage", 0.05D));
         };
     }
 
+    /** 构造一个专属任务定义：id、任务类型、目标次数、奖励属性、奖励数值，语言键按 id 自动拼接。 */
     private static QuestDef x(String id, QuestKind kind, int target, String attribute, double reward) {
         return new QuestDef(id, kind, "quest.taczmedal." + id, target, attribute, reward);
     }
