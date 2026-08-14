@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "pattern": [
     "did",
-    "iei",
+    "ini",
     "did"
   ],
   "key": {
@@ -12,8 +12,8 @@
     "i": {
       "item": "minecraft:iron_ingot"
     },
-    "e": {
-      "item": "minecraft:emerald"
+    "n": {
+      "item": "minecraft:nether_star"
     }
   },
   "result": {
