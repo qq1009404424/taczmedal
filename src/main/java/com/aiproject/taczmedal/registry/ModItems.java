@@ -19,6 +19,10 @@ public final class ModItems {
 
     private static final Map<MedalType, RegistryObject<Item>> MEDALS = new EnumMap<>(MedalType.class);
 
+    /** 基础勋章：纯合成材料，不继承任何勋章逻辑，也不能放入 Curios 勋章槽。 */
+    public static final RegistryObject<Item> BASIC_MEDAL = ITEMS.register("basic_medal",
+            () -> new Item(new Item.Properties().stacksTo(64)));
+
     static {
         for (MedalType type : MedalType.values()) {
             RegistryObject<Item> entry = ITEMS.register(type.getItemId(),
@@ -29,6 +33,11 @@ public final class ModItems {
 
     public static Item medal(MedalType type) {
         return MEDALS.get(type).get();
+    }
+
+    /** 返回基础勋章物品（合成材料）。 */
+    public static Item basicMedal() {
+        return BASIC_MEDAL.get();
     }
 
     public static Collection<RegistryObject<Item>> allMedals() {

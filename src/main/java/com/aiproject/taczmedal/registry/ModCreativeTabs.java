@@ -17,8 +17,10 @@ public final class ModCreativeTabs {
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.taczmedal"))
                     .icon(() -> ModItems.medal(MedalType.PISTOL).getDefaultInstance())
-                    .displayItems((parameters, output) -> ModItems.allMedals()
-                            .forEach(entry -> output.accept(entry.get())))
+                    .displayItems((parameters, output) -> {
+                        output.accept(ModItems.basicMedal().getDefaultInstance());
+                        ModItems.allMedals().forEach(entry -> output.accept(entry.get()));
+                    })
                     .build());
 
     private ModCreativeTabs() {
