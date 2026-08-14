@@ -64,7 +64,7 @@
   "reward.taczmedal.explosion_radius": "Explosion Radius +%s%%",
   "reward.taczmedal.explosion_damage": "Explosion Damage +%s%%",
   "reward.taczmedal.unknown": "Unknown Bonus +%s%%",
-  "tooltip.taczmedal.hidden_auto": "Forced auto fire mode, auto reload.",
+  "tooltip.taczmedal.hidden_auto": "Forced auto fire mode.",
   "tooltip.taczmedal.hidden_no_ammo": "%s%% chance (base 20%%, +1%% per Luck, max 90%%) to not consume ammo.",
   "tooltip.taczmedal.hidden_move": "Movement speed while holding gun +50%%.",
   "message.taczmedal.quest_completed": "Congratulations! Completed [%s]'s [%s]. Reward granted.",
