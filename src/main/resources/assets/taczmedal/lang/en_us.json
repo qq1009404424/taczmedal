@@ -15,6 +15,7 @@
   "medaltype.taczmedal.lmg": "Light Machine Gun",
   "medaltype.taczmedal.launcher": "Launcher",
   "tooltip.taczmedal.gun_type": "Type: %s",
+  "tooltip.taczmedal.progress_done": "(Completed)",
   "questdesc.taczmedal.hit": "Hit targets with %s",
   "questdesc.taczmedal.fire": "Fire with %s",
   "questdesc.taczmedal.kill": "Kill targets with %s",

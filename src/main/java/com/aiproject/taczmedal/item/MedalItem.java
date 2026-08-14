@@ -74,9 +74,8 @@ public class MedalItem extends Item implements ICurioItem {
                                 TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
         MutableComponent gunType = Component.translatable("medaltype.taczmedal." + medalType.getTypeId());
-        tooltip.add(Component.literal("  ")
-                .append(Component.translatable("tooltip.taczmedal.gun_type", gunType)
-                        .withStyle(ChatFormatting.GRAY)));
+        tooltip.add(Component.translatable("tooltip.taczmedal.gun_type", gunType)
+                .withStyle(ChatFormatting.GRAY));
 
         boolean allCompleted = true;
         boolean controlDown = Screen.hasControlDown();
@@ -90,13 +89,18 @@ public class MedalItem extends Item implements ICurioItem {
             }
             int progress = QuestProgress.get(stack, quest.id());
             MutableComponent questLine = Component.literal("")
-                    .append(Component.literal("  ★").withStyle(ChatFormatting.GOLD))
+                    .append(Component.literal("★").withStyle(ChatFormatting.GOLD))
                     .append(Component.translatable(quest.nameKey()).withStyle(ChatFormatting.GOLD))
                     .append(Component.literal("：").withStyle(ChatFormatting.GOLD))
                     .append(Component.translatable(descriptionKey(quest.kind()), gunType)
-                            .withStyle(ChatFormatting.GOLD))
-                    .append(Component.literal(" (" + progress + "/" + quest.target() + ")")
-                            .withStyle(completed ? ChatFormatting.GOLD : ChatFormatting.WHITE));
+                            .withStyle(ChatFormatting.GOLD));
+            if (completed) {
+                questLine.append(Component.translatable("tooltip.taczmedal.progress_done")
+                        .withStyle(ChatFormatting.GREEN));
+            } else {
+                questLine.append(Component.literal(" (" + progress + "/" + quest.target() + ")")
+                        .withStyle(ChatFormatting.WHITE));
+            }
             tooltip.add(questLine);
 
             if (completed && controlDown) {
@@ -109,7 +113,7 @@ public class MedalItem extends Item implements ICurioItem {
 
         if (allCompleted) {
             ChatFormatting[] goldBold = new ChatFormatting[]{ChatFormatting.GOLD, ChatFormatting.BOLD};
-            tooltip.add(Component.literal("  ★")
+            tooltip.add(Component.literal("★")
                     .append(Component.translatable("tooltip.taczmedal.hidden_title").withStyle(goldBold)));
             if (controlDown) {
                 ChatFormatting[] gold = new ChatFormatting[]{ChatFormatting.GOLD};
