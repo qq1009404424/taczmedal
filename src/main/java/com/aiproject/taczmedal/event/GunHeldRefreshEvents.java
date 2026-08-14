@@ -35,7 +35,11 @@ public final class GunHeldRefreshEvents {
         MedalType current = MedalAttributeHandler.currentGunType(player);
         MedalType previous = LAST_HELD_GUN_TYPE.get(player.getUUID());
         if (current != previous) {
-            LAST_HELD_GUN_TYPE.put(player.getUUID(), current);
+            if (current != null) {
+                LAST_HELD_GUN_TYPE.put(player.getUUID(), current);
+            } else {
+                LAST_HELD_GUN_TYPE.remove(player.getUUID());
+            }
             MedalAttributeHandler.refreshAll(player);
         }
     }
