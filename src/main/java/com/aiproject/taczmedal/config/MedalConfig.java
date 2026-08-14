@@ -4,94 +4,91 @@ import com.aiproject.taczmedal.TaczMedalMod;
 import com.aiproject.taczmedal.item.MedalType;
 import com.aiproject.taczmedal.quest.MedalQuests;
 import com.aiproject.taczmedal.quest.QuestDef;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import net.minecraftforge.fml.loading.FMLPaths;
+import net.minecraftforge.common.ForgeConfigSpec;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.config.ModConfigEvent;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.LinkedHashMap;
+import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Forge TOML config (edited in-game via Mods -> Config). Values are read live on every
+ * quest event, so changes apply without restarting.
+ */
+@Mod.EventBusSubscriber(modid = TaczMedalMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class MedalConfig {
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static volatile MedalConfigData data = new MedalConfigData();
+    private static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
+    private static final Map<MedalType, TypeEntry> ENTRIES = new EnumMap<>(MedalType.class);
+
+    public static final ForgeConfigSpec SPEC;
+
+    static {
+        buildSpec();
+        SPEC = BUILDER.build();
+    }
 
     private MedalConfig() {
     }
 
-    public static void init() {
-        load();
-    }
-
-    public static void load() {
-        try {
-            Path dir = FMLPaths.CONFIGDIR.get().resolve("taczmedal");
-            Path file = dir.resolve("medals.json");
-            Files.createDirectories(dir);
-            if (!Files.exists(file)) {
-                Files.writeString(file, GSON.toJson(defaultData()));
-            }
-            MedalConfigData loaded = GSON.fromJson(Files.readString(file), MedalConfigData.class);
-            data = loaded == null ? new MedalConfigData() : loaded;
-        } catch (Exception e) {
-            TaczMedalMod.LOGGER.error("Failed to load medal config", e);
-            data = new MedalConfigData();
+    @SubscribeEvent
+    public static void onConfigLoad(ModConfigEvent event) {
+        if (event.getConfig().getSpec() == SPEC) {
+            TaczMedalMod.LOGGER.info("TaczMedal config loaded");
         }
     }
 
+    /** Merges a quest definition with the live config values. */
     public static QuestDef resolve(MedalType type, QuestDef def) {
-        MedalConfigData.TypeConfig typeConfig = data.medals.get(type.getTypeId());
-        if (typeConfig == null || !typeConfig.enabled) {
-            return new QuestDef(def.id(), def.kind(), def.nameKey(), def.target(), def.attributeId(),
-                    def.reward(), false);
+        TypeEntry typeEntry = ENTRIES.get(type);
+        if (typeEntry == null || !typeEntry.enabled().get()) {
+            return disabled(def);
         }
-        MedalConfigData.QuestConfig questConfig = def.isCommon()
-                ? typeConfig.common.get(def.id()) : typeConfig.exclusive.get(def.id());
-        if (questConfig == null) {
+        QuestEntry entry = typeEntry.quests().get(def.id());
+        if (entry == null) {
             return def;
         }
-        int target = questConfig.target == null ? def.target() : questConfig.target;
-        double reward = questConfig.reward == null ? def.reward() : questConfig.reward;
-        String attribute = questConfig.attribute == null ? def.attributeId() : questConfig.attribute;
-        return new QuestDef(def.id(), def.kind(), def.nameKey(), target, attribute, reward, questConfig.enabled);
+        return new QuestDef(def.id(), def.kind(), def.nameKey(), entry.target().get(),
+                def.attributeId(), entry.reward().get(), entry.enabled().get());
     }
 
-    private static MedalConfigData defaultData() {
-        MedalConfigData result = new MedalConfigData();
+    private static QuestDef disabled(QuestDef def) {
+        return new QuestDef(def.id(), def.kind(), def.nameKey(), def.target(), def.attributeId(),
+                def.reward(), false);
+    }
+
+    private static void buildSpec() {
         for (MedalType type : MedalType.values()) {
-            MedalConfigData.TypeConfig typeConfig = new MedalConfigData.TypeConfig();
+            BUILDER.push(type.getTypeId());
+            BUILDER.comment("是否启用" + type.getTypeId() + "勋章");
+            ForgeConfigSpec.BooleanValue typeEnabled = BUILDER.define("enabled", true);
+
+            Map<String, QuestEntry> quests = new HashMap<>();
             for (QuestDef def : MedalQuests.rawDefsFor(type)) {
-                MedalConfigData.QuestConfig questConfig = new MedalConfigData.QuestConfig();
-                questConfig.enabled = def.enabled();
-                questConfig.target = def.target();
-                questConfig.reward = def.reward();
-                questConfig.attribute = def.attributeId();
-                if (def.isCommon()) {
-                    typeConfig.common.put(def.id(), questConfig);
-                } else {
-                    typeConfig.exclusive.put(def.id(), questConfig);
-                }
+                BUILDER.push(def.id());
+                BUILDER.comment("任务 " + def.nameKey() + "（奖励属性 " + def.attributeId() + "）");
+                BUILDER.comment("任务开关");
+                ForgeConfigSpec.BooleanValue questEnabled = BUILDER.define("enabled", def.enabled());
+                BUILDER.comment("目标次数/数量");
+                ForgeConfigSpec.IntValue target = BUILDER.defineInRange("target", def.target(), 1,
+                        Integer.MAX_VALUE);
+                BUILDER.comment("奖励加成数值（0.05 = +5%）");
+                ForgeConfigSpec.DoubleValue reward = BUILDER.defineInRange("reward", def.reward(),
+                        -10.0D, 100.0D);
+                quests.put(def.id(), new QuestEntry(questEnabled, target, reward));
+                BUILDER.pop();
             }
-            result.medals.put(type.getTypeId(), typeConfig);
+
+            ENTRIES.put(type, new TypeEntry(typeEnabled, quests));
+            BUILDER.pop();
         }
-        return result;
     }
 
-    public static final class MedalConfigData {
-        public Map<String, TypeConfig> medals = new LinkedHashMap<>();
+    private record TypeEntry(ForgeConfigSpec.BooleanValue enabled, Map<String, QuestEntry> quests) {
+    }
 
-        public static final class TypeConfig {
-            public boolean enabled = true;
-            public Map<String, QuestConfig> common = new LinkedHashMap<>();
-            public Map<String, QuestConfig> exclusive = new LinkedHashMap<>();
-        }
-
-        public static final class QuestConfig {
-            public boolean enabled = true;
-            public Integer target;
-            public Double reward;
-            public String attribute;
-        }
+    private record QuestEntry(ForgeConfigSpec.BooleanValue enabled, ForgeConfigSpec.IntValue target,
+                              ForgeConfigSpec.DoubleValue reward) {
     }
 }

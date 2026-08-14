@@ -205,14 +205,15 @@ taczmedal:
 
 ## 7. 配置设计
 
-- 目录：`config/taczmedal/`，每类勋章一个 TOML（Forge 原生支持注释，方便服主修改）：
-  - `medal_pistol.toml` / `medal_rifle.toml` / ... / `medal_launcher.toml`
-- 内容：
-  - `enabled`：该勋章开关；
-  - 通用任务：`hit_targets`、`fire_count`、`kill_count`、`reload_count` 及对应奖励值；
-  - 专属任务：任务启用、目标值、奖励属性 ID、奖励数值；
-  - `max_stack_duplicates`：是否允许同类型勋章重复装备（默认不允许）。
-- 命令：`/taczmedal reload` 热重载配置（OP 权限），重载后已完成的勋章保持完成状态。
+- 使用 Forge 原生 TOML 配置（`ForgeConfigSpec`），文件生成在 `config/taczmedal-server.toml`。
+- 游戏内直接配置：Mods 界面 → TaczMedal → Config，所有数值无需改文件、无需重启即可修改（服务端配置，服务端生效）。
+- 结构：每种勋章一个分组，每组包含 `enabled` 开关，以及每个任务（通用 4 个 + 专属）的：
+  - `enabled`：任务开关；
+  - `target`：目标次数/数量；
+  - `reward`：奖励加成数值（0.05 = +5%）。
+- 奖励绑定的属性固定（如手枪伤害任务固定绑 `taa:bullet_gundamage_pistol`），只开放数值与开关，避免误配。
+- 配置值在每次任务事件时实时读取，修改后立即生效。
+- 命令：`/taczmedal reload`（OP 权限）用于把新配置重新应用到在线玩家身上（已完成任务奖励重算）。
 
 ## 8. 项目结构规划
 

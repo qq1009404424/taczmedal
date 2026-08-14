@@ -4,7 +4,9 @@ import com.aiproject.taczmedal.config.MedalConfig;
 import com.aiproject.taczmedal.registry.ModCreativeTabs;
 import com.aiproject.taczmedal.registry.ModItems;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.config.ModConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -16,6 +18,6 @@ public final class TaczMedalMod {
     public TaczMedalMod(IEventBus modEventBus) {
         ModItems.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
-        MedalConfig.init();
+        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, MedalConfig.SPEC);
     }
 }

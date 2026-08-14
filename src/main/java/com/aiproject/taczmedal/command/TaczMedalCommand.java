@@ -26,7 +26,6 @@ public final class TaczMedalCommand {
 
     private static int reload(CommandSourceStack source) {
         try {
-            MedalConfig.load();
             for (ServerPlayer player : source.getServer().getPlayerList().getPlayers()) {
                 MedalAttributeHandler.refreshAll(player);
             }
