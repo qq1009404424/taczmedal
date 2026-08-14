@@ -88,18 +88,19 @@ public class MedalItem extends Item implements ICurioItem {
 
         ChatFormatting[] goldBold = new ChatFormatting[]{ChatFormatting.GOLD, ChatFormatting.BOLD};
         tooltip.add(Component.translatable("tooltip.taczmedal.unlock_header").withStyle(goldBold));
-
-        tooltip.add(Component.literal("  ")
-                .append(Component.translatable("tooltip.taczmedal.common_header").withStyle(ChatFormatting.GOLD))
-                .append(questEntries(stack, quests, true)));
-        tooltip.add(Component.literal("  ")
-                .append(Component.translatable("tooltip.taczmedal.exclusive_header").withStyle(ChatFormatting.GOLD))
-                .append(questEntries(stack, quests, false)));
-
-        if (allCompleted) {
+        if (!Screen.hasShiftDown()) {
             tooltip.add(Component.literal("  ")
-                    .append(Component.translatable("tooltip.taczmedal.hidden_task")
-                            .withStyle(ChatFormatting.GOLD)));
+                    .append(Component.translatable("tooltip.taczmedal.common_header").withStyle(ChatFormatting.GOLD))
+                    .append(questEntries(stack, quests, true)));
+            tooltip.add(Component.literal("  ")
+                    .append(Component.translatable("tooltip.taczmedal.exclusive_header").withStyle(ChatFormatting.GOLD))
+                    .append(questEntries(stack, quests, false)));
+
+            if (allCompleted) {
+                tooltip.add(Component.literal("  ")
+                        .append(Component.translatable("tooltip.taczmedal.hidden_task")
+                                .withStyle(ChatFormatting.GOLD)));
+            }
         }
 
         List<Component> unlocked = unlockedAttributes(stack, quests);
