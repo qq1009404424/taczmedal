@@ -3,7 +3,6 @@ package com.aiproject.taczmedal;
 import com.aiproject.taczmedal.config.MedalConfig;
 import com.aiproject.taczmedal.registry.ModCreativeTabs;
 import com.aiproject.taczmedal.registry.ModItems;
-import com.tacz.guns.api.resource.ResourceManager;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
@@ -21,7 +20,6 @@ public final class TaczMedalMod {
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
         ModItems.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
-        ResourceManager.registerExportResource(TaczMedalMod.class, "/assets/taczmedal/tacz_pack");
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, MedalConfig.SPEC);
     }
 }

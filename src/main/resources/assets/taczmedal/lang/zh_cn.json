@@ -1,6 +1,5 @@
 {
   "itemGroup.taczmedal": "TACZ 勋章",
-  "taczmedal.tab.medal.name": "勋章",
   "item.taczmedal.medal_pistol": "迅捷勋章",
   "item.taczmedal.medal_rifle": "制胜勋章",
   "item.taczmedal.medal_shotgun": "雷霆勋章",
@@ -64,8 +63,8 @@
   "reward.taczmedal.explosion_radius": "爆炸半径+%s%%",
   "reward.taczmedal.explosion_damage": "爆炸伤害+%s%%",
   "reward.taczmedal.unknown": "未知加成+%s%%",
-  "tooltip.taczmedal.hidden_auto": "强制自动模式，自动换弹。",
-  "tooltip.taczmedal.hidden_no_ammo": "有 %s%% 概率（基础20%%，每点幸运+1%%，最高90%%）不消耗子弹。",
+  "tooltip.taczmedal.hidden_auto": "开启自动模式",
+  "tooltip.taczmedal.hidden_no_ammo": "有 %s%% 概率不消耗子弹。",
   "tooltip.taczmedal.hidden_move": "持枪移动速度+50%。",
   "message.taczmedal.quest_completed": "恭喜完成【%s】的【%s】，奖励已发放。",
   "message.taczmedal.reward_applied": "奖励已应用",
