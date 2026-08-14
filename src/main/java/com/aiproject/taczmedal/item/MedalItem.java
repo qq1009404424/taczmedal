@@ -107,10 +107,11 @@ public class MedalItem extends Item implements ICurioItem {
         if (!unlocked.isEmpty()) {
             tooltip.add(Component.translatable("tooltip.taczmedal.unlocked_header").withStyle(goldBold));
             for (Component attribute : unlocked) {
-                tooltip.add(Component.literal("  -- ").withStyle(ChatFormatting.BLUE)
+                tooltip.add(Component.literal("  ").withStyle(ChatFormatting.BLUE)
                         .append(attribute.copy().withStyle(ChatFormatting.BLUE)));
             }
         }
+        tooltip.add(Component.literal(""));
 
         if (Screen.hasShiftDown()) {
             for (QuestDef quest : quests) {
@@ -121,7 +122,7 @@ public class MedalItem extends Item implements ICurioItem {
                 int progress = QuestProgress.get(stack, quest.id());
                 MutableComponent detail = Component.literal("★").withStyle(ChatFormatting.GOLD)
                         .append(Component.translatable(quest.nameKey()).withStyle(ChatFormatting.GOLD))
-                        .append(Component.literal("：").withStyle(ChatFormatting.GOLD))
+                        .append(Component.literal(":").withStyle(ChatFormatting.GOLD))
                         .append(Component.translatable(descriptionKey(quest.kind()), gunType)
                                 .withStyle(ChatFormatting.GOLD));
                 if (completed) {
@@ -132,10 +133,12 @@ public class MedalItem extends Item implements ICurioItem {
                             .withStyle(ChatFormatting.WHITE));
                 }
                 tooltip.add(detail);
+
+                ChatFormatting color = completed ? ChatFormatting.BLUE : ChatFormatting.GRAY;
                 int percent = (int) Math.round(quest.reward() * 100.0D);
-                tooltip.add(Component.literal("  奖励：").withStyle(ChatFormatting.GRAY)
+                tooltip.add(Component.literal("  奖励:").withStyle(ChatFormatting.GRAY)
                         .append(Component.translatable(rewardKey(quest.attributeId()), percent)
-                                .withStyle(ChatFormatting.GRAY)));
+                                .withStyle(color)));
             }
         } else {
             tooltip.add(Component.translatable("tooltip.taczmedal.shift_hint")
@@ -161,7 +164,7 @@ public class MedalItem extends Item implements ICurioItem {
                 continue;
             }
             if (!first) {
-                line.append(Component.literal("，").withStyle(ChatFormatting.GRAY));
+                line.append(Component.literal("  ").withStyle(ChatFormatting.GRAY));
             }
             first = false;
             line.append(questEntry(stack, quest));
