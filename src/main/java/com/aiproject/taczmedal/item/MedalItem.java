@@ -15,6 +15,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
@@ -40,6 +41,48 @@ public class MedalItem extends Item implements ICurioItem {
 
     public MedalType getMedalType() {
         return medalType;
+    }
+
+    @Override
+    public Rarity getRarity(ItemStack stack) {
+        int completed = completedCount(stack);
+        int total = enabledQuestCount(stack);
+        if (total > 0 && completed >= total) {
+            // Enchanted Golden Apple color: epic light purple.
+            return Rarity.EPIC;
+        }
+        if (completed >= 4) {
+            // Golden Apple color: rare aqua.
+            return Rarity.RARE;
+        }
+        return Rarity.COMMON;
+    }
+
+    @Override
+    public boolean isFoil(ItemStack stack) {
+        int completed = completedCount(stack);
+        int total = enabledQuestCount(stack);
+        return total > 0 && completed >= total;
+    }
+
+    private int completedCount(ItemStack stack) {
+        int completed = 0;
+        for (QuestDef quest : MedalQuests.defsFor(medalType)) {
+            if (quest.enabled() && QuestProgress.isCompleted(stack, quest.id())) {
+                completed++;
+            }
+        }
+        return completed;
+    }
+
+    private int enabledQuestCount(ItemStack stack) {
+        int total = 0;
+        for (QuestDef quest : MedalQuests.defsFor(medalType)) {
+            if (quest.enabled()) {
+                total++;
+            }
+        }
+        return total;
     }
 
     public static boolean isMedal(ItemStack stack) {
