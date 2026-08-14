@@ -38,14 +38,64 @@ public final class MedalQuests {
 
     private static List<QuestDef> common(MedalType type) {
         String damage = "taa:bullet_gundamage_" + type.getTypeId();
-        return List.of(
-                new QuestDef("hit", QuestKind.COMMON_HIT, "quest.taczmedal.hit", 100, damage, 0.05D),
-                new QuestDef("fire", QuestKind.COMMON_FIRE, "quest.taczmedal.fire", 300,
-                        "taa:magazine_capacity", 0.05D),
-                new QuestDef("kill", QuestKind.COMMON_KILL, "quest.taczmedal.kill", 50,
-                        "taa:armor_ignore", 0.05D),
-                new QuestDef("reload", QuestKind.COMMON_RELOAD, "quest.taczmedal.reload", 80,
-                        "taa:reload_time", 0.05D));
+        return switch (type) {
+            case PISTOL -> List.of(
+                    new QuestDef("hit", QuestKind.COMMON_HIT, "quest.taczmedal.hit", 150, damage, 0.08D),
+                    new QuestDef("fire", QuestKind.COMMON_FIRE, "quest.taczmedal.fire", 300,
+                            "taa:magazine_capacity", 0.05D),
+                    new QuestDef("kill", QuestKind.COMMON_KILL, "quest.taczmedal.kill", 60,
+                            "taa:armor_ignore", 0.04D),
+                    new QuestDef("reload", QuestKind.COMMON_RELOAD, "quest.taczmedal.reload", 100,
+                            "taa:reload_time", 0.06D));
+            case RIFLE -> List.of(
+                    new QuestDef("hit", QuestKind.COMMON_HIT, "quest.taczmedal.hit", 120, damage, 0.06D),
+                    new QuestDef("fire", QuestKind.COMMON_FIRE, "quest.taczmedal.fire", 400,
+                            "taa:magazine_capacity", 0.05D),
+                    new QuestDef("kill", QuestKind.COMMON_KILL, "quest.taczmedal.kill", 50,
+                            "taa:armor_ignore", 0.05D),
+                    new QuestDef("reload", QuestKind.COMMON_RELOAD, "quest.taczmedal.reload", 80,
+                            "taa:reload_time", 0.05D));
+            case SHOTGUN -> List.of(
+                    new QuestDef("hit", QuestKind.COMMON_HIT, "quest.taczmedal.hit", 80, damage, 0.05D),
+                    new QuestDef("fire", QuestKind.COMMON_FIRE, "quest.taczmedal.fire", 150,
+                            "taa:magazine_capacity", 0.08D),
+                    new QuestDef("kill", QuestKind.COMMON_KILL, "quest.taczmedal.kill", 40,
+                            "taa:armor_ignore", 0.06D),
+                    new QuestDef("reload", QuestKind.COMMON_RELOAD, "quest.taczmedal.reload", 120,
+                            "taa:reload_time", 0.08D));
+            case SNIPER -> List.of(
+                    new QuestDef("hit", QuestKind.COMMON_HIT, "quest.taczmedal.hit", 60, damage, 0.12D),
+                    new QuestDef("fire", QuestKind.COMMON_FIRE, "quest.taczmedal.fire", 120,
+                            "taa:magazine_capacity", 0.08D),
+                    new QuestDef("kill", QuestKind.COMMON_KILL, "quest.taczmedal.kill", 30,
+                            "taa:armor_ignore", 0.08D),
+                    new QuestDef("reload", QuestKind.COMMON_RELOAD, "quest.taczmedal.reload", 50,
+                            "taa:reload_time", 0.06D));
+            case SMG -> List.of(
+                    new QuestDef("hit", QuestKind.COMMON_HIT, "quest.taczmedal.hit", 250, damage, 0.06D),
+                    new QuestDef("fire", QuestKind.COMMON_FIRE, "quest.taczmedal.fire", 600,
+                            "taa:magazine_capacity", 0.06D),
+                    new QuestDef("kill", QuestKind.COMMON_KILL, "quest.taczmedal.kill", 70,
+                            "taa:armor_ignore", 0.04D),
+                    new QuestDef("reload", QuestKind.COMMON_RELOAD, "quest.taczmedal.reload", 90,
+                            "taa:reload_time", 0.05D));
+            case LMG -> List.of(
+                    new QuestDef("hit", QuestKind.COMMON_HIT, "quest.taczmedal.hit", 400, damage, 0.08D),
+                    new QuestDef("fire", QuestKind.COMMON_FIRE, "quest.taczmedal.fire", 1200,
+                            "taa:magazine_capacity", 0.10D),
+                    new QuestDef("kill", QuestKind.COMMON_KILL, "quest.taczmedal.kill", 80,
+                            "taa:armor_ignore", 0.05D),
+                    new QuestDef("reload", QuestKind.COMMON_RELOAD, "quest.taczmedal.reload", 150,
+                            "taa:reload_time", 0.08D));
+            case LAUNCHER -> List.of(
+                    new QuestDef("hit", QuestKind.COMMON_HIT, "quest.taczmedal.hit", 40, damage, 0.15D),
+                    new QuestDef("fire", QuestKind.COMMON_FIRE, "quest.taczmedal.fire", 80,
+                            "taa:magazine_capacity", 0.10D),
+                    new QuestDef("kill", QuestKind.COMMON_KILL, "quest.taczmedal.kill", 25,
+                            "taa:armor_ignore", 0.10D),
+                    new QuestDef("reload", QuestKind.COMMON_RELOAD, "quest.taczmedal.reload", 30,
+                            "taa:reload_time", 0.08D));
+        };
     }
 
     private static List<QuestDef> exclusive(MedalType type) {
