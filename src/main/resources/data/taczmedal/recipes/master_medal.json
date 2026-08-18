@@ -7,31 +7,38 @@
   ],
   "key": {
     "A": {
-      "item": "taczmedal:medal_pistol"
+      "type": "taczmedal:completed_medal",
+      "medal": "pistol"
     },
     "B": {
-      "item": "taczmedal:medal_rifle"
+      "type": "taczmedal:completed_medal",
+      "medal": "rifle"
     },
     "C": {
-      "item": "taczmedal:medal_shotgun"
+      "type": "taczmedal:completed_medal",
+      "medal": "shotgun"
     },
     "D": {
-      "item": "taczmedal:medal_sniper"
+      "type": "taczmedal:completed_medal",
+      "medal": "sniper"
     },
     "E": {
       "item": "minecraft:dragon_egg"
     },
     "F": {
-      "item": "taczmedal:medal_smg"
+      "type": "taczmedal:completed_medal",
+      "medal": "smg"
     },
     "G": {
-      "item": "taczmedal:medal_lmg"
+      "type": "taczmedal:completed_medal",
+      "medal": "lmg"
     },
     "H": {
       "item": "taczmedal:basic_medal"
     },
     "I": {
-      "item": "taczmedal:medal_launcher"
+      "type": "taczmedal:completed_medal",
+      "medal": "launcher"
     }
   },
   "result": {
