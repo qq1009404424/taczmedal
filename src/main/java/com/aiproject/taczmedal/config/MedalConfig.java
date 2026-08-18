@@ -1,9 +1,11 @@
 package com.aiproject.taczmedal.config;
 
 import com.aiproject.taczmedal.TaczMedalMod;
+import com.aiproject.taczmedal.attribute.TaaAttributes;
 import com.aiproject.taczmedal.item.MedalType;
 import com.aiproject.taczmedal.quest.MedalQuests;
 import com.aiproject.taczmedal.quest.QuestDef;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -11,6 +13,7 @@ import net.minecraftforge.fml.event.config.ModConfigEvent;
 
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
@@ -21,6 +24,8 @@ import java.util.Map;
 public final class MedalConfig {
     private static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
     private static final Map<MedalType, TypeEntry> ENTRIES = new EnumMap<>(MedalType.class);
+    private static final Map<String, ForgeConfigSpec.DoubleValue> MASTER_ATTRIBUTES =
+            new LinkedHashMap<>();
 
     public static final ForgeConfigSpec SPEC;
 
@@ -53,6 +58,12 @@ public final class MedalConfig {
                 def.attributeId(), entry.reward().get(), entry.enabled().get());
     }
 
+    /** 读取“我不是枪神！”固定属性的配置值；未知属性返回默认加成 1.0。 */
+    public static double master(ResourceLocation id) {
+        ForgeConfigSpec.DoubleValue value = MASTER_ATTRIBUTES.get(id.getPath());
+        return value == null ? 1.0D : value.get();
+    }
+
     private static QuestDef disabled(QuestDef def) {
         return new QuestDef(def.id(), def.kind(), def.nameKey(), def.target(), def.attributeId(),
                 def.reward(), false);
@@ -83,6 +94,28 @@ public final class MedalConfig {
             ENTRIES.put(type, new TypeEntry(typeEnabled, quests));
             BUILDER.pop();
         }
+
+        BUILDER.push("master");
+        BUILDER.comment("'我不是枪神！'终极勋章的固定属性，均可在这里调整");
+        defineMaster(TaaAttributes.DAMAGE, 1.0D, "全枪械伤害加成（0.05 = +5%）");
+        defineMaster(TaaAttributes.MAGAZINE_CAPACITY, 1.0D, "弹匣容量加成（0.05 = +5%）");
+        defineMaster(TaaAttributes.ARMOR_IGNORE, 0.4D, "护甲穿透加成（0.05 = +5%）");
+        defineMaster(TaaAttributes.RELOAD_TIME, 0.7D, "换弹速度加成（0.05 = +5%）");
+        defineMaster(TaaAttributes.HEADSHOT_MULTIPLIER, 0.6D, "爆头倍率加成（0.05 = +5%）");
+        defineMaster(TaaAttributes.MOVE_SPEED, 0.5D, "持枪移动速度加成（0.05 = +5%）");
+        defineMaster(TaaAttributes.RECOIL, 0.01D,
+                "后坐力目标倍率（1.0 = 原始后坐力，0.6 = 降低40%，0.01 = 几乎无后坐力）");
+        defineMaster(TaaAttributes.ROUNDS_PER_MINUTE, 0.4D, "射速加成（0.05 = +5%）");
+        defineMaster(TaaAttributes.EFFECTIVE_RANGE, 0.5D, "有效射程加成（0.05 = +5%）");
+        defineMaster(TaaAttributes.BULLET_COUNT, 2.0D,
+                "每次射击子弹数量倍率（2.0 = 单发枪每枪多打1发）");
+        BUILDER.pop();
+    }
+
+    private static void defineMaster(ResourceLocation id, double defaultValue, String comment) {
+        BUILDER.comment(comment);
+        MASTER_ATTRIBUTES.put(id.getPath(),
+                BUILDER.defineInRange(id.getPath(), defaultValue, -10.0D, 100.0D));
     }
 
     private record TypeEntry(ForgeConfigSpec.BooleanValue enabled, Map<String, QuestEntry> quests) {
