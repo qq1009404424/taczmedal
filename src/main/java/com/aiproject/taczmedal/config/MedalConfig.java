@@ -107,8 +107,8 @@ public final class MedalConfig {
                 "后坐力目标倍率（1.0 = 原始后坐力，0.6 = 降低40%，0.01 = 几乎无后坐力）");
         defineMaster(TaaAttributes.ROUNDS_PER_MINUTE, 0.4D, "射速加成（0.05 = +5%）");
         defineMaster(TaaAttributes.EFFECTIVE_RANGE, 0.5D, "有效射程加成（0.05 = +5%）");
-        defineMaster(TaaAttributes.BULLET_COUNT, 2.0D,
-                "每次射击子弹数量倍率（2.0 = 单发枪每枪多打1发）");
+        defineMaster(TaaAttributes.BULLET_COUNT, 1.0D,
+                "每次射击子弹数量倍率（1.0 = 单发枪每枪多打1发）");
         BUILDER.pop();
     }
 

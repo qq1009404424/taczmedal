@@ -64,7 +64,7 @@
   "reward.taczmedal.headshot_multiplier": "爆头倍率+%s%%",
   "reward.taczmedal.rounds_per_minute": "射速+%s%%",
   "reward.taczmedal.effective_range": "有效射程+%s%%",
-  "reward.taczmedal.bullet_count": "每次射击子弹数量+%s",
+  "reward.taczmedal.bullet_count": "子弹数量+%s",
   "reward.taczmedal.recoil": "后坐力降低+%s%%",
   "reward.taczmedal.explosion_radius": "爆炸半径+%s%%",
   "reward.taczmedal.explosion_damage": "爆炸伤害+%s%%",

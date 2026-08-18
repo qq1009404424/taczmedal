@@ -41,7 +41,7 @@ public final class TaaAttributes {
     public static final ResourceLocation EFFECTIVE_RANGE = rl("effective_range");
     /** 后坐力目标倍率（TAA 综合后坐力属性）：1.0 = 原始后坐力，0.6 = 降低40%，0.01 = 下限（几乎无后坐力）。 */
     public static final ResourceLocation RECOIL = rl("recoil");
-    /** 子弹数量倍率，默认值 1.0，2.0 = 每次射击的子弹数翻倍（对单发枪即每枪多打1发）。 */
+    /** 子弹数量加成（每次射击额外子弹数）：1.0 = 每枪多打1发（以 ADDITION 加到 TAA 倍率属性上）。 */
     public static final ResourceLocation BULLET_COUNT = rl("bullet_count");
     /** 爆炸半径加成，默认值 1.0，0.05 = +5%（仅爆炸类枪械生效）。 */
     public static final ResourceLocation EXPLOSION_RADIUS = rl("explosion_radius");

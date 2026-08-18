@@ -119,8 +119,7 @@ public class MasterMedalItem extends Item implements ICurioItem {
         return value <= 0.01D ? 100 : (int) Math.round((1.0D - value) * 100.0D);
     }
 
-    /** 子弹数量显示：倍率换算成“多发 N 发”（2.0 = 单发枪每枪多打1发）。 */
     private static int bulletCountDisplay() {
-        return (int) Math.round(MedalConfig.master(TaaAttributes.BULLET_COUNT) - 1.0D);
+        return (int) Math.round(MedalConfig.master(TaaAttributes.BULLET_COUNT));
     }
 }
