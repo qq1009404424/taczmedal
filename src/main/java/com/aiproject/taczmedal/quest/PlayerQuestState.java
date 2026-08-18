@@ -35,6 +35,9 @@ public final class PlayerQuestState {
     private int comboGroupCount;
     private long comboGroupStart = Long.MIN_VALUE;
     private boolean comboReady;
+    private int comboGroupCount10;
+    private long comboGroupStart10 = Long.MIN_VALUE;
+    private boolean comboReady10;
 
     private long reloadWindowUntil = Long.MIN_VALUE;
     private final Map<UUID, VictimHits> victimHits = new HashMap<>();
@@ -95,6 +98,19 @@ public final class PlayerQuestState {
             comboReady = true;
             comboGroupCount = 0;
             comboGroupStart = Long.MIN_VALUE;
+        }
+
+        // 10 秒内击杀 10 名目标（步枪“十连斩”专用计数，独立于 5 杀组合）
+        if (comboGroupStart10 == Long.MIN_VALUE || now - comboGroupStart10 > COMBO_WINDOW_MS) {
+            comboGroupCount10 = 1;
+            comboGroupStart10 = now;
+        } else {
+            comboGroupCount10++;
+        }
+        if (comboGroupCount10 >= 10) {
+            comboReady10 = true;
+            comboGroupCount10 = 0;
+            comboGroupStart10 = Long.MIN_VALUE;
         }
     }
 
@@ -161,6 +177,12 @@ public final class PlayerQuestState {
     public boolean consumeCombo() {
         boolean ready = comboReady;
         comboReady = false;
+        return ready;
+    }
+
+    public boolean consumeCombo10() {
+        boolean ready = comboReady10;
+        comboReady10 = false;
         return ready;
     }
 

@@ -161,6 +161,9 @@ public final class QuestEventListener {
         if (questState.consumeCombo()) {
             advanceKind(player, medal, type, QuestKind.COMBO_KILL_10S_5);
         }
+        if (questState.consumeCombo10()) {
+            advanceKind(player, medal, type, QuestKind.COMBO_KILL_10S_10);
+        }
         if (questState.getKillStreak() >= NO_RELOAD_KILL_STREAK_LENGTH) {
             advanceKind(player, medal, type, QuestKind.NO_RELOAD_KILL_STREAK);
             questState.resetKillStreak();

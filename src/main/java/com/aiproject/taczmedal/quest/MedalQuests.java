@@ -138,7 +138,7 @@ public final class MedalQuests {
                             "taa:bullet_gundamage_rifle", 0.2D),
                     x("rifle_distance_50_kills", QuestKind.DISTANCE_KILL_50, 30, // 远射破阵：50米外击杀，奖励有效射程+20%
                             "taa:effective_range", 0.2D),
-                    x("rifle_one_bullet_double_kills", QuestKind.ONE_BULLET_DOUBLE_KILL, 10, // 一弹双杀，奖励弹匣容量+30%
+                    x("rifle_combo_10s_10", QuestKind.COMBO_KILL_10S_10, 10, // 十连斩：10秒内击杀10名目标，奖励弹匣容量+30%
                             "taa:magazine_capacity", 0.3D));
             // 雷霆勋章（霰弹枪）
             case SHOTGUN -> List.of(

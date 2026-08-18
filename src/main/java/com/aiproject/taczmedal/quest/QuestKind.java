@@ -16,6 +16,7 @@ public enum QuestKind {
     ONE_SHOT_KILL,
     AIM_KILL,
     COMBO_KILL_10S_5,
+    COMBO_KILL_10S_10,
     MOVE_HIT,
     RELOAD_KILL_WINDOW,
     NO_RELOAD_HIT_STREAK,
