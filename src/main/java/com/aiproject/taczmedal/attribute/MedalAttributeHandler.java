@@ -1,6 +1,7 @@
 package com.aiproject.taczmedal.attribute;
 
 import com.aiproject.taczmedal.item.MedalItem;
+import com.aiproject.taczmedal.item.MasterMedalItem;
 import com.aiproject.taczmedal.item.MedalType;
 import com.aiproject.taczmedal.hidden.HiddenRewards;
 import com.aiproject.taczmedal.quest.MedalQuests;
@@ -35,49 +36,37 @@ public final class MedalAttributeHandler {
     }
 
     public static void applyAll(ServerPlayer player, ItemStack stack, MedalType activeType) {
-        if (player.level().isClientSide || !(stack.getItem() instanceof MedalItem medal)) {
+        if (player.level().isClientSide) {
+            return;
+        }
+        // “我不是枪神！”：固定属性与手持枪械类型无关，直接应用
+        if (stack.getItem() instanceof MasterMedalItem master) {
+            applyTotals(player, stack, master.fixedAttributes());
+            return;
+        }
+        if (!(stack.getItem() instanceof MedalItem medal)) {
             return;
         }
         // Bonuses are restricted to the matching gun type: only apply while that gun is held.
         if (activeType == null || medal.getMedalType() != activeType) {
             return;
         }
-        UUID medalUuid = MedalItem.getOrCreateUuid(stack);
-        Map<Attribute, Double> totals = new LinkedHashMap<>();
+        Map<ResourceLocation, Double> totals = new LinkedHashMap<>();
         for (QuestDef def : MedalQuests.defsFor(medal.getMedalType())) {
             if (!def.enabled() || !QuestProgress.isCompleted(stack, def.id())) {
                 continue;
             }
-            Attribute attribute = TaaAttributes.get(ResourceLocation.tryParse(def.attributeId()));
-            if (attribute == null) {
+            ResourceLocation attributeId = ResourceLocation.tryParse(def.attributeId());
+            if (attributeId == null || TaaAttributes.get(attributeId) == null) {
                 continue;
             }
-            totals.merge(attribute, def.reward(), Double::sum);
+            totals.merge(attributeId, def.reward(), Double::sum);
         }
-        for (Map.Entry<Attribute, Double> entry : totals.entrySet()) {
-            Attribute attribute = entry.getKey();
-            double amount = entry.getValue();
-            // TAA 的 reload_time 是“装填时间倍率”（数值越大换弹越慢），
-            // 配置里的 reward 语义是“换弹速度加成”，这里转换成等价的时间倍率修饰值。
-            ResourceLocation attributeId = ForgeRegistries.ATTRIBUTES.getKey(attribute);
-            if (TaaAttributes.RELOAD_TIME.equals(attributeId)) {
-                amount = 1.0D / (1.0D + amount) - 1.0D;
-            }
-            AttributeInstance instance = player.getAttribute(attribute);
-            if (instance == null) {
-                continue;
-            }
-            UUID modifierUuid = modifierUuid(medalUuid, attribute);
-            if (instance.getModifier(modifierUuid) == null) {
-                AttributeModifier modifier = new AttributeModifier(modifierUuid,
-                        "TaczMedal " + attribute.getDescriptionId(), amount,
-                        AttributeModifier.Operation.ADDITION);
-                instance.addTransientModifier(modifier);
-            }
-        }
+        applyTotals(player, stack, totals);
         if (HiddenRewards.isActive(player, medal.getMedalType())) {
             Attribute moveSpeed = TaaAttributes.get(TaaAttributes.MOVE_SPEED);
             if (moveSpeed != null) {
+                UUID medalUuid = MedalItem.getOrCreateUuid(stack);
                 AttributeInstance instance = player.getAttribute(moveSpeed);
                 if (instance != null) {
                     UUID hiddenUuid = hiddenModifierUuid(medalUuid, moveSpeed);
@@ -92,8 +81,38 @@ public final class MedalAttributeHandler {
         }
     }
 
+    /** 把属性加成表应用到玩家身上；reload_time 按“换弹速度加成”语义自动换算。 */
+    private static void applyTotals(ServerPlayer player, ItemStack stack,
+                                    Map<ResourceLocation, Double> totals) {
+        UUID medalUuid = MedalItem.getOrCreateUuid(stack);
+        for (Map.Entry<ResourceLocation, Double> entry : totals.entrySet()) {
+            Attribute attribute = TaaAttributes.get(entry.getKey());
+            if (attribute == null) {
+                continue;
+            }
+            double amount = entry.getValue();
+            // TAA 的 reload_time 是“装填时间倍率”（数值越大换弹越慢），
+            // 配置里的 reward 语义是“换弹速度加成”，这里转换成等价的时间倍率修饰值。
+            if (TaaAttributes.RELOAD_TIME.equals(entry.getKey())) {
+                amount = 1.0D / (1.0D + amount) - 1.0D;
+            }
+            AttributeInstance instance = player.getAttribute(attribute);
+            if (instance == null) {
+                continue;
+            }
+            UUID modifierUuid = modifierUuid(medalUuid, attribute);
+            if (instance.getModifier(modifierUuid) == null) {
+                AttributeModifier modifier = new AttributeModifier(modifierUuid,
+                        "TaczMedal " + attribute.getDescriptionId(), amount,
+                        AttributeModifier.Operation.ADDITION);
+                instance.addTransientModifier(modifier);
+            }
+        }
+    }
+
     public static void removeAll(ServerPlayer player, ItemStack stack) {
-        if (player.level().isClientSide || !MedalItem.isMedal(stack)) {
+        if (player.level().isClientSide
+                || !(MedalItem.isMedal(stack) || stack.getItem() instanceof MasterMedalItem)) {
             return;
         }
         UUID medalUuid = MedalItem.getOrCreateUuid(stack);
@@ -120,7 +139,7 @@ public final class MedalAttributeHandler {
             IItemHandler equipped = handler.getEquippedCurios();
             for (int slot = 0; slot < equipped.getSlots(); slot++) {
                 ItemStack stack = equipped.getStackInSlot(slot);
-                if (MedalItem.isMedal(stack)) {
+                if (MedalItem.isMedal(stack) || stack.getItem() instanceof MasterMedalItem) {
                     refresh(player, stack);
                 }
             }

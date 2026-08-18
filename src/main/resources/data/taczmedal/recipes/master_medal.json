@@ -1,0 +1,40 @@
+{
+  "type": "taczmedal:master_medal",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "taczmedal:medal_pistol"
+    },
+    "B": {
+      "item": "taczmedal:medal_rifle"
+    },
+    "C": {
+      "item": "taczmedal:medal_shotgun"
+    },
+    "D": {
+      "item": "taczmedal:medal_sniper"
+    },
+    "E": {
+      "item": "minecraft:dragon_egg"
+    },
+    "F": {
+      "item": "taczmedal:medal_smg"
+    },
+    "G": {
+      "item": "taczmedal:medal_lmg"
+    },
+    "H": {
+      "item": "taczmedal:basic_medal"
+    },
+    "I": {
+      "item": "taczmedal:medal_launcher"
+    }
+  },
+  "result": {
+    "item": "taczmedal:master_medal"
+  }
+}

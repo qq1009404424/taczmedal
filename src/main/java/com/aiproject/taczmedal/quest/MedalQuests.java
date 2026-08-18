@@ -136,10 +136,10 @@ public final class MedalQuests {
             case RIFLE -> List.of(
                     x("rifle_semi_auto_hits", QuestKind.SEMI_AUTO_HIT, 200, // 点射如风：半自动命中，奖励步枪伤害+20%
                             "taa:bullet_gundamage_rifle", 0.2D),
-                    x("rifle_distance_50_kills", QuestKind.DISTANCE_KILL_50, 30, // 远射破阵：50米外击杀，奖励有效射程+20%
-                            "taa:effective_range", 0.2D),
-                    x("rifle_combo_10s_10", QuestKind.COMBO_KILL_10S_10, 10, // 十连斩：10秒内击杀10名目标，奖励弹匣容量+30%
-                            "taa:magazine_capacity", 0.3D));
+                    x("rifle_combo_10s_5", QuestKind.COMBO_KILL_10S_5, 10, // 连环五杀：10秒内击杀5名目标，奖励弹匣容量+30%
+                            "taa:magazine_capacity", 0.3D),
+                    x("rifle_accuracy_10s_80", QuestKind.ACCURACY_10S_80, 20, // 百步穿杨：10秒内命中率达到80%，奖励有效射程+20%
+                            "taa:effective_range", 0.2D));
             // 雷霆勋章（霰弹枪）
             case SHOTGUN -> List.of(
                     x("shotgun_one_shot_multi_kill", QuestKind.ONE_BULLET_DOUBLE_KILL, 20, // 一石二鸟：单发多杀，奖励霰弹枪伤害+20%
@@ -168,7 +168,7 @@ public final class MedalQuests {
                             "taa:magazine_capacity", 0.20D),
                     x("lmg_no_reload_kill_streak", QuestKind.NO_RELOAD_KILL_STREAK, 15, // 弹链不息：不换弹4连杀，奖励轻机枪伤害+20%
                             "taa:bullet_gundamage_lmg", 0.2D),
-                    x("lmg_single_shot_multi_hits", QuestKind.SINGLE_SHOT_MULTI_HIT, 20, // 扫射专家：单次开火多命中，奖励后坐力降低+40%
+                    x("lmg_combo_10s_5", QuestKind.COMBO_KILL_10S_5, 10, // 火力五连：10秒内击杀5名目标，奖励后坐力降低+40%
                             "taa:recoil", 0.4D));
             // 毁灭勋章（发射器）
             case LAUNCHER -> List.of(

@@ -3,6 +3,7 @@ package com.aiproject.taczmedal.curio;
 import com.aiproject.taczmedal.TaczMedalMod;
 import com.aiproject.taczmedal.attribute.MedalAttributeHandler;
 import com.aiproject.taczmedal.item.MedalItem;
+import com.aiproject.taczmedal.item.MasterMedalItem;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -24,10 +25,10 @@ public final class CurioSlotEvents {
         ItemStack from = event.getFrom();
         ItemStack to = event.getTo();
         // Always remove first, then apply: guarantees no leftover modifiers when swapping medals.
-        if (MedalItem.isMedal(from)) {
+        if (MedalItem.isMedal(from) || from.getItem() instanceof MasterMedalItem) {
             MedalAttributeHandler.removeAll(player, from);
         }
-        if (MedalItem.isMedal(to)) {
+        if (MedalItem.isMedal(to) || to.getItem() instanceof MasterMedalItem) {
             MedalAttributeHandler.applyAll(player, to, MedalAttributeHandler.currentGunType(player));
         }
     }

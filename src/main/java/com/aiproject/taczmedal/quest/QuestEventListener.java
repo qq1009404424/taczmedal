@@ -46,7 +46,8 @@ public final class QuestEventListener {
         if (!event.getLogicalSide().isServer() || !(event.getShooter() instanceof ServerPlayer player)) {
             return;
         }
-        state(player).startBatch(System.currentTimeMillis());
+        long now = System.currentTimeMillis();
+        state(player).startBatch(now);
         MedalType type = medalTypeOf(event.getGunItemStack());
         if (type == null) {
             return;
@@ -55,7 +56,12 @@ public final class QuestEventListener {
         if (medal.isEmpty()) {
             return;
         }
+        PlayerQuestState questState = state(player);
+        questState.recordShot(now);
         advanceKind(player, medal, type, QuestKind.COMMON_FIRE);
+        if (questState.consumeAccuracy80()) {
+            advanceKind(player, medal, type, QuestKind.ACCURACY_10S_80);
+        }
     }
 
     @SubscribeEvent
@@ -93,6 +99,9 @@ public final class QuestEventListener {
         questState.recordHit(now);
         if (event.getHurtEntity() instanceof LivingEntity hurt && !hurt.isRemoved()) {
             questState.recordVictimHit(hurt.getUUID(), now);
+        }
+        if (questState.consumeAccuracy80()) {
+            advanceKind(player, medal, type, QuestKind.ACCURACY_10S_80);
         }
         advanceKind(player, medal, type, QuestKind.COMMON_HIT);
         if (IGun.getMainhandFireMode(player) == FireMode.SEMI) {
@@ -160,9 +169,6 @@ public final class QuestEventListener {
         }
         if (questState.consumeCombo()) {
             advanceKind(player, medal, type, QuestKind.COMBO_KILL_10S_5);
-        }
-        if (questState.consumeCombo10()) {
-            advanceKind(player, medal, type, QuestKind.COMBO_KILL_10S_10);
         }
         if (questState.getKillStreak() >= NO_RELOAD_KILL_STREAK_LENGTH) {
             advanceKind(player, medal, type, QuestKind.NO_RELOAD_KILL_STREAK);

@@ -19,6 +19,7 @@ public final class ModCreativeTabs {
                     .icon(() -> ModItems.medal(MedalType.PISTOL).getDefaultInstance())
                     .displayItems((parameters, output) -> {
                         output.accept(ModItems.basicMedal().getDefaultInstance());
+                        output.accept(ModItems.masterMedal().getDefaultInstance());
                         ModItems.allMedals().forEach(entry -> output.accept(entry.get()));
                     })
                     .build());

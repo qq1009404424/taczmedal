@@ -1,6 +1,7 @@
 package com.aiproject.taczmedal.hidden;
 
 import com.aiproject.taczmedal.item.MedalItem;
+import com.aiproject.taczmedal.item.MasterMedalItem;
 import com.aiproject.taczmedal.item.MedalType;
 import com.aiproject.taczmedal.quest.MedalQuests;
 import com.aiproject.taczmedal.quest.QuestDef;
@@ -51,6 +52,9 @@ public final class HiddenRewards {
         if (entity == null) {
             return false;
         }
+        if (hasMasterMedal(entity)) {
+            return true;
+        }
         MedalType type = gunTypeOf(entity.getMainHandItem());
         return type != null && isActive(entity, type);
     }
@@ -77,8 +81,29 @@ public final class HiddenRewards {
         if (entity == null || gun.isEmpty() || !ItemStack.isSameItemSameTags(entity.getMainHandItem(), gun)) {
             return false;
         }
+        if (hasMasterMedal(entity)) {
+            return true;
+        }
         MedalType type = gunTypeOf(gun);
         return type != null && isActive(entity, type);
+    }
+
+    /** 是否佩戴了“我不是枪神！”终极勋章。 */
+    public static boolean hasMasterMedal(LivingEntity entity) {
+        if (entity == null) {
+            return false;
+        }
+        Optional<ICuriosItemHandler> handler = CuriosApi.getCuriosInventory(entity).resolve();
+        if (handler.isEmpty()) {
+            return false;
+        }
+        IItemHandler equipped = handler.get().getEquippedCurios();
+        for (int slot = 0; slot < equipped.getSlots(); slot++) {
+            if (equipped.getStackInSlot(slot).getItem() instanceof MasterMedalItem) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static MedalType gunTypeOf(ItemStack stack) {
@@ -95,6 +120,9 @@ public final class HiddenRewards {
     }
 
     public static double noAmmoChance(LivingEntity entity) {
+        if (hasMasterMedal(entity)) {
+            return MAX_NO_AMMO_CHANCE;
+        }
         int luck = entity == null ? 0 : (int) entity.getAttributeValue(Attributes.LUCK);
         return Math.max(0.0D, Math.min(MAX_NO_AMMO_CHANCE, BASE_NO_AMMO_CHANCE + luck * 0.01D));
     }
