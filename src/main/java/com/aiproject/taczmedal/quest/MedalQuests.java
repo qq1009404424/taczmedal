@@ -168,8 +168,8 @@ public final class MedalQuests {
                             "taa:magazine_capacity", 0.20D),
                     x("lmg_no_reload_kill_streak", QuestKind.NO_RELOAD_KILL_STREAK, 15, // 弹链不息：不换弹4连杀，奖励轻机枪伤害+20%
                             "taa:bullet_gundamage_lmg", 0.2D),
-                    x("lmg_combo_10s_5", QuestKind.COMBO_KILL_10S_5, 10, // 火力五连：10秒内击杀5名目标，奖励后坐力降低+40%
-                            "taa:recoil", 0.4D));
+                    x("lmg_combo_10s_5", QuestKind.COMBO_KILL_10S_5, 10, // 火力五连：10秒内击杀5名目标，奖励后坐力降低+40%（目标倍率0.6）
+                            "taa:recoil", 0.6D));
             // 毁灭勋章（发射器）
             case LAUNCHER -> List.of(
                     x("launcher_explosion_multi_kill", QuestKind.EXPLOSION_MULTI_KILL, 10, // 一炮三杀：单次爆炸3杀，奖励发射器伤害+80%

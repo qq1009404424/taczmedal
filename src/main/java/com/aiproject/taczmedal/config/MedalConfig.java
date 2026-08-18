@@ -73,7 +73,7 @@ public final class MedalConfig {
                 BUILDER.comment("目标次数/数量");
                 ForgeConfigSpec.IntValue target = BUILDER.defineInRange("target", def.target(), 1,
                         Integer.MAX_VALUE);
-                BUILDER.comment("奖励加成数值（0.05 = +5%）");
+                BUILDER.comment("奖励加成数值（0.05 = +5%；注意 taa:recoil 请填目标倍率，如 0.6 = 降低40%，0.01 = 几乎无后坐力）");
                 ForgeConfigSpec.DoubleValue reward = BUILDER.defineInRange("reward", def.reward(),
                         -10.0D, 100.0D);
                 quests.put(def.id(), new QuestEntry(questEnabled, target, reward));

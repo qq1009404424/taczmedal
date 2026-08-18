@@ -178,7 +178,7 @@ public class MedalItem extends Item implements ICurioItem {
                 tooltip.add(detail);
 
                 ChatFormatting color = completed ? ChatFormatting.BLUE : ChatFormatting.GRAY;
-                int percent = (int) Math.round(quest.reward() * 100.0D);
+                int percent = rewardPercent(quest);
                 tooltip.add(Component.literal("  奖励:").withStyle(ChatFormatting.GRAY)
                         .append(Component.translatable(rewardKey(quest.attributeId()), percent)
                                 .withStyle(color)));
@@ -237,7 +237,7 @@ public class MedalItem extends Item implements ICurioItem {
             if (!quest.enabled() || !QuestProgress.isCompleted(stack, quest.id())) {
                 continue;
             }
-            int percent = (int) Math.round(quest.reward() * 100.0D);
+            int percent = rewardPercent(quest);
             attributes.add(Component.translatable(rewardKey(quest.attributeId()), percent));
         }
         boolean allCompleted = true;
@@ -261,6 +261,14 @@ public class MedalItem extends Item implements ICurioItem {
     private static String rewardKey(String attributeId) {
         ResourceLocation id = ResourceLocation.tryParse(attributeId);
         return id == null ? "reward.taczmedal.unknown" : "reward.taczmedal." + id.getPath();
+    }
+
+    /** 奖励显示百分比：后坐力配置是目标倍率（0.6 = 降低40%），其余是加成数值（0.05 = +5%）。 */
+    private static int rewardPercent(QuestDef quest) {
+        if ("taa:recoil".equals(quest.attributeId())) {
+            return (int) Math.round((1.0D - quest.reward()) * 100.0D);
+        }
+        return (int) Math.round(quest.reward() * 100.0D);
     }
 
     private static int clientLuck() {

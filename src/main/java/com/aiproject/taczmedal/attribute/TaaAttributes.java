@@ -37,7 +37,7 @@ public final class TaaAttributes {
     public static final ResourceLocation HEADSHOT_MULTIPLIER = rl("headshot_multiplier");
     /** 有效射程加成，默认值 1.0，0.05 = +5%（提升枪械最大有效射击距离）。 */
     public static final ResourceLocation EFFECTIVE_RANGE = rl("effective_range");
-    /** 后坐力降低加成，默认值 1.0，0.05 = +5%（数值越大后坐力越小）。 */
+    /** 后坐力目标倍率（TAA 综合后坐力属性）：1.0 = 原始后坐力，0.6 = 降低40%，0.01 = 下限（几乎无后坐力）。 */
     public static final ResourceLocation RECOIL = rl("recoil");
     /** 爆炸半径加成，默认值 1.0，0.05 = +5%（仅爆炸类枪械生效）。 */
     public static final ResourceLocation EXPLOSION_RADIUS = rl("explosion_radius");

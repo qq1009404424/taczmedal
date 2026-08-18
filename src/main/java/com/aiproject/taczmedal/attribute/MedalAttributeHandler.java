@@ -60,7 +60,12 @@ public final class MedalAttributeHandler {
             if (attributeId == null || TaaAttributes.get(attributeId) == null) {
                 continue;
             }
-            totals.merge(attributeId, def.reward(), Double::sum);
+            if (TaaAttributes.RECOIL.equals(attributeId)) {
+                // 后坐力配置写的是“目标倍率”，多个来源取最低值（后坐力最小 = 收益最大）
+                totals.merge(attributeId, def.reward(), Math::min);
+            } else {
+                totals.merge(attributeId, def.reward(), Double::sum);
+            }
         }
         applyTotals(player, stack, totals);
         if (HiddenRewards.isActive(player, medal.getMedalType())) {
@@ -95,6 +100,10 @@ public final class MedalAttributeHandler {
             // 配置里的 reward 语义是“换弹速度加成”，这里转换成等价的时间倍率修饰值。
             if (TaaAttributes.RELOAD_TIME.equals(entry.getKey())) {
                 amount = 1.0D / (1.0D + amount) - 1.0D;
+            } else if (TaaAttributes.RECOIL.equals(entry.getKey())) {
+                // 后坐力配置写的是“目标倍率”（1.0 = 原始后坐力，0.01 = TAA 下限，几乎无后坐力），
+                // 基础值 1.0 是加法基准，转成 ADDITION 修饰值需要减 1.0。
+                amount = amount - 1.0D;
             }
             AttributeInstance instance = player.getAttribute(attribute);
             if (instance == null) {

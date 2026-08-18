@@ -36,7 +36,8 @@ public class MasterMedalItem extends Item implements ICurioItem {
                 TaaAttributes.RELOAD_TIME, 0.7D,
                 TaaAttributes.HEADSHOT_MULTIPLIER, 0.6D,
                 TaaAttributes.MOVE_SPEED, 0.5D,
-                TaaAttributes.RECOIL, 1.0D);
+                // 后坐力是“目标倍率”：0.01 即 TAA 下限，约等于 -100%（最终后坐力 = 原始 × 0.01）
+                TaaAttributes.RECOIL, 0.01D);
     }
 
     /** 物品名固定金色显示。 */
