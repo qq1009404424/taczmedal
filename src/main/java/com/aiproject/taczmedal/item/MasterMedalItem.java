@@ -36,7 +36,7 @@ public class MasterMedalItem extends Item implements ICurioItem {
                 TaaAttributes.RELOAD_TIME, 0.7D,
                 TaaAttributes.HEADSHOT_MULTIPLIER, 0.6D,
                 TaaAttributes.MOVE_SPEED, 0.5D,
-                TaaAttributes.RECOIL, 0.8D);
+                TaaAttributes.RECOIL, 1.0D);
     }
 
     /** 物品名固定金色显示。 */
@@ -78,7 +78,7 @@ public class MasterMedalItem extends Item implements ICurioItem {
         attributeLine(tooltip, "reward.taczmedal.reload_time", 70);
         attributeLine(tooltip, "reward.taczmedal.headshot_multiplier", 60);
         attributeLine(tooltip, "reward.taczmedal.move_speed", 50);
-        attributeLine(tooltip, "reward.taczmedal.recoil", 80);
+        attributeLine(tooltip, "reward.taczmedal.recoil", 100);
         tooltip.add(Component.literal("  ")
                 .append(Component.translatable("tooltip.taczmedal.hidden_auto"))
                 .withStyle(ChatFormatting.BLUE));
