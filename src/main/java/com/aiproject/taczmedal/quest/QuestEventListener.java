@@ -11,13 +11,16 @@ import com.tacz.guns.api.event.common.GunFireEvent;
 import com.tacz.guns.api.event.common.GunReloadEvent;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.gun.FireMode;
+import com.tacz.guns.entity.EntityKineticBullet;
 import com.tacz.guns.resource.CommonAssetsManager;
 import com.tacz.guns.resource.index.CommonGunIndex;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -210,6 +213,41 @@ public final class QuestEventListener {
     @SubscribeEvent
     public static void onDeath(LivingDeathEvent event) {
         STATES.remove(event.getEntity().getUUID());
+        handleExplosionKill(event);
+    }
+
+    /**
+     * TACZ 的爆炸范围伤害走原版 Explosion，不会触发 EntityKillByGunEvent，
+     * 因此发射器靠爆炸杀死的目标这里补计，避免“一炮三杀/独自成军/燃烧车顶”无法生效。
+     */
+    private static void handleExplosionKill(LivingDeathEvent event) {
+        DamageSource source = event.getSource();
+        // 只认 TACZ 子弹（火箭/榴弹）造成的爆炸，避免误计 TNT 等来源
+        if (!source.is(DamageTypeTags.IS_EXPLOSION)
+                || !(source.getDirectEntity() instanceof EntityKineticBullet)
+                || !(source.getEntity() instanceof LivingEntity attacker)) {
+            return;
+        }
+        if (medalTypeOf(attacker.getMainHandItem()) != MedalType.LAUNCHER) {
+            return;
+        }
+        ItemStack medal = findEquippedMedal(attacker, MedalType.LAUNCHER);
+        if (medal.isEmpty()) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        PlayerQuestState questState = state(attacker);
+        questState.recordKill(now);
+        advanceKind(attacker, medal, MedalType.LAUNCHER, QuestKind.COMMON_KILL);
+        if (attacker.getHealth() / attacker.getMaxHealth() < 0.5F) {
+            advanceKind(attacker, medal, MedalType.LAUNCHER, QuestKind.LOW_HP_KILL);
+        }
+        LivingEntity victim = event.getEntity();
+        if (attacker.distanceTo(victim) >= 30.0D) {
+            advanceKind(attacker, medal, MedalType.LAUNCHER, QuestKind.EXPLOSION_DISTANCE_KILL);
+        }
+        advanceKind(attacker, medal, MedalType.LAUNCHER, QuestKind.EXPLOSION_KILL);
+        checkMultiKillBatch(attacker, medal, MedalType.LAUNCHER, questState);
     }
 
     private static void checkMultiKillBatch(LivingEntity entity, ItemStack medal, MedalType type,

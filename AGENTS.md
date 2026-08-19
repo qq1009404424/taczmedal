@@ -20,6 +20,7 @@
 - “我不是枪神！”效果：击中必定爆头（Mixin 强制 `TacHitResult.isHeadshot()`）、90% 不耗弹、强制自动模式（仅当枪械本身无法切 AUTO 且当前为半自动时）。
 - “我不是枪神！”佩戴惩罚：近战攻击伤害与攻击速度各 -99%（原版 ATTACK_DAMAGE/ATTACK_SPEED，MULTIPLY_TOTAL -0.99），Tooltip 红色显示；卸载时随 removeAll 移除。
 - TACZ 事件特性：致命一击**不触发** `EntityHurtByGunEvent.Post`，只发 `Pre` + `EntityKillByGunEvent`；因此所有命中类任务计数（弹无虚发、一枪一命等）必须监听 `EntityHurtByGunEvent.Pre`，禁止用 Post 计数。
+- TACZ 爆炸范围伤害**不触发** `EntityKillByGunEvent`；发射器爆炸击杀需在 `LivingDeathEvent` 里按 `DamageSource.isExplosion() + 直接来源是 EntityKineticBullet` 补计，否则发射器专属任务（一炮三杀等）无法生效。
 - 客户端配置 `config/taczmedal-client.toml`：`medalHudEnabled` 控制左上角任务 HUD、`rangeDisplayEnabled` 控制开镜距离/优势射程显示，两个参数默认开启。
 
 ## 构建与部署
