@@ -72,6 +72,7 @@
   "tooltip.taczmedal.hidden_auto": "开启自动模式",
   "tooltip.taczmedal.hidden_no_ammo": "有 %s%% 概率不消耗子弹。",
   "tooltip.taczmedal.hidden_move": "持枪移动速度+50%。",
+  "tooltip.taczmedal.master_always_headshot": "击中必定爆头",
   "tooltip.taczmedal.master_no_ammo": "90%概率不消耗子弹",
   "message.taczmedal.quest_completed": "恭喜完成【%s】的【%s】，奖励已发放。",
   "message.taczmedal.converted": "已将基础勋章转换为%s",

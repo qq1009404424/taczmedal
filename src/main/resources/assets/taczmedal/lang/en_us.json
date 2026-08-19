@@ -72,6 +72,7 @@
   "tooltip.taczmedal.hidden_auto": "Forced auto fire mode.",
   "tooltip.taczmedal.hidden_no_ammo": "%s%% chance (base 20%%, +1%% per Luck, max 90%%) to not consume ammo.",
   "tooltip.taczmedal.hidden_move": "Movement speed while holding gun +50%%.",
+  "tooltip.taczmedal.master_always_headshot": "Hits always count as headshots.",
   "tooltip.taczmedal.master_no_ammo": "90%% chance to not consume ammo.",
   "message.taczmedal.quest_completed": "Congratulations! Completed [%s]'s [%s]. Reward granted.",
   "message.taczmedal.converted": "Converted Basic Medal into %s",

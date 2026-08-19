@@ -2,6 +2,7 @@ package com.aiproject.taczmedal.item;
 
 import com.aiproject.taczmedal.attribute.TaaAttributes;
 import com.aiproject.taczmedal.config.MedalConfig;
+import com.aiproject.taczmedal.curio.MedalSlotHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -58,7 +59,7 @@ public class MasterMedalItem extends Item implements ICurioItem {
 
     @Override
     public boolean canEquip(SlotContext slotContext, ItemStack stack) {
-        return "medal".equals(slotContext.identifier());
+        return MedalSlotHelper.canEquipMedal(slotContext);
     }
 
     @Override
@@ -95,6 +96,9 @@ public class MasterMedalItem extends Item implements ICurioItem {
         attributeLine(tooltip, "reward.taczmedal.effective_range",
                 percent(MedalConfig.master(TaaAttributes.EFFECTIVE_RANGE)));
         attributeLine(tooltip, "reward.taczmedal.bullet_count", bulletCountDisplay());
+        tooltip.add(Component.literal("  ")
+                .append(Component.translatable("tooltip.taczmedal.master_always_headshot"))
+                .withStyle(ChatFormatting.BLUE));
         tooltip.add(Component.literal("  ")
                 .append(Component.translatable("tooltip.taczmedal.hidden_auto"))
                 .withStyle(ChatFormatting.BLUE));

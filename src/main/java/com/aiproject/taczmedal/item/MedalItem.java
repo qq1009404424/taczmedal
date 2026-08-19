@@ -4,6 +4,7 @@ import com.aiproject.taczmedal.quest.MedalQuests;
 import com.aiproject.taczmedal.quest.QuestDef;
 import com.aiproject.taczmedal.quest.QuestKind;
 import com.aiproject.taczmedal.quest.QuestProgress;
+import com.aiproject.taczmedal.curio.MedalSlotHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -99,7 +100,7 @@ public class MedalItem extends Item implements ICurioItem {
 
     @Override
     public boolean canEquip(SlotContext slotContext, ItemStack stack) {
-        return "medal".equals(slotContext.identifier());
+        return MedalSlotHelper.canEquipMedal(slotContext);
     }
 
     @Override
