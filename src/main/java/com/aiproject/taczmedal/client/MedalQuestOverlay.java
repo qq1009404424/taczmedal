@@ -106,6 +106,8 @@ public final class MedalQuestOverlay {
                     medalName, COLOR_WHITE),
                     new Segment("：" + Component.translatable(
                             "message.taczmedal.medal_in_progress").getString(), COLOR_YELLOW))), font, maxWidth));
+            // 勋章名与任务之间加一个空行
+            lines.add(new Line(List.of(new Segment("", COLOR_WHITE))));
             Component gunName = Component.translatable(
                     "medaltype.taczmedal." + medalItem.getMedalType().getTypeId());
             for (QuestDef quest : quests) {

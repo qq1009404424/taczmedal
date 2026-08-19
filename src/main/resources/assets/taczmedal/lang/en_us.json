@@ -87,7 +87,7 @@
   "message.taczmedal.quest_completed": "Congratulations! Completed [%s]'s [%s]. Reward granted.",
   "message.taczmedal.gun_type_mismatch": "Gun type does not match",
   "message.taczmedal.medal_activated": "%s activated",
-  "message.taczmedal.medal_done": "Completed",
+  "message.taczmedal.medal_done": "Activated",
   "message.taczmedal.medal_in_progress": "In Progress",
   "message.taczmedal.converted": "Converted Basic Medal into %s",
   "message.taczmedal.reward_applied": "Reward applied",
