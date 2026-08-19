@@ -15,6 +15,7 @@ public enum QuestKind {
     DISTANCE_KILL_100,
     ONE_SHOT_KILL,
     AIM_KILL,
+    NO_AIM_KILL,
     COMBO_KILL_10S_5,
     ACCURACY_10S_80,
     MOVE_HIT,

@@ -147,6 +147,8 @@ public final class QuestEventListener {
         }
         if (IGunOperator.fromLivingEntity(attacker).getSynIsAiming()) {
             advanceKind(attacker, medal, type, QuestKind.AIM_KILL);
+        } else {
+            advanceKind(attacker, medal, type, QuestKind.NO_AIM_KILL);
         }
 
         LivingEntity victim = event.getKilledEntity();
