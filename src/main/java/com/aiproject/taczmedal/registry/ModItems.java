@@ -1,6 +1,7 @@
 package com.aiproject.taczmedal.registry;
 
 import com.aiproject.taczmedal.TaczMedalMod;
+import com.aiproject.taczmedal.item.BasicMedalItem;
 import com.aiproject.taczmedal.item.MasterMedalItem;
 import com.aiproject.taczmedal.item.MedalItem;
 import com.aiproject.taczmedal.item.MedalType;
@@ -23,7 +24,7 @@ public final class ModItems {
 
     /** 基础勋章：纯合成材料，不继承任何勋章逻辑，也不能放入 Curios 勋章槽，堆叠数量固定为 1。 */
     public static final RegistryObject<Item> BASIC_MEDAL = ITEMS.register("basic_medal",
-            () -> new Item(new Item.Properties().stacksTo(1)));
+            () -> new BasicMedalItem(new Item.Properties().stacksTo(1)));
 
     /** “我不是枪神！”：终极饰品，由 7 个完成全部任务的勋章 + 基础勋章 + 龙蛋合成。 */
     public static final RegistryObject<Item> MASTER_MEDAL = ITEMS.register("master_medal",
