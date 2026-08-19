@@ -18,6 +18,7 @@
 - `taa:recoil` 是目标倍率（1.0 = 原始后坐力，0.6 = 降低 40%，0.01 ≈ 无后坐力），应用时转换为 ADDITION（值 - 1.0）。
 - `bullet_count` 配置直接写“+N 发”（默认 1.0 = 单发枪每枪多打 1 发）。
 - “我不是枪神！”效果：击中必定爆头（Mixin 强制 `TacHitResult.isHeadshot()`）、90% 不耗弹、强制自动模式（仅当枪械本身无法切 AUTO 且当前为半自动时）。
+- TACZ 事件特性：致命一击**不触发** `EntityHurtByGunEvent.Post`，只发 `Pre` + `EntityKillByGunEvent`；因此所有命中类任务计数（弹无虚发、一枪一命等）必须监听 `EntityHurtByGunEvent.Pre`，禁止用 Post 计数。
 
 ## 构建与部署
 

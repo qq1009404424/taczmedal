@@ -83,8 +83,13 @@ public final class QuestEventListener {
         advanceKind(entity, medal, type, QuestKind.COMMON_RELOAD);
     }
 
+    /**
+     * 命中计数必须监听 Pre 而不是 Post：
+     * TACZ 对致命一击只发 EntityHurtByGunEvent.Pre + EntityKillByGunEvent，
+     * 不会发 Post，导致“一枪一命”“弹无虚发”等命中任务漏记最后一枪。
+     */
     @SubscribeEvent
-    public static void onHit(EntityHurtByGunEvent.Post event) {
+    public static void onHit(EntityHurtByGunEvent.Pre event) {
         if (!event.getLogicalSide().isServer()) {
             return;
         }
