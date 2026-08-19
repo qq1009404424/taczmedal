@@ -43,144 +43,148 @@ public final class QuestEventListener {
 
     @SubscribeEvent
     public static void onGunFire(GunFireEvent event) {
-        if (!event.getLogicalSide().isServer() || !(event.getShooter() instanceof ServerPlayer player)) {
+        if (!event.getLogicalSide().isServer()) {
             return;
         }
+        LivingEntity shooter = event.getShooter();
         long now = System.currentTimeMillis();
-        state(player).startBatch(now);
+        state(shooter).startBatch(now);
         MedalType type = medalTypeOf(event.getGunItemStack());
         if (type == null) {
             return;
         }
-        ItemStack medal = findEquippedMedal(player, type);
+        ItemStack medal = findEquippedMedal(shooter, type);
         if (medal.isEmpty()) {
             return;
         }
-        PlayerQuestState questState = state(player);
+        PlayerQuestState questState = state(shooter);
         questState.recordShot(now);
-        advanceKind(player, medal, type, QuestKind.COMMON_FIRE);
+        advanceKind(shooter, medal, type, QuestKind.COMMON_FIRE);
         if (questState.consumeAccuracy80()) {
-            advanceKind(player, medal, type, QuestKind.ACCURACY_10S_80);
+            advanceKind(shooter, medal, type, QuestKind.ACCURACY_10S_80);
         }
     }
 
     @SubscribeEvent
     public static void onGunReload(GunReloadEvent event) {
-        if (!event.getLogicalSide().isServer() || !(event.getEntity() instanceof ServerPlayer player)) {
+        if (!event.getLogicalSide().isServer()) {
             return;
         }
-        state(player).recordReload(System.currentTimeMillis());
+        LivingEntity entity = event.getEntity();
+        state(entity).recordReload(System.currentTimeMillis());
         MedalType type = medalTypeOf(event.getGunItemStack());
         if (type == null) {
             return;
         }
-        ItemStack medal = findEquippedMedal(player, type);
+        ItemStack medal = findEquippedMedal(entity, type);
         if (medal.isEmpty()) {
             return;
         }
-        advanceKind(player, medal, type, QuestKind.COMMON_RELOAD);
+        advanceKind(entity, medal, type, QuestKind.COMMON_RELOAD);
     }
 
     @SubscribeEvent
     public static void onHit(EntityHurtByGunEvent.Post event) {
-        if (!event.getLogicalSide().isServer() || !(event.getAttacker() instanceof ServerPlayer player)) {
+        if (!event.getLogicalSide().isServer()) {
             return;
         }
+        LivingEntity attacker = event.getAttacker();
         MedalType type = medalTypeOf(event.getGunId());
         if (type == null) {
             return;
         }
-        ItemStack medal = findEquippedMedal(player, type);
+        ItemStack medal = findEquippedMedal(attacker, type);
         if (medal.isEmpty()) {
             return;
         }
         long now = System.currentTimeMillis();
-        PlayerQuestState questState = state(player);
+        PlayerQuestState questState = state(attacker);
         questState.recordHit(now);
         if (event.getHurtEntity() instanceof LivingEntity hurt && !hurt.isRemoved()) {
             questState.recordVictimHit(hurt.getUUID(), now);
         }
         if (questState.consumeAccuracy80()) {
-            advanceKind(player, medal, type, QuestKind.ACCURACY_10S_80);
+            advanceKind(attacker, medal, type, QuestKind.ACCURACY_10S_80);
         }
-        advanceKind(player, medal, type, QuestKind.COMMON_HIT);
-        if (IGun.getMainhandFireMode(player) == FireMode.SEMI) {
-            advanceKind(player, medal, type, QuestKind.SEMI_AUTO_HIT);
+        advanceKind(attacker, medal, type, QuestKind.COMMON_HIT);
+        if (IGun.getMainhandFireMode(attacker) == FireMode.SEMI) {
+            advanceKind(attacker, medal, type, QuestKind.SEMI_AUTO_HIT);
         }
-        if (isMoving(player)) {
-            advanceKind(player, medal, type, QuestKind.MOVE_HIT);
+        if (isMoving(attacker)) {
+            advanceKind(attacker, medal, type, QuestKind.MOVE_HIT);
         }
         if (questState.getHitStreak() >= NO_RELOAD_HIT_STREAK_LENGTH) {
-            advanceKind(player, medal, type, QuestKind.NO_RELOAD_HIT_STREAK);
+            advanceKind(attacker, medal, type, QuestKind.NO_RELOAD_HIT_STREAK);
             questState.resetHitStreak();
         }
-        checkMultiHitBatch(player, medal, type, questState);
+        checkMultiHitBatch(attacker, medal, type, questState);
     }
 
     @SubscribeEvent
     public static void onKill(EntityKillByGunEvent event) {
-        if (!event.getLogicalSide().isServer() || !(event.getAttacker() instanceof ServerPlayer player)) {
+        if (!event.getLogicalSide().isServer()) {
             return;
         }
+        LivingEntity attacker = event.getAttacker();
         MedalType type = medalTypeOf(event.getGunId());
         if (type == null) {
             return;
         }
-        ItemStack medal = findEquippedMedal(player, type);
+        ItemStack medal = findEquippedMedal(attacker, type);
         if (medal.isEmpty()) {
             return;
         }
         long now = System.currentTimeMillis();
-        PlayerQuestState questState = state(player);
+        PlayerQuestState questState = state(attacker);
         questState.recordKill(now);
 
-        advanceKind(player, medal, type, QuestKind.COMMON_KILL);
+        advanceKind(attacker, medal, type, QuestKind.COMMON_KILL);
         if (event.isHeadShot()) {
-            advanceKind(player, medal, type, QuestKind.HEADSHOT_KILL);
+            advanceKind(attacker, medal, type, QuestKind.HEADSHOT_KILL);
         }
-        if (player.getHealth() / player.getMaxHealth() < 0.5F) {
-            advanceKind(player, medal, type, QuestKind.LOW_HP_KILL);
+        if (attacker.getHealth() / attacker.getMaxHealth() < 0.5F) {
+            advanceKind(attacker, medal, type, QuestKind.LOW_HP_KILL);
         }
-        if (IGunOperator.fromLivingEntity(player).getSynIsAiming()) {
-            advanceKind(player, medal, type, QuestKind.AIM_KILL);
+        if (IGunOperator.fromLivingEntity(attacker).getSynIsAiming()) {
+            advanceKind(attacker, medal, type, QuestKind.AIM_KILL);
         }
 
         LivingEntity victim = event.getKilledEntity();
         if (victim != null) {
-            double distance = player.distanceTo(victim);
+            double distance = attacker.distanceTo(victim);
             if (distance <= 5.0D) {
-                advanceKind(player, medal, type, QuestKind.CLOSE_RANGE_KILL);
+                advanceKind(attacker, medal, type, QuestKind.CLOSE_RANGE_KILL);
             }
             if (distance >= 50.0D) {
-                advanceKind(player, medal, type, QuestKind.DISTANCE_KILL_50);
+                advanceKind(attacker, medal, type, QuestKind.DISTANCE_KILL_50);
             }
             if (distance >= 100.0D) {
-                advanceKind(player, medal, type, QuestKind.DISTANCE_KILL_100);
+                advanceKind(attacker, medal, type, QuestKind.DISTANCE_KILL_100);
             }
             if (distance >= 30.0D) {
-                advanceKind(player, medal, type, QuestKind.EXPLOSION_DISTANCE_KILL);
+                advanceKind(attacker, medal, type, QuestKind.EXPLOSION_DISTANCE_KILL);
             }
             if (questState.consumeOneShotKill(victim.getUUID(), now)) {
-                advanceKind(player, medal, type, QuestKind.ONE_SHOT_KILL);
+                advanceKind(attacker, medal, type, QuestKind.ONE_SHOT_KILL);
             }
         }
         if (questState.consumeQuickDouble()) {
-            advanceKind(player, medal, type, QuestKind.QUICK_DOUBLE_KILL);
+            advanceKind(attacker, medal, type, QuestKind.QUICK_DOUBLE_KILL);
         }
         if (questState.consumeCombo()) {
-            advanceKind(player, medal, type, QuestKind.COMBO_KILL_10S_5);
+            advanceKind(attacker, medal, type, QuestKind.COMBO_KILL_10S_5);
         }
         if (questState.getKillStreak() >= NO_RELOAD_KILL_STREAK_LENGTH) {
-            advanceKind(player, medal, type, QuestKind.NO_RELOAD_KILL_STREAK);
+            advanceKind(attacker, medal, type, QuestKind.NO_RELOAD_KILL_STREAK);
             questState.resetKillStreak();
         }
         if (questState.reloadWindowActive(now)) {
-            advanceKind(player, medal, type, QuestKind.RELOAD_KILL_WINDOW);
+            advanceKind(attacker, medal, type, QuestKind.RELOAD_KILL_WINDOW);
         }
         if (type == MedalType.LAUNCHER) {
-            advanceKind(player, medal, type, QuestKind.EXPLOSION_KILL);
+            advanceKind(attacker, medal, type, QuestKind.EXPLOSION_KILL);
         }
-        checkMultiKillBatch(player, medal, type, questState);
+        checkMultiKillBatch(attacker, medal, type, questState);
     }
 
     @SubscribeEvent
@@ -190,47 +194,47 @@ public final class QuestEventListener {
 
     @SubscribeEvent
     public static void onDeath(LivingDeathEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) {
-            STATES.remove(player.getUUID());
-        }
+        STATES.remove(event.getEntity().getUUID());
     }
 
-    private static void checkMultiKillBatch(ServerPlayer player, ItemStack medal, MedalType type,
+    private static void checkMultiKillBatch(LivingEntity entity, ItemStack medal, MedalType type,
                                             PlayerQuestState questState) {
         if (questState.getBatchKills() >= 2 && !questState.isBatchKillRewarded()) {
-            advanceKind(player, medal, type, QuestKind.ONE_BULLET_DOUBLE_KILL);
+            advanceKind(entity, medal, type, QuestKind.ONE_BULLET_DOUBLE_KILL);
             questState.markBatchKillRewarded();
         }
         if (questState.getBatchKills() >= 3 && !questState.isBatchExplosionRewarded()) {
-            advanceKind(player, medal, type, QuestKind.EXPLOSION_MULTI_KILL);
+            advanceKind(entity, medal, type, QuestKind.EXPLOSION_MULTI_KILL);
             questState.markBatchExplosionRewarded();
         }
     }
 
-    private static void checkMultiHitBatch(ServerPlayer player, ItemStack medal, MedalType type,
+    private static void checkMultiHitBatch(LivingEntity entity, ItemStack medal, MedalType type,
                                            PlayerQuestState questState) {
         if (questState.getBatchHits() >= 3 && !questState.isBatchHitRewarded()) {
-            advanceKind(player, medal, type, QuestKind.SINGLE_SHOT_MULTI_HIT);
+            advanceKind(entity, medal, type, QuestKind.SINGLE_SHOT_MULTI_HIT);
             questState.markBatchHitRewarded();
         }
     }
 
-    private static void advanceKind(ServerPlayer player, ItemStack medal, MedalType type, QuestKind kind) {
+    private static void advanceKind(LivingEntity entity, ItemStack medal, MedalType type, QuestKind kind) {
         for (QuestDef def : MedalQuests.defsFor(type)) {
             if (def.enabled() && def.kind() == kind && !QuestProgress.isCompleted(medal, def.id())) {
-                checkCompletion(player, medal, def);
+                checkCompletion(entity, medal, def);
             }
         }
     }
 
-    private static void checkCompletion(ServerPlayer player, ItemStack medal, QuestDef def) {
+    private static void checkCompletion(LivingEntity entity, ItemStack medal, QuestDef def) {
         if (QuestProgress.advance(medal, def.id(), 1, def.target())) {
-            MedalAttributeHandler.refresh(player, medal);
-            player.displayClientMessage(Component.translatable("message.taczmedal.quest_completed",
-                    medal.getHoverName(),
-                    Component.translatable(def.nameKey())
-                            .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)), false);
-            TaczMedalMod.LOGGER.info("Player {} completed quest {}", player.getGameProfile().getName(), def.id());
+            MedalAttributeHandler.refresh(entity, medal);
+            if (entity instanceof ServerPlayer player) {
+                player.displayClientMessage(Component.translatable("message.taczmedal.quest_completed",
+                        medal.getHoverName(),
+                        Component.translatable(def.nameKey())
+                                .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)), false);
+            }
+            TaczMedalMod.LOGGER.info("Entity {} completed quest {}", entity.getName().getString(), def.id());
         }
     }
 
@@ -248,8 +252,8 @@ public final class QuestEventListener {
         }
     }
 
-    private static ItemStack findEquippedMedal(ServerPlayer player, MedalType type) {
-        Optional<ICuriosItemHandler> handler = CuriosApi.getCuriosInventory(player).resolve();
+    private static ItemStack findEquippedMedal(LivingEntity entity, MedalType type) {
+        Optional<ICuriosItemHandler> handler = CuriosApi.getCuriosInventory(entity).resolve();
         if (handler.isEmpty()) {
             return ItemStack.EMPTY;
         }
@@ -263,11 +267,11 @@ public final class QuestEventListener {
         return ItemStack.EMPTY;
     }
 
-    private static boolean isMoving(ServerPlayer player) {
-        return player.getDeltaMovement().horizontalDistanceSqr() > 0.02D;
+    private static boolean isMoving(LivingEntity entity) {
+        return entity.getDeltaMovement().horizontalDistanceSqr() > 0.02D;
     }
 
-    private static PlayerQuestState state(ServerPlayer player) {
-        return STATES.computeIfAbsent(player.getUUID(), ignored -> new PlayerQuestState());
+    private static PlayerQuestState state(LivingEntity entity) {
+        return STATES.computeIfAbsent(entity.getUUID(), ignored -> new PlayerQuestState());
     }
 }

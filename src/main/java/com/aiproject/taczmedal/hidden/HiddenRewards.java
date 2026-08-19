@@ -106,6 +106,25 @@ public final class HiddenRewards {
         return false;
     }
 
+    /** 是否佩戴了任意勋章（普通勋章或“我不是枪神！”），用于非玩家实体（如车万女仆）的定时刷新。 */
+    public static boolean hasAnyMedal(LivingEntity entity) {
+        if (entity == null) {
+            return false;
+        }
+        Optional<ICuriosItemHandler> handler = CuriosApi.getCuriosInventory(entity).resolve();
+        if (handler.isEmpty()) {
+            return false;
+        }
+        IItemHandler equipped = handler.get().getEquippedCurios();
+        for (int slot = 0; slot < equipped.getSlots(); slot++) {
+            ItemStack stack = equipped.getStackInSlot(slot);
+            if (MedalItem.isMedal(stack) || stack.getItem() instanceof MasterMedalItem) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static MedalType gunTypeOf(ItemStack stack) {
         IGun gun = IGun.getIGunOrNull(stack);
         if (gun == null) {

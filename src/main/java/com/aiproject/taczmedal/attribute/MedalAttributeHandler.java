@@ -8,7 +8,7 @@ import com.aiproject.taczmedal.quest.MedalQuests;
 import com.aiproject.taczmedal.quest.QuestDef;
 import com.aiproject.taczmedal.quest.QuestProgress;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -31,17 +31,17 @@ public final class MedalAttributeHandler {
     private MedalAttributeHandler() {
     }
 
-    public static void applyAll(ServerPlayer player, ItemStack stack) {
-        applyAll(player, stack, currentGunType(player));
+    public static void applyAll(LivingEntity entity, ItemStack stack) {
+        applyAll(entity, stack, currentGunType(entity));
     }
 
-    public static void applyAll(ServerPlayer player, ItemStack stack, MedalType activeType) {
-        if (player.level().isClientSide) {
+    public static void applyAll(LivingEntity entity, ItemStack stack, MedalType activeType) {
+        if (entity.level().isClientSide) {
             return;
         }
         // “我不是枪神！”：固定属性与手持枪械类型无关，直接应用
         if (stack.getItem() instanceof MasterMedalItem master) {
-            applyTotals(player, stack, master.fixedAttributes());
+            applyTotals(entity, stack, master.fixedAttributes());
             return;
         }
         if (!(stack.getItem() instanceof MedalItem medal)) {
@@ -67,12 +67,12 @@ public final class MedalAttributeHandler {
                 totals.merge(attributeId, def.reward(), Double::sum);
             }
         }
-        applyTotals(player, stack, totals);
-        if (HiddenRewards.isActive(player, medal.getMedalType())) {
+        applyTotals(entity, stack, totals);
+        if (HiddenRewards.isActive(entity, medal.getMedalType())) {
             Attribute moveSpeed = TaaAttributes.get(TaaAttributes.MOVE_SPEED);
             if (moveSpeed != null) {
                 UUID medalUuid = MedalItem.getOrCreateUuid(stack);
-                AttributeInstance instance = player.getAttribute(moveSpeed);
+                AttributeInstance instance = entity.getAttribute(moveSpeed);
                 if (instance != null) {
                     UUID hiddenUuid = hiddenModifierUuid(medalUuid, moveSpeed);
                     if (instance.getModifier(hiddenUuid) == null) {
@@ -87,7 +87,7 @@ public final class MedalAttributeHandler {
     }
 
     /** 把属性加成表应用到玩家身上；reload_time 按“换弹速度加成”语义自动换算。 */
-    private static void applyTotals(ServerPlayer player, ItemStack stack,
+    private static void applyTotals(LivingEntity entity, ItemStack stack,
                                     Map<ResourceLocation, Double> totals) {
         UUID medalUuid = MedalItem.getOrCreateUuid(stack);
         for (Map.Entry<ResourceLocation, Double> entry : totals.entrySet()) {
@@ -105,7 +105,7 @@ public final class MedalAttributeHandler {
                 // 基础值 1.0 是加法基准，转成 ADDITION 修饰值需要减 1.0。
                 amount = amount - 1.0D;
             }
-            AttributeInstance instance = player.getAttribute(attribute);
+            AttributeInstance instance = entity.getAttribute(attribute);
             if (instance == null) {
                 continue;
             }
@@ -119,8 +119,8 @@ public final class MedalAttributeHandler {
         }
     }
 
-    public static void removeAll(ServerPlayer player, ItemStack stack) {
-        if (player.level().isClientSide
+    public static void removeAll(LivingEntity entity, ItemStack stack) {
+        if (entity.level().isClientSide
                 || !(MedalItem.isMedal(stack) || stack.getItem() instanceof MasterMedalItem)) {
             return;
         }
@@ -130,7 +130,7 @@ public final class MedalAttributeHandler {
             if (attribute == null) {
                 continue;
             }
-            AttributeInstance instance = player.getAttribute(attribute);
+            AttributeInstance instance = entity.getAttribute(attribute);
             if (instance != null) {
                 instance.removeModifier(modifierUuid(medalUuid, attribute));
                 instance.removeModifier(hiddenModifierUuid(medalUuid, attribute));
@@ -138,26 +138,26 @@ public final class MedalAttributeHandler {
         }
     }
 
-    public static void refresh(ServerPlayer player, ItemStack stack) {
-        removeAll(player, stack);
-        applyAll(player, stack);
+    public static void refresh(LivingEntity entity, ItemStack stack) {
+        removeAll(entity, stack);
+        applyAll(entity, stack);
     }
 
-    public static void refreshAll(ServerPlayer player) {
-        CuriosApi.getCuriosInventory(player).resolve().ifPresent(handler -> {
+    public static void refreshAll(LivingEntity entity) {
+        CuriosApi.getCuriosInventory(entity).resolve().ifPresent(handler -> {
             IItemHandler equipped = handler.getEquippedCurios();
             for (int slot = 0; slot < equipped.getSlots(); slot++) {
                 ItemStack stack = equipped.getStackInSlot(slot);
                 if (MedalItem.isMedal(stack) || stack.getItem() instanceof MasterMedalItem) {
-                    refresh(player, stack);
+                    refresh(entity, stack);
                 }
             }
         });
     }
 
     /** Returns the medal type of the gun currently held in the main hand, or null. */
-    public static MedalType currentGunType(ServerPlayer player) {
-        return HiddenRewards.gunTypeOf(player.getMainHandItem());
+    public static MedalType currentGunType(LivingEntity entity) {
+        return HiddenRewards.gunTypeOf(entity.getMainHandItem());
     }
 
     private static UUID modifierUuid(UUID medalUuid, Attribute attribute) {
