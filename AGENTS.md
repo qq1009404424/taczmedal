@@ -23,3 +23,4 @@
 
 - 构建：`.\gradlew.bat build --no-daemon --console=plain`，代理 127.0.0.1:7890（直连也可用）。
 - 部署目录：`D:\我的世界\.minecraft\versions\1.20.1-Forge_47.4.21\mods\taczmedal-0.1.0.jar`，部署前确认游戏 Java 进程未运行。
+- 用户要求：每次改动完成并构建后，必须立即部署到 mods 目录，不要等用户提醒。
