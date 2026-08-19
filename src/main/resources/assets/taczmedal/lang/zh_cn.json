@@ -85,6 +85,8 @@
   "tooltip.taczmedal.hidden_move": "持枪移动速度+50%。",
   "tooltip.taczmedal.master_always_headshot": "击中必定爆头",
   "tooltip.taczmedal.master_no_ammo": "90%概率不消耗子弹",
+  "tooltip.taczmedal.master_attack_damage_penalty": "攻击伤害-%s%%",
+  "tooltip.taczmedal.master_attack_speed_penalty": "攻击速度-%s%%",
   "message.taczmedal.quest_completed": "恭喜完成【%s】的【%s】，已解锁属性。",
   "message.taczmedal.gun_type_mismatch": "枪械类型不匹配",
   "message.taczmedal.medal_activated": "%s已激活",

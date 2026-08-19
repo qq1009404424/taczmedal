@@ -85,6 +85,8 @@
   "tooltip.taczmedal.hidden_move": "Movement speed while holding gun +50%%.",
   "tooltip.taczmedal.master_always_headshot": "Hits always count as headshots.",
   "tooltip.taczmedal.master_no_ammo": "90%% chance to not consume ammo.",
+  "tooltip.taczmedal.master_attack_damage_penalty": "Attack damage -%s%%",
+  "tooltip.taczmedal.master_attack_speed_penalty": "Attack speed -%s%%",
   "message.taczmedal.quest_completed": "Congratulations! Completed [%s]'s [%s]. Attributes unlocked.",
   "message.taczmedal.gun_type_mismatch": "Gun type does not match",
   "message.taczmedal.medal_activated": "%s activated",

@@ -3,6 +3,7 @@ package com.aiproject.taczmedal.attribute;
 import com.aiproject.taczmedal.item.MedalItem;
 import com.aiproject.taczmedal.item.MasterMedalItem;
 import com.aiproject.taczmedal.item.MedalType;
+import com.aiproject.taczmedal.config.MedalConfig;
 import com.aiproject.taczmedal.hidden.HiddenRewards;
 import com.aiproject.taczmedal.quest.MedalQuests;
 import com.aiproject.taczmedal.quest.QuestDef;
@@ -10,6 +11,7 @@ import com.aiproject.taczmedal.quest.QuestProgress;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
@@ -42,6 +44,7 @@ public final class MedalAttributeHandler {
         // “我不是枪神！”：固定属性与手持枪械类型无关，直接应用
         if (stack.getItem() instanceof MasterMedalItem master) {
             applyTotals(entity, stack, master.fixedAttributes());
+            applyMasterDebuffs(entity, stack);
             return;
         }
         if (!(stack.getItem() instanceof MedalItem medal)) {
@@ -119,12 +122,46 @@ public final class MedalAttributeHandler {
         }
     }
 
+    /** “我不是枪神！”近战惩罚：攻击伤害、攻击速度各 -99%（原版近战属性）。 */
+    private static void applyMasterDebuffs(LivingEntity entity, ItemStack stack) {
+        if (!MedalConfig.masterMeleePenaltyEnabled()) {
+            return;
+        }
+        UUID medalUuid = MedalItem.getOrCreateUuid(stack);
+        double damagePenalty = MedalConfig.masterAttackDamagePenalty();
+        double speedPenalty = MedalConfig.masterAttackSpeedPenalty();
+        if (damagePenalty > 0.0D) {
+            addMultiplier(entity, Attributes.ATTACK_DAMAGE, medalUuid, -damagePenalty);
+        }
+        if (speedPenalty > 0.0D) {
+            addMultiplier(entity, Attributes.ATTACK_SPEED, medalUuid, -speedPenalty);
+        }
+    }
+
+    private static void addMultiplier(LivingEntity entity, Attribute attribute, UUID medalUuid,
+                                      double amount) {
+        AttributeInstance instance = entity.getAttribute(attribute);
+        if (instance == null) {
+            return;
+        }
+        UUID uuid = modifierUuid(medalUuid, attribute);
+        if (instance.getModifier(uuid) == null) {
+            instance.addTransientModifier(new AttributeModifier(uuid,
+                    "TaczMedal Master Debuff", amount,
+                    AttributeModifier.Operation.MULTIPLY_TOTAL));
+        }
+    }
+
     public static void removeAll(LivingEntity entity, ItemStack stack) {
         if (entity.level().isClientSide
                 || !(MedalItem.isMedal(stack) || stack.getItem() instanceof MasterMedalItem)) {
             return;
         }
         UUID medalUuid = MedalItem.getOrCreateUuid(stack);
+        if (stack.getItem() instanceof MasterMedalItem) {
+            removeModifier(entity, Attributes.ATTACK_DAMAGE, medalUuid);
+            removeModifier(entity, Attributes.ATTACK_SPEED, medalUuid);
+        }
         for (ResourceLocation id : TaaAttributes.ALL) {
             Attribute attribute = ForgeRegistries.ATTRIBUTES.getValue(id);
             if (attribute == null) {
@@ -135,6 +172,13 @@ public final class MedalAttributeHandler {
                 instance.removeModifier(modifierUuid(medalUuid, attribute));
                 instance.removeModifier(hiddenModifierUuid(medalUuid, attribute));
             }
+        }
+    }
+
+    private static void removeModifier(LivingEntity entity, Attribute attribute, UUID medalUuid) {
+        AttributeInstance instance = entity.getAttribute(attribute);
+        if (instance != null) {
+            instance.removeModifier(modifierUuid(medalUuid, attribute));
         }
     }
 

@@ -26,6 +26,9 @@ public final class MedalConfig {
     private static final Map<MedalType, TypeEntry> ENTRIES = new EnumMap<>(MedalType.class);
     private static final Map<String, ForgeConfigSpec.DoubleValue> MASTER_ATTRIBUTES =
             new LinkedHashMap<>();
+    private static ForgeConfigSpec.BooleanValue masterMeleePenaltyEnabled;
+    private static ForgeConfigSpec.DoubleValue masterAttackDamagePenalty;
+    private static ForgeConfigSpec.DoubleValue masterAttackSpeedPenalty;
 
     public static final ForgeConfigSpec SPEC;
 
@@ -62,6 +65,21 @@ public final class MedalConfig {
     public static double master(ResourceLocation id) {
         ForgeConfigSpec.DoubleValue value = MASTER_ATTRIBUTES.get(id.getPath());
         return value == null ? 1.0D : value.get();
+    }
+
+    /** “我不是枪神！”近战惩罚开关。 */
+    public static boolean masterMeleePenaltyEnabled() {
+        return masterMeleePenaltyEnabled.get();
+    }
+
+    /** 近战攻击伤害降低比例（0.99 = -99%）。 */
+    public static double masterAttackDamagePenalty() {
+        return masterAttackDamagePenalty.get();
+    }
+
+    /** 近战攻击速度降低比例（0.99 = -99%）。 */
+    public static double masterAttackSpeedPenalty() {
+        return masterAttackSpeedPenalty.get();
     }
 
     private static QuestDef disabled(QuestDef def) {
@@ -109,6 +127,12 @@ public final class MedalConfig {
         defineMaster(TaaAttributes.EFFECTIVE_RANGE, 0.5D, "有效射程加成（0.05 = +5%）");
         defineMaster(TaaAttributes.BULLET_COUNT, 1.0D,
                 "每次射击子弹数量倍率（1.0 = 单发枪每枪多打1发）");
+        BUILDER.comment("近战惩罚开关：佩戴时降低近战攻击伤害/攻击速度");
+        masterMeleePenaltyEnabled = BUILDER.define("melee_penalty_enabled", true);
+        BUILDER.comment("近战攻击伤害降低比例（0.99 = 降低99%，0 = 不降低）");
+        masterAttackDamagePenalty = BUILDER.defineInRange("attack_damage_penalty", 0.99D, 0.0D, 1.0D);
+        BUILDER.comment("近战攻击速度降低比例（0.99 = 降低99%，0 = 不降低）");
+        masterAttackSpeedPenalty = BUILDER.defineInRange("attack_speed_penalty", 0.99D, 0.0D, 1.0D);
         BUILDER.pop();
     }
 
