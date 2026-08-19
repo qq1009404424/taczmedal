@@ -60,6 +60,7 @@ public final class SniperRangeOverlay {
             return;
         }
 
+        // 与 TACZ 一致：完整三维直线距离（startPos.distanceTo(hitPos)），单位即 Minecraft 方块/米
         int meters = (int) Math.round(player.getEyePosition(event.getPartialTick())
                 .distanceTo(target.hit()));
         String text = String.valueOf(meters);
