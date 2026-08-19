@@ -52,7 +52,7 @@
   "questdesc.taczmedal.combo_kill_10s_5": "10秒内用%s击杀5名目标",
   "questdesc.taczmedal.accuracy_10s_80": "10秒内用%s命中率达到80%",
   "questdesc.taczmedal.move_hit": "移动中用%s命中目标",
-  "questdesc.taczmedal.reload_window_kill": "换弹后3秒内用%s击杀目标",
+  "questdesc.taczmedal.reload_kill_window": "换弹后3秒内用%s击杀目标",
   "questdesc.taczmedal.no_reload_hit_streak": "用%s不换弹连续命中100发",
   "questdesc.taczmedal.no_reload_kill_streak": "用%s不换弹连杀4名目标",
   "questdesc.taczmedal.single_shot_multi_hit": "用%s单次开火命中3名以上目标",

@@ -52,7 +52,7 @@
   "questdesc.taczmedal.combo_kill_10s_5": "Kill 5 targets within 10s with %s",
   "questdesc.taczmedal.accuracy_10s_80": "Reach 80%% accuracy within 10s with %s",
   "questdesc.taczmedal.move_hit": "Hit targets while moving with %s",
-  "questdesc.taczmedal.reload_window_kill": "Kill targets within 3s of reloading with %s",
+  "questdesc.taczmedal.reload_kill_window": "Kill targets within 3s of reloading with %s",
   "questdesc.taczmedal.no_reload_hit_streak": "Hit 100 times without reloading with %s",
   "questdesc.taczmedal.no_reload_kill_streak": "Kill 4 targets without reloading with %s",
   "questdesc.taczmedal.single_shot_multi_hit": "Hit 3+ targets with one shot from %s",

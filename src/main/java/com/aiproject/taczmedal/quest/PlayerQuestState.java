@@ -1,5 +1,7 @@
 package com.aiproject.taczmedal.quest;
 
+import net.minecraft.world.phys.Vec3;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -38,6 +40,8 @@ public final class PlayerQuestState {
 
     private long reloadWindowUntil = Long.MIN_VALUE;
     private final Map<UUID, VictimHits> victimHits = new HashMap<>();
+    private Vec3 lastMoveCheckPos;
+    private long lastMovedTime = Long.MIN_VALUE;
 
     private static final int ACCURACY_MIN_SHOTS = 10;
     private int accuracyShots;
@@ -116,6 +120,19 @@ public final class PlayerQuestState {
         } else {
             accuracyShots++;
         }
+    }
+
+    /** 记录开火/命中时的位置，用于判断玩家是否在近期移动过。 */
+    public void recordMoveCheck(long now, Vec3 pos) {
+        if (lastMoveCheckPos != null && pos.distanceToSqr(lastMoveCheckPos) > 0.05D) {
+            lastMovedTime = now;
+        }
+        lastMoveCheckPos = pos;
+    }
+
+    /** 2 秒内移动过（开火时在移动也算），配合即时速度判定“移动中命中”。 */
+    public boolean isRecentlyMoving(long now) {
+        return now - lastMovedTime <= 2000L;
     }
 
     /**

@@ -59,6 +59,7 @@ public final class QuestEventListener {
         }
         PlayerQuestState questState = state(shooter);
         questState.recordShot(now);
+        questState.recordMoveCheck(now, shooter.position());
         advanceKind(shooter, medal, type, QuestKind.COMMON_FIRE);
         if (questState.consumeAccuracy80()) {
             advanceKind(shooter, medal, type, QuestKind.ACCURACY_10S_80);
@@ -105,6 +106,7 @@ public final class QuestEventListener {
         long now = System.currentTimeMillis();
         PlayerQuestState questState = state(attacker);
         questState.recordHit(now);
+        questState.recordMoveCheck(now, attacker.position());
         if (event.getHurtEntity() instanceof LivingEntity hurt && !hurt.isRemoved()) {
             questState.recordVictimHit(hurt.getUUID(), now);
         }
@@ -115,7 +117,7 @@ public final class QuestEventListener {
         if (IGun.getMainhandFireMode(attacker) == FireMode.SEMI) {
             advanceKind(attacker, medal, type, QuestKind.SEMI_AUTO_HIT);
         }
-        if (isMoving(attacker)) {
+        if (isMoving(attacker) || questState.isRecentlyMoving(now)) {
             advanceKind(attacker, medal, type, QuestKind.MOVE_HIT);
         }
         if (questState.getHitStreak() >= NO_RELOAD_HIT_STREAK_LENGTH) {
@@ -281,7 +283,7 @@ public final class QuestEventListener {
     }
 
     private static boolean isMoving(LivingEntity entity) {
-        return entity.getDeltaMovement().horizontalDistanceSqr() > 0.02D;
+        return entity.getDeltaMovement().horizontalDistanceSqr() > 0.005D;
     }
 
     private static PlayerQuestState state(LivingEntity entity) {
