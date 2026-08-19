@@ -6,12 +6,8 @@ import com.aiproject.taczmedal.item.MasterMedalItem;
 import com.aiproject.taczmedal.item.MedalItem;
 import com.aiproject.taczmedal.item.MedalType;
 import com.tacz.guns.api.GunProperties;
-import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
 import com.tacz.guns.api.entity.IGunOperator;
-import com.tacz.guns.api.item.IGun;
-import com.tacz.guns.resource.pojo.data.gun.BulletData;
-import com.tacz.guns.resource.pojo.data.gun.GunData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
@@ -74,21 +70,7 @@ public final class GunRangeOverlay {
         if (target == null) {
             return;
         }
-        // 计算有效射程：子弹初速(米/秒) × 子弹寿命(秒)，即子弹实际能飞的最远距离
-        ItemStack held = player.getMainHandItem();
-        IGun gun = IGun.getIGunOrNull(held);
-        if (gun == null) {
-            return;
-        }
-        GunData gunData = TimelessAPI.getClientGunIndex(gun.getGunId(held))
-                .map(index -> index.getGunData())
-                .orElse(null);
-        if (gunData == null || gunData.getBulletData() == null) {
-            return;
-        }
-        BulletData bulletData = gunData.getBulletData();
-        int range = (int) Math.round(bulletData.getSpeed() * bulletData.getLifeSecond());
-        // 优势射程：读 TACZ 缓存属性（含配件与 TAA effective_range 属性加成）
+        // 优势射程：直接读 TACZ 缓存属性，TAA 已把属性加成（含勋章 effective_range）算进这个值，不再重复计算
         Float advantageRange = IGunOperator.fromLivingEntity(player).getCacheProperty()
                 .getCache(GunProperties.EFFECTIVE_RANGE);
         if (advantageRange == null) {
@@ -99,7 +81,7 @@ public final class GunRangeOverlay {
         // 与 TACZ 一致：完整三维直线距离（startPos.distanceTo(hitPos)），单位即 Minecraft 方块/米
         int meters = (int) Math.round(player.getEyePosition(event.getPartialTick())
                 .distanceTo(target.hit()));
-        String text = Component.translatable("hud.taczmedal.range", meters, range, advantage).getString();
+        String text = Component.translatable("hud.taczmedal.range", meters, advantage).getString();
         GuiGraphics graphics = event.getGuiGraphics();
         int x = (event.getWindow().getGuiScaledWidth() - mc.font.width(text)) / 2;
         int y = event.getWindow().getGuiScaledHeight() / 2 + 60;
