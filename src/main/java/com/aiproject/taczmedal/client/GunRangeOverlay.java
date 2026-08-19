@@ -5,9 +5,11 @@ import com.aiproject.taczmedal.hidden.HiddenRewards;
 import com.aiproject.taczmedal.item.MasterMedalItem;
 import com.aiproject.taczmedal.item.MedalItem;
 import com.aiproject.taczmedal.item.MedalType;
-import com.tacz.guns.api.GunProperties;
+import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
-import com.tacz.guns.api.entity.IGunOperator;
+import com.tacz.guns.api.item.IGun;
+import com.tacz.guns.resource.pojo.data.gun.BulletData;
+import com.tacz.guns.resource.pojo.data.gun.GunData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
@@ -70,17 +72,24 @@ public final class GunRangeOverlay {
         if (target == null) {
             return;
         }
-        // 有效射程读 TACZ 缓存属性，TAA 的属性加成（含勋章 taa:effective_range）会写入这里
-        Float effectiveRange = IGunOperator.fromLivingEntity(player).getCacheProperty()
-                .getCache(GunProperties.EFFECTIVE_RANGE);
-        if (effectiveRange == null) {
+        // 计算有效射程：子弹初速(米/秒) × 子弹寿命(秒)，即子弹实际能飞的最远距离
+        ItemStack held = player.getMainHandItem();
+        IGun gun = IGun.getIGunOrNull(held);
+        if (gun == null) {
             return;
         }
+        GunData gunData = TimelessAPI.getClientGunIndex(gun.getGunId(held))
+                .map(index -> index.getGunData())
+                .orElse(null);
+        if (gunData == null || gunData.getBulletData() == null) {
+            return;
+        }
+        BulletData bulletData = gunData.getBulletData();
+        int range = (int) Math.round(bulletData.getSpeed() * bulletData.getLifeSecond());
 
         // 与 TACZ 一致：完整三维直线距离（startPos.distanceTo(hitPos)），单位即 Minecraft 方块/米
         int meters = (int) Math.round(player.getEyePosition(event.getPartialTick())
                 .distanceTo(target.hit()));
-        int range = (int) Math.round(effectiveRange);
         String text = Component.translatable("hud.taczmedal.range", meters, range).getString();
         GuiGraphics graphics = event.getGuiGraphics();
         int x = (event.getWindow().getGuiScaledWidth() - mc.font.width(text)) / 2;
