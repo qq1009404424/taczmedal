@@ -2,6 +2,7 @@ package com.aiproject.taczmedal.client;
 
 import com.aiproject.taczmedal.TaczMedalMod;
 import com.aiproject.taczmedal.hidden.HiddenRewards;
+import com.aiproject.taczmedal.item.MasterMedalItem;
 import com.aiproject.taczmedal.item.MedalItem;
 import com.aiproject.taczmedal.item.MedalType;
 import com.tacz.guns.api.GunProperties;
@@ -26,8 +27,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * 佩戴任意勋章且手持对应类型枪械开镜时，在开镜 HUD 中显示：
+ * 佩戴任意勋章（含“我不是枪神！”）且手持对应类型枪械开镜时，在开镜 HUD 中显示：
  * 目标距离:xx米 有效射程:xx米
+ * “我不是枪神！”没有类型限制，任意枪械开镜都显示。
  */
 @Mod.EventBusSubscriber(modid = TaczMedalMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE,
         value = Dist.CLIENT)
@@ -46,12 +48,16 @@ public final class GunRangeOverlay {
         if (player == null || mc.options.hideGui) {
             return;
         }
-        MedalType medalType = findEquippedMedalType(player);
-        if (medalType == null) {
+        EquippedMedal equipped = findEquippedMedal(player);
+        if (equipped == null) {
             return;
         }
-        // 手持枪械类型必须与勋章类型对应
-        if (HiddenRewards.gunTypeOf(player.getMainHandItem()) != medalType) {
+        MedalType gunType = HiddenRewards.gunTypeOf(player.getMainHandItem());
+        if (gunType == null) {
+            return;
+        }
+        // 普通勋章要求枪械类型对应；“我不是枪神！”不限制枪械类型
+        if (!equipped.master() && equipped.type() != gunType) {
             return;
         }
         // 开镜动画接近完成时才显示
@@ -83,8 +89,8 @@ public final class GunRangeOverlay {
         graphics.drawString(mc.font, text, x, y, TEXT_COLOR);
     }
 
-    /** 返回玩家当前佩戴的普通勋章类型；没有佩戴勋章时返回 null。 */
-    private static MedalType findEquippedMedalType(LocalPlayer player) {
+    /** 返回玩家当前佩戴的勋章；“我不是枪神！”标记 master=true，普通勋章带类型。 */
+    private static EquippedMedal findEquippedMedal(LocalPlayer player) {
         Optional<top.theillusivec4.curios.api.type.capability.ICuriosItemHandler> handler =
                 CuriosApi.getCuriosInventory(player).resolve();
         if (handler.isEmpty()) {
@@ -93,8 +99,11 @@ public final class GunRangeOverlay {
         IItemHandler equipped = handler.get().getEquippedCurios();
         for (int slot = 0; slot < equipped.getSlots(); slot++) {
             ItemStack stack = equipped.getStackInSlot(slot);
+            if (stack.getItem() instanceof MasterMedalItem) {
+                return new EquippedMedal(true, null);
+            }
             if (stack.getItem() instanceof MedalItem medal) {
-                return medal.getMedalType();
+                return new EquippedMedal(false, medal.getMedalType());
             }
         }
         return null;
@@ -125,5 +134,8 @@ public final class GunRangeOverlay {
     }
 
     private record TargetHit(Entity entity, Vec3 hit) {
+    }
+
+    private record EquippedMedal(boolean master, MedalType type) {
     }
 }
