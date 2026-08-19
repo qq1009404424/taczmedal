@@ -191,6 +191,7 @@ public class MedalItem extends Item implements ICurioItem {
 
         // 二战战斗英雄小故事：放在最底部，显示任务详情（Shift）时不显示，用更暗的灰色
         if (!Screen.hasShiftDown()) {
+            tooltip.add(Component.literal(""));
             String story = Component.translatable("story.taczmedal." + medalType.getTypeId()).getString();
             for (String line : story.split("\n")) {
                 if (!line.isBlank()) {
