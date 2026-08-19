@@ -190,7 +190,7 @@ public class MedalItem extends Item implements ICurioItem {
         }
     }
 
-    private static String descriptionKey(QuestKind kind) {
+    public static String descriptionKey(QuestKind kind) {
         return switch (kind) {
             case COMMON_HIT -> "questdesc.taczmedal.hit";
             case COMMON_FIRE -> "questdesc.taczmedal.fire";
