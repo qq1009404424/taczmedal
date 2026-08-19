@@ -12,6 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
@@ -35,6 +36,10 @@ import java.util.Optional;
         value = Dist.CLIENT)
 public final class GunRangeOverlay {
     private static final double MAX_RANGE = 300.0D;
+    private static final ResourceLocation HUD_PANEL =
+            new ResourceLocation(TaczMedalMod.MOD_ID, "textures/gui/hud_panel.png");
+    private static final int PANEL_BORDER = 8;
+    private static final int PANEL_PADDING = 4;
     private static final int TEXT_COLOR = 0xFFFFFFFF;
     private static final int SHADOW_COLOR = 0xAA000000;
 
@@ -83,10 +88,15 @@ public final class GunRangeOverlay {
                 .distanceTo(target.hit()));
         String text = Component.translatable("hud.taczmedal.range", meters, advantage).getString();
         GuiGraphics graphics = event.getGuiGraphics();
-        int x = (event.getWindow().getGuiScaledWidth() - mc.font.width(text)) / 2;
-        int y = event.getWindow().getGuiScaledHeight() / 2 + 60;
-        graphics.drawString(mc.font, text, x + 1, y + 1, SHADOW_COLOR);
-        graphics.drawString(mc.font, text, x, y, TEXT_COLOR);
+        int textWidth = mc.font.width(text);
+        int textX = (event.getWindow().getGuiScaledWidth() - textWidth) / 2;
+        int textY = event.getWindow().getGuiScaledHeight() / 2 + 60;
+        // 灰色半透明底框 + 灰色圆角边框
+        graphics.blitNineSliced(HUD_PANEL, textX - PANEL_PADDING, textY - PANEL_PADDING,
+                textWidth + PANEL_PADDING * 2, 9 + PANEL_PADDING * 2,
+                PANEL_BORDER, PANEL_BORDER, 32, 32, 0, 0);
+        graphics.drawString(mc.font, text, textX + 1, textY + 1, SHADOW_COLOR);
+        graphics.drawString(mc.font, text, textX, textY, TEXT_COLOR);
     }
 
     /** 返回玩家当前佩戴的勋章；“我不是枪神！”标记 master=true，普通勋章带类型。 */
