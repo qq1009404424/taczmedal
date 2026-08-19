@@ -136,7 +136,7 @@ public final class MedalQuests {
             case RIFLE -> List.of(
                     x("rifle_semi_auto_hits", QuestKind.SEMI_AUTO_HIT, 200, // 栓动节奏：半自动命中，奖励有效射程+20%
                             "taa:effective_range", 0.2D),
-                    x("rifle_snow_hunter", QuestKind.DISTANCE_KILL_50, 50, // 雪原猎手：50米外击杀，奖励弹匣容量+30%
+                    x("rifle_snow_hunter", QuestKind.DISTANCE_KILL_30, 50, // 雪原猎手：30米外击杀，奖励弹匣容量+30%
                             "taa:magazine_capacity", 0.3D),
                     x("rifle_white_death", QuestKind.NO_AIM_KILL, 100, // 白色死神：未开镜击杀，奖励步枪伤害+20%
                             "taa:bullet_gundamage_rifle", 0.2D));
@@ -150,7 +150,7 @@ public final class MedalQuests {
                             "taa:move_speed", 0.3D));
             // 扎伊采夫勋章（狙击枪）：瓦砾对决、一枪一命、冷静呼吸
             case SNIPER -> List.of(
-                    x("sniper_distance_100_kills", QuestKind.DISTANCE_KILL_100, 30, // 瓦砾对决：100米外击杀，奖励狙击枪伤害+50%
+                    x("sniper_distance_100_kills", QuestKind.DISTANCE_KILL_70, 30, // 瓦砾对决：70米外击杀，奖励狙击枪伤害+50%
                             "taa:bullet_gundamage_sniper", 0.50D),
                     x("sniper_one_shot_kills", QuestKind.ONE_SHOT_KILL, 30, // 一枪一命：首击即杀，奖励爆头倍率+30%
                             "taa:headshot_multiplier", 0.30D),

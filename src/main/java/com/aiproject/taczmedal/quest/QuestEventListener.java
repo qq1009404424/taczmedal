@@ -162,8 +162,14 @@ public final class QuestEventListener {
             if (distance <= 5.0D) {
                 advanceKind(attacker, medal, type, QuestKind.CLOSE_RANGE_KILL);
             }
+            if (distance >= 30.0D) {
+                advanceKind(attacker, medal, type, QuestKind.DISTANCE_KILL_30);
+            }
             if (distance >= 50.0D) {
                 advanceKind(attacker, medal, type, QuestKind.DISTANCE_KILL_50);
+            }
+            if (distance >= 70.0D) {
+                advanceKind(attacker, medal, type, QuestKind.DISTANCE_KILL_70);
             }
             if (distance >= 100.0D) {
                 advanceKind(attacker, medal, type, QuestKind.DISTANCE_KILL_100);
