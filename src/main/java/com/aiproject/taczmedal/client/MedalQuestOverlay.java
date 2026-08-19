@@ -27,7 +27,8 @@ import java.util.List;
 /**
  * 客户端左上角任务提示：
  * - 佩戴了还有未完成任务勋章且主手持枪时显示；
- * - 枪械类型匹配：未完成任务显示“名称：条件 (进度/目标)”，已完成只显示名称；
+ * - 枪械类型匹配且任务未全部完成：只显示未完成任务“名称：条件 (进度/目标)”，已完成的不显示；
+ * - 任务全部完成且枪械类型匹配：显示“xx勋章已激活”；
  * - 枪械类型不匹配：显示“勋章名 枪械类型不匹配”；
  * - 半透明底框，文字超出最大宽度时自动换行，不会越出屏幕。
  */
@@ -70,37 +71,40 @@ public final class MedalQuestOverlay {
                 break;
             }
         }
-        if (!hasIncomplete) {
-            return;
-        }
         MedalType heldGunType = HiddenRewards.gunTypeOf(player.getMainHandItem());
-        if (heldGunType == null) {
-            return;
-        }
 
         Font font = mc.font;
         int maxWidth = Math.min(MAX_LINE_WIDTH,
                 event.getWindow().getGuiScaledWidth() - MARGIN * 2 - PADDING * 2);
         List<Line> lines = new ArrayList<>();
-        if (heldGunType != medalItem.getMedalType()) {
+        if (!hasIncomplete) {
+            // 任务全部完成：只有枪械类型匹配时才显示“xx勋章已激活”
+            if (heldGunType != medalItem.getMedalType()) {
+                return;
+            }
             String name = medal.getHoverName().getString();
-            String message = Component.translatable("message.taczmedal.gun_type_mismatch").getString();
-            lines.addAll(wrap(new Line(List.of(
-                    new Segment(name, COLOR_GOLD),
-                    new Segment(" " + message, COLOR_RED))), font, maxWidth));
+            lines.addAll(wrap(new Line(List.of(new Segment(
+                    Component.translatable("message.taczmedal.medal_activated", name).getString(),
+                    COLOR_GOLD))), font, maxWidth));
         } else {
-            Component gunName = Component.translatable(
-                    "medaltype.taczmedal." + medalItem.getMedalType().getTypeId());
-            for (QuestDef quest : quests) {
-                if (!quest.enabled()) {
-                    continue;
-                }
-                boolean completed = QuestProgress.isCompleted(medal, quest.id());
-                String starName = "★" + Component.translatable(quest.nameKey()).getString();
-                if (completed) {
-                    lines.addAll(wrap(new Line(List.of(new Segment(starName, COLOR_GOLD))),
-                            font, maxWidth));
-                } else {
+            if (heldGunType == null) {
+                return;
+            }
+            if (heldGunType != medalItem.getMedalType()) {
+                String name = medal.getHoverName().getString();
+                String message = Component.translatable("message.taczmedal.gun_type_mismatch").getString();
+                lines.addAll(wrap(new Line(List.of(
+                        new Segment(name, COLOR_GOLD),
+                        new Segment(" " + message, COLOR_RED))), font, maxWidth));
+            } else {
+                Component gunName = Component.translatable(
+                        "medaltype.taczmedal." + medalItem.getMedalType().getTypeId());
+                for (QuestDef quest : quests) {
+                    // 已完成的任务不再显示，名称也不显示
+                    if (!quest.enabled() || QuestProgress.isCompleted(medal, quest.id())) {
+                        continue;
+                    }
+                    String starName = "★" + Component.translatable(quest.nameKey()).getString();
                     String condition = Component.translatable(
                             MedalItem.descriptionKey(quest.kind()), gunName).getString();
                     int progress = QuestProgress.get(medal, quest.id());

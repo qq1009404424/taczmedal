@@ -86,6 +86,7 @@
   "tooltip.taczmedal.master_no_ammo": "90%概率不消耗子弹",
   "message.taczmedal.quest_completed": "恭喜完成【%s】的【%s】，奖励已发放。",
   "message.taczmedal.gun_type_mismatch": "枪械类型不匹配",
+  "message.taczmedal.medal_activated": "%s已激活",
   "message.taczmedal.converted": "已将基础勋章转换为%s",
   "message.taczmedal.reward_applied": "奖励已应用",
   "message.taczmedal.reload_success": "勋章配置与属性已重新应用",
