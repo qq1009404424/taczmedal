@@ -120,6 +120,13 @@ public class MedalItem extends Item implements ICurioItem {
         MutableComponent gunType = Component.translatable("medaltype.taczmedal." + medalType.getTypeId());
         tooltip.add(Component.translatable("tooltip.taczmedal.type_label").withStyle(ChatFormatting.GOLD)
                 .append(gunType.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)));
+        // 二战战斗英雄小故事（灰色文字）
+        String story = Component.translatable("story.taczmedal." + medalType.getTypeId()).getString();
+        for (String line : story.split("\n")) {
+            if (!line.isBlank()) {
+                tooltip.add(Component.literal(line).withStyle(ChatFormatting.GRAY));
+            }
+        }
 
         List<QuestDef> quests = MedalQuests.defsFor(medalType);
         boolean allCompleted = true;
