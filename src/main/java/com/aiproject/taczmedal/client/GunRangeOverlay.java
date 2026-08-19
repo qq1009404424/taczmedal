@@ -5,8 +5,10 @@ import com.aiproject.taczmedal.hidden.HiddenRewards;
 import com.aiproject.taczmedal.item.MasterMedalItem;
 import com.aiproject.taczmedal.item.MedalItem;
 import com.aiproject.taczmedal.item.MedalType;
+import com.tacz.guns.api.GunProperties;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
+import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.resource.pojo.data.gun.BulletData;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
@@ -86,11 +88,18 @@ public final class GunRangeOverlay {
         }
         BulletData bulletData = gunData.getBulletData();
         int range = (int) Math.round(bulletData.getSpeed() * bulletData.getLifeSecond());
+        // 优势射程：读 TACZ 缓存属性（含配件与 TAA effective_range 属性加成）
+        Float advantageRange = IGunOperator.fromLivingEntity(player).getCacheProperty()
+                .getCache(GunProperties.EFFECTIVE_RANGE);
+        if (advantageRange == null) {
+            return;
+        }
+        int advantage = (int) Math.round(advantageRange);
 
         // 与 TACZ 一致：完整三维直线距离（startPos.distanceTo(hitPos)），单位即 Minecraft 方块/米
         int meters = (int) Math.round(player.getEyePosition(event.getPartialTick())
                 .distanceTo(target.hit()));
-        String text = Component.translatable("hud.taczmedal.range", meters, range).getString();
+        String text = Component.translatable("hud.taczmedal.range", meters, range, advantage).getString();
         GuiGraphics graphics = event.getGuiGraphics();
         int x = (event.getWindow().getGuiScaledWidth() - mc.font.width(text)) / 2;
         int y = event.getWindow().getGuiScaledHeight() / 2 + 60;
