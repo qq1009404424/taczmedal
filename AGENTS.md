@@ -1,0 +1,25 @@
+# TaczMedal 项目记忆（持久规则）
+
+本文件用于在上下文压缩后保留本项目的关键实现决定，所有代理都须遵守。
+
+## 子代理与 Git 规则
+
+- 继承根目录 `AGENTS.md`：子代理须指明工作边界、禁止嵌套、仅在有可并行任务时使用。
+- 每次修改代码/配置/文档必须提交 Git，提交信息写明改了什么、为什么。
+- 只提交本次任务相关文件；`design/` 下用户遗留改动与未跟踪备份不提交。
+
+## 关键实现决定
+
+- 勋章同一时间只能佩戴一个（玩家和车万女仆都一样）：Curios medal 槽 `size: 1` + `MedalSlotHelper.canEquipMedal` 双重限制。
+- 车万女仆支持：`data/taczmedal/curios/entities/maid.json` 给 `touhou_little_maid:maid` 注册 medal 槽（带 `forge:mod_loaded` 条件，不装女仆模组不受影响）；属性应用、Curio 变更事件、任务监听、持枪刷新全部按 `LivingEntity` 通用处理，不写死玩家。
+- 任务进度存在勋章 ItemStack NBT 上，女仆佩戴同一枚勋章时进度照常累计；女仆完成任务的聊天提示不弹，仅写日志。
+- 左上角任务 HUD（`MedalQuestOverlay`）**只读本地玩家 Curios，只在玩家客户端渲染；女仆没有 GUI，天然跳过该 HUD**，不要为女仆做任何 HUD 逻辑。
+- “我不是枪神！”没有任务，是合成产物；固定属性全部在 `MedalConfig` 的 `[master]` 段可配置。
+- `taa:recoil` 是目标倍率（1.0 = 原始后坐力，0.6 = 降低 40%，0.01 ≈ 无后坐力），应用时转换为 ADDITION（值 - 1.0）。
+- `bullet_count` 配置直接写“+N 发”（默认 1.0 = 单发枪每枪多打 1 发）。
+- “我不是枪神！”效果：击中必定爆头（Mixin 强制 `TacHitResult.isHeadshot()`）、90% 不耗弹、强制自动模式（仅当枪械本身无法切 AUTO 且当前为半自动时）。
+
+## 构建与部署
+
+- 构建：`.\gradlew.bat build --no-daemon --console=plain`，代理 127.0.0.1:7890（直连也可用）。
+- 部署目录：`D:\我的世界\.minecraft\versions\1.20.1-Forge_47.4.21\mods\taczmedal-0.1.0.jar`，部署前确认游戏 Java 进程未运行。
