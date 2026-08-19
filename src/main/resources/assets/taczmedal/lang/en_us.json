@@ -91,6 +91,7 @@
   "message.taczmedal.reward_applied": "Reward applied",
   "message.taczmedal.reload_success": "Medal config and attributes re-applied",
   "message.taczmedal.reload_fail": "Failed to re-apply medal attributes, see log",
+  "hud.taczmedal.range": "Target distance: %sm Effective range: %sm",
   "quest.taczmedal.hit": "No Shot Wasted",
   "quest.taczmedal.fire": "Full Firepower",
   "quest.taczmedal.kill": "Hunting Time",

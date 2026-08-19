@@ -91,6 +91,7 @@
   "message.taczmedal.reward_applied": "奖励已应用",
   "message.taczmedal.reload_success": "勋章配置与属性已重新应用",
   "message.taczmedal.reload_fail": "勋章属性重新应用失败，详见日志",
+  "hud.taczmedal.range": "目标距离:%s米 有效射程:%s米",
   "quest.taczmedal.hit": "弹无虚发",
   "quest.taczmedal.fire": "火力全开",
   "quest.taczmedal.kill": "猎杀时刻",
