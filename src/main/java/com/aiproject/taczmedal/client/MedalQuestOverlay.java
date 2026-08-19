@@ -26,10 +26,9 @@ import java.util.List;
 
 /**
  * 客户端左上角任务提示：
- * - 佩戴了还有未完成任务勋章且主手持枪时显示；
- * - 枪械类型匹配且任务未全部完成：只显示未完成任务“名称：条件 (进度/目标)”，已完成的不显示；
- * - 任务全部完成且枪械类型匹配：显示“xx勋章已激活”；
- * - 枪械类型不匹配：显示“勋章名 枪械类型不匹配”；
+ * - 默认显示，可按 \ 键开关；
+ * - 佩戴勋章且主手持枪时显示“勋章名：已完成/进行中/枪械类型不匹配”；
+ * - 只显示未完成任务“★名称：条件 (已达成绿色/总数白色)”，已完成的不显示；
  * - 半透明底框，文字超出最大宽度时自动换行，不会越出屏幕。
  */
 @Mod.EventBusSubscriber(modid = TaczMedalMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE,
@@ -43,7 +42,10 @@ public final class MedalQuestOverlay {
     private static final int BORDER_COLOR = 0xCC000000;
     private static final int COLOR_GOLD = 0xFFFFAA00;
     private static final int COLOR_WHITE = 0xFFFFFFFF;
+    private static final int COLOR_YELLOW = 0xFFFFFF55;
+    private static final int COLOR_GREEN = 0xFF55FF55;
     private static final int COLOR_RED = 0xFFFF5555;
+    private static boolean hudEnabled = true;
 
     private MedalQuestOverlay() {
     }
@@ -59,8 +61,18 @@ public final class MedalQuestOverlay {
         if (player == null || mc.options.hideGui) {
             return;
         }
+        if (MedalHudKeybinds.TOGGLE_HUD.consumeClick()) {
+            hudEnabled = !hudEnabled;
+        }
+        if (!hudEnabled) {
+            return;
+        }
         ItemStack medal = findEquippedMedal(player);
         if (!(medal.getItem() instanceof MedalItem medalItem)) {
+            return;
+        }
+        MedalType heldGunType = HiddenRewards.gunTypeOf(player.getMainHandItem());
+        if (heldGunType == null) {
             return;
         }
         List<QuestDef> quests = MedalQuests.defsFor(medalItem.getMedalType());
@@ -71,49 +83,47 @@ public final class MedalQuestOverlay {
                 break;
             }
         }
-        MedalType heldGunType = HiddenRewards.gunTypeOf(player.getMainHandItem());
+        boolean matched = heldGunType == medalItem.getMedalType();
+        String medalName = medal.getHoverName().getString();
 
         Font font = mc.font;
         int maxWidth = Math.min(MAX_LINE_WIDTH,
                 event.getWindow().getGuiScaledWidth() - MARGIN * 2 - PADDING * 2);
         List<Line> lines = new ArrayList<>();
-        if (!hasIncomplete) {
-            // 任务全部完成：只有枪械类型匹配时才显示“xx勋章已激活”
-            if (heldGunType != medalItem.getMedalType()) {
-                return;
-            }
-            String name = medal.getHoverName().getString();
+        if (!matched) {
+            // 枪械类型不匹配：只显示勋章名 + 状态
             lines.addAll(wrap(new Line(List.of(new Segment(
-                    Component.translatable("message.taczmedal.medal_activated", name).getString(),
-                    COLOR_GOLD))), font, maxWidth));
+                    medalName, COLOR_WHITE),
+                    new Segment("：" + Component.translatable(
+                            "message.taczmedal.gun_type_mismatch").getString(), COLOR_RED))), font, maxWidth));
+        } else if (!hasIncomplete) {
+            // 任务全部完成：勋章名 + 绿色“已完成”
+            lines.addAll(wrap(new Line(List.of(new Segment(
+                    medalName, COLOR_WHITE),
+                    new Segment("：" + Component.translatable(
+                            "message.taczmedal.medal_done").getString(), COLOR_GREEN))), font, maxWidth));
         } else {
-            if (heldGunType == null) {
-                return;
-            }
-            if (heldGunType != medalItem.getMedalType()) {
-                String name = medal.getHoverName().getString();
-                String message = Component.translatable("message.taczmedal.gun_type_mismatch").getString();
-                lines.addAll(wrap(new Line(List.of(
-                        new Segment(name, COLOR_GOLD),
-                        new Segment(" " + message, COLOR_RED))), font, maxWidth));
-            } else {
-                Component gunName = Component.translatable(
-                        "medaltype.taczmedal." + medalItem.getMedalType().getTypeId());
-                for (QuestDef quest : quests) {
-                    // 已完成的任务不再显示，名称也不显示
-                    if (!quest.enabled() || QuestProgress.isCompleted(medal, quest.id())) {
-                        continue;
-                    }
-                    String starName = "★" + Component.translatable(quest.nameKey()).getString();
-                    String condition = Component.translatable(
-                            MedalItem.descriptionKey(quest.kind()), gunName).getString();
-                    int progress = QuestProgress.get(medal, quest.id());
-                    String progressText = " (" + progress + "/" + quest.target() + ")";
-                    lines.addAll(wrap(new Line(List.of(
-                            new Segment(starName, COLOR_GOLD),
-                            new Segment("：" + condition, COLOR_WHITE),
-                            new Segment(progressText, COLOR_WHITE))), font, maxWidth));
+            // 进行中：勋章名 + 黄色状态，下面只列未完成任务
+            lines.addAll(wrap(new Line(List.of(new Segment(
+                    medalName, COLOR_WHITE),
+                    new Segment("：" + Component.translatable(
+                            "message.taczmedal.medal_in_progress").getString(), COLOR_YELLOW))), font, maxWidth));
+            Component gunName = Component.translatable(
+                    "medaltype.taczmedal." + medalItem.getMedalType().getTypeId());
+            for (QuestDef quest : quests) {
+                // 已完成的任务不再显示，名称也不显示
+                if (!quest.enabled() || QuestProgress.isCompleted(medal, quest.id())) {
+                    continue;
                 }
+                String starName = "★" + Component.translatable(quest.nameKey()).getString();
+                String condition = Component.translatable(
+                        MedalItem.descriptionKey(quest.kind()), gunName).getString();
+                int progress = QuestProgress.get(medal, quest.id());
+                lines.addAll(wrap(new Line(List.of(
+                        new Segment(starName + "：" + condition, COLOR_YELLOW),
+                        new Segment(" (", COLOR_WHITE),
+                        new Segment(String.valueOf(progress), COLOR_GREEN),
+                        new Segment("/" + quest.target() + ")", COLOR_WHITE))), font, maxWidth));
             }
         }
         if (lines.isEmpty()) {
