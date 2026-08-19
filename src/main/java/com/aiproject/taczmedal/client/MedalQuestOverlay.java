@@ -13,7 +13,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderGuiEvent;
@@ -39,9 +38,6 @@ public final class MedalQuestOverlay {
     private static final int PADDING = 4;
     private static final int LINE_HEIGHT = 9;
     private static final int MAX_LINE_WIDTH = 220;
-    private static final ResourceLocation HUD_PANEL =
-            new ResourceLocation(TaczMedalMod.MOD_ID, "textures/gui/hud_panel.png");
-    private static final int PANEL_BORDER = 8;
     private static final int COLOR_GOLD = 0xFFFFAA00;
     private static final int COLOR_WHITE = 0xFFFFFFFF;
     private static final int COLOR_YELLOW = 0xFFFFFF55;
@@ -140,9 +136,6 @@ public final class MedalQuestOverlay {
         int boxHeight = lines.size() * LINE_HEIGHT + PADDING * 2;
         int x = MARGIN;
         int y = MARGIN;
-        // 灰色半透明底框 + 灰色圆角边框
-        event.getGuiGraphics().blitNineSliced(HUD_PANEL, x - 1, y - 1,
-                boxWidth + 2, boxHeight + 2, PANEL_BORDER, PANEL_BORDER, 32, 32, 0, 0);
         int textY = y + PADDING;
         for (Line line : lines) {
             int textX = x + PADDING;
