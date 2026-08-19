@@ -1,6 +1,7 @@
 package com.aiproject.taczmedal.client;
 
 import com.aiproject.taczmedal.TaczMedalMod;
+import com.aiproject.taczmedal.config.ClientConfig;
 import com.aiproject.taczmedal.hidden.HiddenRewards;
 import com.aiproject.taczmedal.item.MedalItem;
 import com.aiproject.taczmedal.item.MedalType;
@@ -57,6 +58,10 @@ public final class MedalQuestOverlay {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null || mc.options.hideGui) {
+            return;
+        }
+        // 客户端配置关闭时整个 HUD 不再显示，快捷键也无效
+        if (!ClientConfig.MEDAL_HUD_ENABLED.get()) {
             return;
         }
         if (MedalHudKeybinds.TOGGLE_HUD.consumeClick()) {

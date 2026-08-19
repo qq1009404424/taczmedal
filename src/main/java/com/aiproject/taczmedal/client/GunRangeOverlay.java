@@ -1,6 +1,7 @@
 package com.aiproject.taczmedal.client;
 
 import com.aiproject.taczmedal.TaczMedalMod;
+import com.aiproject.taczmedal.config.ClientConfig;
 import com.aiproject.taczmedal.hidden.HiddenRewards;
 import com.aiproject.taczmedal.item.MasterMedalItem;
 import com.aiproject.taczmedal.item.MedalItem;
@@ -46,6 +47,10 @@ public final class GunRangeOverlay {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null || mc.options.hideGui) {
+            return;
+        }
+        // 客户端配置关闭时开镜距离显示不渲染
+        if (!ClientConfig.RANGE_HUD_ENABLED.get()) {
             return;
         }
         EquippedMedal equipped = findEquippedMedal(player);

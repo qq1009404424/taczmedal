@@ -1,5 +1,6 @@
 package com.aiproject.taczmedal;
 
+import com.aiproject.taczmedal.config.ClientConfig;
 import com.aiproject.taczmedal.config.MedalConfig;
 import com.aiproject.taczmedal.registry.ModCreativeTabs;
 import com.aiproject.taczmedal.registry.ModItems;
@@ -23,5 +24,6 @@ public final class TaczMedalMod {
         ModCreativeTabs.register(modEventBus);
         ModRecipes.register(modEventBus);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, MedalConfig.SPEC);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
     }
 }

@@ -19,6 +19,7 @@
 - `bullet_count` 配置直接写“+N 发”（默认 1.0 = 单发枪每枪多打 1 发）。
 - “我不是枪神！”效果：击中必定爆头（Mixin 强制 `TacHitResult.isHeadshot()`）、90% 不耗弹、强制自动模式（仅当枪械本身无法切 AUTO 且当前为半自动时）。
 - TACZ 事件特性：致命一击**不触发** `EntityHurtByGunEvent.Post`，只发 `Pre` + `EntityKillByGunEvent`；因此所有命中类任务计数（弹无虚发、一枪一命等）必须监听 `EntityHurtByGunEvent.Pre`，禁止用 Post 计数。
+- 客户端配置 `config/taczmedal-client.toml`：`medalHudEnabled` 控制左上角任务 HUD、`rangeDisplayEnabled` 控制开镜距离/优势射程显示，两个参数默认开启。
 
 ## 构建与部署
 
