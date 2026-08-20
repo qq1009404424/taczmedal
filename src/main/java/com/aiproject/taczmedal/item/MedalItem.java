@@ -183,7 +183,9 @@ public class MedalItem extends Item implements ICurioItem {
 
                 ChatFormatting color = completed ? ChatFormatting.BLUE : ChatFormatting.GRAY;
                 int percent = rewardPercent(quest);
-                tooltip.add(Component.literal("  奖励:").withStyle(ChatFormatting.GRAY)
+                tooltip.add(Component.literal("  ").withStyle(ChatFormatting.GRAY)
+                        .append(Component.translatable("tooltip.taczmedal.reward_label"))
+                        .withStyle(ChatFormatting.GRAY)
                         .append(Component.translatable(rewardKey(quest.attributeId()), percent)
                                 .withStyle(color)));
             }
