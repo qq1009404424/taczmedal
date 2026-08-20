@@ -96,6 +96,8 @@
   "message.taczmedal.reward_applied": "Reward applied",
   "message.taczmedal.reload_success": "Medal config and attributes re-applied",
   "message.taczmedal.reload_fail": "Failed to re-apply medal attributes, see log",
+  "command.taczmedal.completed": "Completed all quests for %s",
+  "command.taczmedal.no_medal": "Target player is not wearing a medal",
   "hud.taczmedal.range": "Target distance: %sm Advantage range: %sm",
   "key.taczmedal.toggle_hud": "Toggle Medal HUD",
   "key.categories.taczmedal": "TACZ Medal",

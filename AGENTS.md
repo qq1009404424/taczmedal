@@ -22,6 +22,7 @@
 - TACZ 事件特性：致命一击**不触发** `EntityHurtByGunEvent.Post`，只发 `Pre` + `EntityKillByGunEvent`；因此所有命中类任务计数（弹无虚发、一枪一命等）必须监听 `EntityHurtByGunEvent.Pre`，禁止用 Post 计数。
 - TACZ 爆炸范围伤害**不触发** `EntityKillByGunEvent`；发射器爆炸击杀需在 `LivingDeathEvent` 里按 `DamageSource.isExplosion() + 直接来源是 EntityKineticBullet` 补计，否则发射器专属任务（一炮三杀等）无法生效。
 - 客户端配置 `config/taczmedal-client.toml`：`medalHudEnabled` 控制左上角任务 HUD、`rangeDisplayEnabled` 控制开镜距离/优势射程显示，两个参数默认开启。
+- OP 命令：`/taczmedal complete [玩家]` 直接完成目标玩家当前佩戴勋章的全部任务并刷新属性（权限等级 2）。
 
 ## 构建与部署
 

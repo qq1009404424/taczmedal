@@ -96,6 +96,8 @@
   "message.taczmedal.reward_applied": "奖励已应用",
   "message.taczmedal.reload_success": "勋章配置与属性已重新应用",
   "message.taczmedal.reload_fail": "勋章属性重新应用失败，详见日志",
+  "command.taczmedal.completed": "已将 %s 的全部任务完成",
+  "command.taczmedal.no_medal": "目标玩家没有佩戴勋章",
   "hud.taczmedal.range": "目标距离:%s米 优势射程:%s米",
   "key.taczmedal.toggle_hud": "勋章HUD开关",
   "key.categories.taczmedal": "TACZ勋章",

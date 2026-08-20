@@ -27,6 +27,15 @@ public final class QuestProgress {
         return progress.getBoolean(questId + "_done");
     }
 
+    /** 直接把任务进度设置为指定值并标记完成（OP 命令“完成全部任务”使用）。 */
+    public static void set(ItemStack stack, String questId, int value) {
+        CompoundTag root = stack.getOrCreateTagElement(TAG_ROOT);
+        CompoundTag progress = root.getCompound(TAG_PROGRESS);
+        progress.putInt(questId, value);
+        progress.putBoolean(questId + "_done", true);
+        root.put(TAG_PROGRESS, progress);
+    }
+
     /**
      * Advances a quest by the given amount. Returns true when the quest crosses its target
      * and becomes completed.
