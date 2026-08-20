@@ -1,0 +1,110 @@
+# TaczMedal — TACZ Medals & Quest Rewards
+
+> Wear WW2 hero medals, complete gun-specific quests, and unlock real gun attribute bonuses powered by TaczAttributeAdd.
+
+**Minecraft:** 1.20.1 · **Mod Loader:** Forge (47.x)
+
+---
+
+## What does this mod do?
+
+TaczMedal adds 7 hero medals based on famous World War II soldiers, one for each TACZ gun type:
+
+| Medal | Gun Type |
+| --- | --- |
+| Patton Medal | Pistol |
+| Hayes Medal | Rifle |
+| Puller Medal | Shotgun |
+| Zaytsev Medal | Sniper |
+| Skorzeny Medal | SMG |
+| Basilone Medal | LMG |
+| Murphy Medal | Launcher |
+
+Each medal is a Curios accessory with **4 common quests + 2~3 exclusive quests**. Complete them while using the matching gun type to permanently unlock attribute bonuses such as damage, magazine capacity, armor penetration, reload speed, headshot multiplier and more.
+
+Finish **every** quest on a medal to unlock its hidden rewards:
+
+- Forced automatic fire mode (only when the gun cannot switch to AUTO and is currently semi-auto)
+- Chance to not consume ammo (base 20%, +1% per Luck point, max 90%)
+- +50% movement speed while holding a gun
+- Golden name color + enchantment glint
+
+## The ultimate medal: “I’m Not the Gun God!”
+
+Craft it from **7 fully-completed medals + 1 Basic Medal + 1 Dragon Egg**. It grants huge all-gun bonuses:
+
+- +100% all gun damage · +100% magazine capacity · +40% armor penetration
+- +70% reload speed · +60% headshot multiplier · +50% move speed
+- -100% recoil · +40% fire rate · +50% effective range · +1 bullet per shot
+- Every hit counts as a headshot · forced automatic mode · 90% chance to not consume ammo
+- **Melee penalty (configurable):** -99% attack damage and -99% attack speed
+
+All values can be edited in the config file.
+
+## Getting started
+
+1. Craft a **Basic Medal**:
+
+```
+Diamond | Iron Ingot | Diamond
+Iron Ingot | Nether Star | Iron Ingot
+Diamond | Iron Ingot | Diamond
+```
+
+2. **Right-click** the Basic Medal to convert it into a random hero medal.
+3. Equip it in the Curios **medal** slot (only one medal at a time).
+4. Hold the matching gun type and complete quests — progress is saved on the medal item itself.
+5. When every quest is done, combine all 7 completed medals with a Basic Medal and a Dragon Egg to craft “I’m Not the Gun God!”.
+
+## HUD & QoL
+
+- Left-top quest HUD: medal status (Activated / In progress / Wrong gun type) and unfinished quests with live progress.
+- Press `\` (rebindable) to toggle the HUD.
+- While scoped with a matching gun, the HUD shows `Target distance: xxm` and `Advantage range: xxm`.
+- Touhou Little Maid support: maids can wear medals and complete quests too.
+
+## Commands
+
+- `/taczmedal complete [player]` (OP, permission level 2): instantly complete all quests on the target player’s equipped medal.
+
+## Configuration
+
+### `config/taczmedal.toml`
+
+- Per-medal and per-quest toggles, target values and rewards
+- `[master]` section: all ultimate-medal attributes and the melee penalty (`melee_penalty_enabled`, `attack_damage_penalty`, `attack_speed_penalty`)
+
+### `config/taczmedal-client.toml`
+
+- `medalHudEnabled`: toggle the quest HUD (default true)
+- `rangeDisplayEnabled`: toggle the scope distance display (default true)
+
+## Dependencies
+
+Required:
+
+- [TACZ — Timeless and Classics Zero](https://github.com/MCModderAnchor/TACZ) 1.1.7
+- [Curios API](https://github.com/TheIllusiveC4/Curios) 5.11.0 – 5.14.1
+- [TaczAttributeAdd](https://github.com/xlxyvergil/TaczAttributeAdd)
+
+Optional:
+
+- Touhou Little Maid (for maid medal support)
+
+## Screenshots
+
+*Add screenshots in the Modrinth gallery.*
+
+---
+
+## 中文简介
+
+**TaczMedal（TACZ 勋章）** 为 1.20.1 Forge 添加了 7 枚二战英雄勋章（手枪/步枪/霰弹枪/狙击枪/冲锋枪/轻机枪/发射器）。佩戴勋章并使用对应枪械完成任务，即可解锁 TaczAttributeAdd 属性加成；全部完成还能激活隐藏奖励（强制自动模式、概率不耗弹、持枪移速 +50%）。
+
+- 基础勋章：钻石×4 + 铁锭×4 + 下界之星 合成，右键随机转换为英雄勋章
+- 终极勋章“我不是枪神！”：7 枚全部完成的勋章 + 基础勋章 + 龙蛋合成，提供全枪械大额加成（全部可配置）
+- 左上角任务 HUD（`\` 键开关）、开镜显示目标距离/优势射程
+- 支持车万女仆佩戴与完成任务
+- OP 命令 `/taczmedal complete [玩家]` 一键完成全部任务
+
+所有任务目标、奖励与属性均可在 `config/taczmedal.toml` 中调整。
