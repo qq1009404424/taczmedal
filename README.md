@@ -1,209 +1,202 @@
-# TaczMedal（TACZ 勋章）
+# TaczMedal
 
-一个 Minecraft 1.20.1 Forge 模组：佩戴勋章、用对应类型的枪械完成任务，解锁 TaczAttributeAdd 枪械属性加成。
+> **中文说明:** [README_CN.md](README_CN.md)
 
-## 功能特性
+A Minecraft 1.20.1 Forge mod: wear WW2 hero medals, complete quests with the matching gun type, and unlock real gun attribute bonuses powered by TaczAttributeAdd.
 
-- 7 枚二战英雄勋章（手枪/步枪/霰弹枪/狙击枪/冲锋枪/轻机枪/发射器），每枚含 4 个通用任务 + 2~3 个专属任务。
-- 基础勋章可右键随机转换为任意英雄勋章。
-- 全部任务完成后解锁隐藏奖励，勋章名称变色、图标附带附魔效果。
-- 终极勋章“我不是枪神！”：由 7 枚全部完成的勋章合成，提供全枪械大额加成。
-- 左上角任务 HUD：显示勋章状态与未完成任务进度，支持快捷键开关。
-- 开镜时显示“目标距离 / 优势射程”。
-- 支持车万女仆（Touhou Little Maid）：女仆可佩戴勋章并正常完成任务。
-- 全部数值（任务目标、奖励、隐藏效果）均可在配置文件中调整。
+## Features
 
-## 前置依赖
+- 7 WW2 hero medals (Pistol / Rifle / Shotgun / Sniper / SMG / LMG / Launcher), each with 4 common quests + 2~3 exclusive quests.
+- Right-click a Basic Medal to convert it into a random hero medal.
+- Completing every quest unlocks hidden rewards; the medal name changes color and the icon gets an enchantment glint.
+- Ultimate medal “I’m Not the Gun God!”: crafted from 7 fully-completed medals, granting huge all-gun bonuses.
+- Left-top quest HUD with medal status and live quest progress, toggleable with a hotkey.
+- Scope HUD shows “Target distance / Advantage range”.
+- Touhou Little Maid support: maids can wear medals and complete quests too.
+- Every number (quest targets, rewards, hidden effects) is configurable.
 
-| 依赖 | 版本 |
+## Requirements
+
+| Dependency | Version |
 | --- | --- |
 | Minecraft | 1.20.1 |
 | Forge | 47.4.x |
-| TACZ（Timeless and Classics Zero） | 1.1.7（兼容 1.16 ~ 1.1.7） |
-| Curios API | 5.14.1（兼容 5.11.0 ~ 5.14.1） |
-| TaczAttributeAdd | 与 TACZ 1.1.7 配套的版本 |
+| TACZ (Timeless and Classics Zero) | 1.1.7 (compatible with 1.16 ~ 1.1.7) |
+| Curios API | 5.14.1 (compatible with 5.11.0 ~ 5.14.1) |
+| TaczAttributeAdd | version matching TACZ 1.1.7 |
 
-## 安装
+## Installation
 
-1. 安装 Forge 1.20.1 并启动一次生成 mods 目录。
-2. 将 `taczmedal-0.1.0.jar` 以及上述依赖模组放入 `.minecraft/versions/<版本>/mods`。
-3. 启动游戏，创造模式物品栏的“TACZ 勋章”页签即可看到全部勋章。
+1. Install Forge 1.20.1 and launch once to create the `mods` folder.
+2. Put `taczmedal-0.1.0.jar` and the dependencies above into `.minecraft/versions/<version>/mods`.
+3. Launch the game. All medals are available in the “TACZ Medals” creative tab.
 
-## 勋章获取
+## Obtaining Medals
 
-### 基础勋章（合成材料）
+### Basic Medal (crafting material)
 
-合成配方（有序合成）：
+Shaped recipe:
 
 ```
-钻石  铁锭  钻石
-铁锭  下界之星  铁锭
-钻石  铁锭  钻石
+Diamond  Iron Ingot  Diamond
+Iron Ingot  Nether Star  Iron Ingot
+Diamond  Iron Ingot  Diamond
 ```
 
-手持基础勋章右键，会消耗 1 个并**随机转换为任意英雄勋章**。
+Right-click a Basic Medal to consume 1 and convert it into a **random hero medal**.
 
-### 英雄勋章
+### Hero Medals
 
-| 勋章 | 对应枪械 | 英雄 |
+| Medal | Gun Type | Hero |
 | --- | --- | --- |
-| 巴顿勋章 | 手枪 | 巴顿 |
-| 海耶勋章 | 步枪 | 海耶 |
-| 普拉勋章 | 霰弹枪 | 普拉 |
-| 扎伊采夫勋章 | 狙击枪 | 扎伊采夫 |
-| 斯科尔兹内勋章 | 冲锋枪 | 斯科尔兹内 |
-| 巴斯隆勋章 | 轻机枪 | 巴斯隆 |
-| 墨菲勋章 | 发射器 | 墨菲 |
+| Patton Medal | Pistol | Patton |
+| Hayes Medal | Rifle | Hayes |
+| Puller Medal | Shotgun | Puller |
+| Zaytsev Medal | Sniper | Zaytsev |
+| Skorzeny Medal | SMG | Skorzeny |
+| Basilone Medal | LMG | Basilone |
+| Murphy Medal | Launcher | Murphy |
 
-英雄勋章是饰品，佩戴在 Curios 的 medal 槽（同一时间只能佩戴一枚，玩家与女仆相同）。
+Hero medals are Curios accessories worn in the **medal** slot (only one medal at a time, for players and maids alike).
 
-### 我不是枪神！（终极勋章）
+### “I’m Not the Gun God!” (Ultimate Medal)
 
-3×3 有序合成，需要 **7 枚全部任务完成的英雄勋章 + 1 枚基础勋章 + 1 个龙蛋**：
+3×3 shaped recipe: **7 fully-completed hero medals + 1 Basic Medal + 1 Dragon Egg**:
 
 ```
-巴顿    海耶    普拉
-扎伊采夫  龙蛋   斯科尔兹内
-巴斯隆   基础勋章  墨菲
+Patton   Hayes    Puller
+Zaytsev  Dragon Egg  Skorzeny
+Basilone Basic Medal Murphy
 ```
 
-“我不是枪神！”没有任务，直接提供固定加成。
+The ultimate medal has no quests; it grants fixed bonuses directly.
 
-## 任务系统
+## Quest System
 
-任务进度保存在勋章物品的 NBT 上，换人佩戴进度不丢；任务完成后聊天栏提示“已解锁属性”。
+Quest progress is stored in the medal’s NBT, so progress stays with the item. Completing a quest shows “Attributes unlocked” in chat.
 
-### 通用任务（所有勋章都有，数值按枪种区分）
+### Common Quests (all medals, different numbers per gun type)
 
-| 任务 | 条件 | 奖励属性 |
+| Quest | Condition | Reward Attribute |
 | --- | --- | --- |
-| 弹无虚发 | 用对应枪械命中目标 N 次 | 对应枪种伤害 +N% |
-| 火力全开 | 用对应枪械开火 N 次 | 弹匣容量 +N% |
-| 猎杀时刻 | 用对应枪械击杀 N 个目标 | 护甲穿透 +N |
-| 行云流水 | 用对应枪械换弹 N 次 | 换弹速度 +N% |
+| No Shot Wasted | Hit targets N times with the matching gun | +N% matching gun damage |
+| Full Firepower | Fire the matching gun N times | +N% magazine capacity |
+| Hunting Time | Kill N targets with the matching gun | +N armor penetration |
+| Fluid Reload | Reload the matching gun N times | +N% reload speed |
 
-各枪种默认数值：
+Default values:
 
-| 枪种 | 命中 | 开火 | 击杀 | 换弹 |
+| Gun Type | Hits | Fires | Kills | Reloads |
 | --- | --- | --- | --- | --- |
-| 手枪 | 150 | 300 | 60 | 20 |
-| 步枪 | 200 | 700 | 60 | 15 |
-| 霰弹枪 | 80 | 150 | 60 | 30 |
-| 狙击枪 | 60 | 120 | 30 | 20 |
-| 冲锋枪 | 250 | 600 | 60 | 30 |
-| 轻机枪 | 400 | 1200 | 80 | 30 |
-| 发射器 | 15 | 25 | 25 | 20 |
+| Pistol | 150 | 300 | 60 | 20 |
+| Rifle | 200 | 700 | 60 | 15 |
+| Shotgun | 80 | 150 | 60 | 30 |
+| Sniper | 60 | 120 | 30 | 20 |
+| SMG | 250 | 600 | 60 | 30 |
+| LMG | 400 | 1200 | 80 | 30 |
+| Launcher | 15 | 25 | 25 | 20 |
 
-### 专属任务
+### Exclusive Quests
 
-| 勋章 | 任务 | 条件 | 奖励 |
+| Medal | Quest | Condition | Reward |
 | --- | --- | --- | --- |
-| 巴顿（手枪） | 一枪定威 | 手枪爆头击杀 50 | 手枪伤害 +20% |
-| 巴顿（手枪） | 血胆老将 | 低血量时手枪击杀 20 | 持枪移动速度 +30% |
-| 巴顿（手枪） | 果断突袭 | 3 秒内双杀 15 次 | 爆头倍率 +30% |
-| 海耶（步枪） | 栓动节奏 | 半自动模式命中 200 | 有效射程 +20% |
-| 海耶（步枪） | 雪原猎手 | 30 米外步枪击杀 50 | 弹匣容量 +30% |
-| 海耶（步枪） | 白色死神 | 未开镜步枪击杀 100 | 步枪伤害 +20% |
-| 普拉（霰弹枪） | 一石二鸟 | 单发击杀 2 名目标 20 次 | 霰弹枪伤害 +20% |
-| 普拉（霰弹枪） | 坑道清剿 | 5 米内霰弹枪击杀 50 | 护甲穿透 +10% |
-| 普拉（霰弹枪） | 带头冲锋 | 移动中霰弹枪命中 200 | 持枪移动速度 +30% |
-| 扎伊采夫（狙击枪） | 瓦砾对决 | 70 米外狙击枪击杀 30 | 狙击枪伤害 +50% |
-| 扎伊采夫（狙击枪） | 一枪一命 | 首击即杀 30 次 | 爆头倍率 +30% |
-| 扎伊采夫（狙击枪） | 冷静呼吸 | 开镜状态下击杀 40 | 有效射程 +20% |
-| 斯科尔兹内（冲锋枪） | 鹰巢突袭 | 3 秒内双杀 15 次 | 冲锋枪伤害 +20% |
-| 斯科尔兹内（冲锋枪） | 闪电换位 | 移动中冲锋枪命中 300 | 持枪移动速度 +30% |
-| 斯科尔兹内（冲锋枪） | 敌后渗透 | 换弹后 3 秒内击杀 20 | 换弹速度 +20% |
-| 巴斯隆（轻机枪） | 瓜岛一夜 | 不换弹连续命中 100 发（1 轮） | 弹匣容量 +20% |
-| 巴斯隆（轻机枪） | 弹链怒火 | 不换弹 4 连杀（15 轮） | 轻机枪伤害 +20% |
-| 巴斯隆（轻机枪） | 死守不退 | 10 秒内 5 杀（10 轮） | 后坐力降低 40% |
-| 墨菲（发射器） | 一炮三杀 | 单次爆炸击杀 3 名（10 次） | 发射器伤害 +80% |
-| 墨菲（发射器） | 燃烧车顶 | 低血量时发射器击杀 10 | 爆炸伤害 +30% |
-| 墨菲（发射器） | 独自成军 | 30 米外爆炸击杀 15 | 爆炸半径 +30% |
+| Patton (Pistol) | One Shot Dignity | 50 pistol headshot kills | +20% pistol damage |
+| Patton (Pistol) | Iron-blood Veteran | 20 pistol kills at low HP | +30% move speed while holding gun |
+| Patton (Pistol) | Decisive Raid | 15 double kills within 3s | +30% headshot multiplier |
+| Hayes (Rifle) | Bolt Rhythm | 200 hits in semi-auto mode | +20% effective range |
+| Hayes (Rifle) | Snow Hunter | 50 rifle kills beyond 30m | +30% magazine capacity |
+| Hayes (Rifle) | White Death | 100 rifle kills without aiming | +20% rifle damage |
+| Puller (Shotgun) | Two Birds One Shot | 20 single-shot double kills | +20% shotgun damage |
+| Puller (Shotgun) | Trench Clearance | 50 shotgun kills within 5m | +10% armor penetration |
+| Puller (Shotgun) | Leading Charge | 200 shotgun hits while moving | +30% move speed while holding gun |
+| Zaytsev (Sniper) | Rubble Duel | 30 sniper kills beyond 70m | +50% sniper damage |
+| Zaytsev (Sniper) | One Shot One Kill | 30 first-shot kills | +30% headshot multiplier |
+| Zaytsev (Sniper) | Steady Breath | 40 kills while scoped | +20% effective range |
+| Skorzeny (SMG) | Eagle Nest Raid | 15 double kills within 3s | +20% SMG damage |
+| Skorzeny (SMG) | Lightning Maneuver | 300 SMG hits while moving | +30% move speed while holding gun |
+| Skorzeny (SMG) | Behind Enemy Lines | 20 kills within 3s of reloading | +20% reload speed |
+| Basilone (LMG) | Night on Guadalcanal | 1 streak of 100 hits without reloading | +20% magazine capacity |
+| Basilone (LMG) | Belt of Fury | 15 streaks of 4 kills without reloading | +20% LMG damage |
+| Basilone (LMG) | Hold the Line | 10 rounds of 5 kills in 10s | -40% recoil |
+| Murphy (Launcher) | Three Kills One Shell | 10 single-explosion triple kills | +80% launcher damage |
+| Murphy (Launcher) | Burning Deck | 10 launcher kills at low HP | +30% explosion damage |
+| Murphy (Launcher) | One-Man Army | 15 kills beyond 30m by explosion | +30% explosion radius |
 
-### 隐藏奖励
+### Hidden Rewards
 
-普通勋章全部任务完成后解锁（Tooltip 金色显示）：
+Unlocked when every quest on a medal is completed (shown in gold on the tooltip):
 
-- 强制自动模式（仅当枪械本身无法切换到自动且当前为半自动时触发）
-- 不消耗子弹概率：基础 20%，每点幸运 +1%，最高 90%
-- 持枪移动速度 +50%
+- Forced automatic fire mode (only when the gun cannot switch to AUTO and is currently semi-auto)
+- Chance to not consume ammo: base 20%, +1% per Luck point, max 90%
+- +50% movement speed while holding a gun
 
-全部完成时勋章名称变为附魔金苹果颜色，并带附魔光效。
+When fully completed, the medal name turns into enchanted-golden-apple color with an enchantment glint.
 
-### 我不是枪神！效果
+### “I’m Not the Gun God!” Effects
 
-- 所有枪械伤害 +100%
-- 弹匣容量 +100%
-- 护甲穿透 +40%
-- 换弹速度 +70%
-- 爆头倍率 +60%
-- 持枪移动速度 +50%
-- 后坐力 -100%（目标倍率 0.01）
-- 射速 +40%
-- 有效射程 +50%
-- 子弹数量 +1
-- 击中必定爆头
-- 强制自动模式
-- 90% 概率不消耗子弹
-- 负面效果（默认）：攻击伤害 -99%、攻击速度 -99%（可在配置中关闭或改数值）
+- +100% all gun damage · +100% magazine capacity · +40% armor penetration
+- +70% reload speed · +60% headshot multiplier · +50% move speed
+- -100% recoil (target multiplier 0.01) · +40% fire rate · +50% effective range · +1 bullet per shot
+- Every hit counts as a headshot · forced automatic mode · 90% chance to not consume ammo
+- Melee penalty (default): -99% attack damage and -99% attack speed (configurable)
 
-以上数值全部可在 `config/taczmedal.toml` 的 `[master]` 段调整。
+All values can be changed in the `[master]` section of `config/taczmedal.toml`.
 
-## HUD 与快捷键
+## HUD & Hotkeys
 
-### 左上角任务 HUD
+### Left-top Quest HUD
 
-佩戴勋章并手持对应枪械时显示：
+Shown while wearing a medal and holding the matching gun:
 
-- 勋章名（白色）+ 状态：`已激活`（绿色）/ `进行中`（黄色）/ `枪械类型不匹配`（红色）
-- 只显示未完成任务：`★任务名：条件 (已达成/总数)`，已达成绿色、总数白色
-- 默认按键 `\` 可开关 HUD（在“选项 → 控制 → TACZ勋章”中可改）
+- Medal name (white) + status: `Activated` (green) / `In Progress` (yellow) / `Wrong gun type` (red)
+- Only unfinished quests are shown: `★Quest: condition (done/total)` with progress in green and total in white
+- Default hotkey `\` toggles the HUD (rebindable under Options → Controls → TACZ Medals)
 
-### 开镜距离显示
+### Scope Distance Display
 
-佩戴任意勋章 + 手持对应类型枪械开镜时，准星下方显示：
+While scoped with any medal and the matching gun (any gun for the ultimate medal), the HUD shows:
 
 ```
-目标距离:xx米 优势射程:xx米
+Target distance: xxm Advantage range: xxm
 ```
 
-“我不是枪神！”不限枪械类型；优势射程读 TACZ/TAA 已计算好的值（含属性加成）。
+The advantage range is read from the TACZ/TAA-calculated cache (includes attribute bonuses).
 
-## 配置文件
+## Configuration
 
 ### `config/taczmedal.toml`
 
-- 每种勋章：`enabled` 开关、每个任务的 `enabled` / `target` / `reward`
-- `[master]`：我不是枪神的全部固定属性
-- `[master]` 近战惩罚：`melee_penalty_enabled`、`attack_damage_penalty`、`attack_speed_penalty`
+- Per-medal `enabled` toggles, and per-quest `enabled` / `target` / `reward`
+- `[master]`: all ultimate-medal attributes
+- `[master]` melee penalty: `melee_penalty_enabled`, `attack_damage_penalty`, `attack_speed_penalty`
 
-修改后可通过游戏内 Mod 配置界面重载，或重启生效。
+Changes can be reloaded via the in-game Mod config screen or on restart.
 
 ### `config/taczmedal-client.toml`
 
-- `medalHudEnabled`：左上角任务 HUD 开关（默认 true，设 false 后快捷键也无效）
-- `rangeDisplayEnabled`：开镜距离/优势射程显示开关（默认 true）
+- `medalHudEnabled`: quest HUD toggle (default true; when false the hotkey is ignored)
+- `rangeDisplayEnabled`: scope distance display toggle (default true)
 
-## OP 命令
+## OP Commands
 
-`/taczmedal complete [玩家]`：把目标玩家当前佩戴的勋章全部任务直接完成并刷新属性（权限等级 2，不填玩家则作用于自己）。
+`/taczmedal complete [player]`: instantly complete all quests on the target player’s equipped medal and refresh attributes (permission level 2; defaults to the executor).
 
-## 车万女仆支持
+## Touhou Little Maid Support
 
-- 女仆拥有 Curios medal 槽，可佩戴勋章。
-- 任务进度同样保存在勋章 NBT 上，女仆佩戴可正常完成。
-- 女仆完成任务的聊天提示不会弹出（仅日志），左上角 HUD 只对玩家客户端显示。
+- Maids have a Curios medal slot and can wear medals.
+- Quest progress is stored on the medal NBT, so maids complete quests normally.
+- Maid quest-completion chat messages are suppressed (logged only); the left-top HUD is client-only for players.
 
-## 构建与部署
+## Building & Deployment
 
 ```bat
 gradlew.bat build --no-daemon --console=plain
 ```
 
-产物：`build/libs/taczmedal-0.1.0.jar`，部署到 `D:\我的世界\.minecraft\versions\1.20.1-Forge_47.4.21\mods\taczmedal-0.1.0.jar`（部署前确认游戏已关闭）。
+Artifact: `build/libs/taczmedal-0.1.0.jar`. Deploy to `D:\我的世界\.minecraft\versions\1.20.1-Forge_47.4.21\mods\taczmedal-0.1.0.jar` (make sure the game is closed first).
 
-## 注意事项
+## Notes
 
-- 修改任务 `id` 会导致对应任务进度清零；目标值/奖励数值调整不会。
-- 勋章同一时间只能佩戴一枚（“我不是枪神！”与其他勋章互斥）。
-- 命中类任务依赖 TACZ 事件，若使用旧存档，之前漏记的进度不会补回。
+- Changing a quest `id` resets its progress; changing target/reward values does not.
+- Only one medal can be equipped at a time (the ultimate medal conflicts with normal medals).
+- Hit-based quests rely on TACZ events; progress missed before a fix will not be backfilled.
