@@ -1,4 +1,4 @@
-# TaczMedal — TACZ Medals & Quest Rewards
+# TaczMedal
 
 > Wear WW2 hero medals, complete gun-specific quests, and unlock real gun attribute bonuses powered by TaczAttributeAdd.
 
@@ -6,7 +6,7 @@
 
 ---
 
-## What does this mod do?
+## Overview
 
 TaczMedal adds 7 hero medals based on famous World War II soldiers, one for each TACZ gun type:
 
@@ -29,7 +29,7 @@ Finish **every** quest on a medal to unlock its hidden rewards:
 - +50% movement speed while holding a gun
 - Golden name color + enchantment glint
 
-## The ultimate medal: “I’m Not the Gun God!”
+## Ultimate Medal
 
 Craft it from **7 fully-completed medals + 1 Basic Medal + 1 Dragon Egg**. It grants huge all-gun bonuses:
 
@@ -41,7 +41,7 @@ Craft it from **7 fully-completed medals + 1 Basic Medal + 1 Dragon Egg**. It gr
 
 All values can be edited in the config file.
 
-## Getting started
+## Getting Started
 
 1. Craft a **Basic Medal**:
 
@@ -56,7 +56,7 @@ Diamond | Iron Ingot | Diamond
 4. Hold the matching gun type and complete quests — progress is saved on the medal item itself.
 5. When every quest is done, combine all 7 completed medals with a Basic Medal and a Dragon Egg to craft “I’m Not the Gun God!”.
 
-## HUD & QoL
+## HUD & Quality of Life
 
 - Left-top quest HUD: medal status (Activated / In progress / Wrong gun type) and unfinished quests with live progress.
 - Press `\` (rebindable) to toggle the HUD.
