@@ -76,6 +76,17 @@ public class MasterMedalItem extends Item implements ICurioItem {
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip,
                                 TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
+        // 佩戴惩罚放在最上面，红色显示，开关与数值读取配置
+        if (MedalConfig.masterMeleePenaltyEnabled()) {
+            tooltip.add(Component.literal("  ")
+                    .append(Component.translatable("tooltip.taczmedal.master_attack_damage_penalty",
+                            percentPenalty(MedalConfig.masterAttackDamagePenalty())))
+                    .withStyle(ChatFormatting.RED));
+            tooltip.add(Component.literal("  ")
+                    .append(Component.translatable("tooltip.taczmedal.master_attack_speed_penalty",
+                            percentPenalty(MedalConfig.masterAttackSpeedPenalty())))
+                    .withStyle(ChatFormatting.RED));
+        }
         tooltip.add(Component.translatable("tooltip.taczmedal.unlocked_header")
                 .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
         attributeLine(tooltip, "reward.taczmedal.bullet_gundamage",
@@ -105,17 +116,6 @@ public class MasterMedalItem extends Item implements ICurioItem {
         tooltip.add(Component.literal("  ")
                 .append(Component.translatable("tooltip.taczmedal.master_no_ammo"))
                 .withStyle(ChatFormatting.BLUE));
-        // 佩戴惩罚：近战攻击伤害/攻击速度降低，红色显示，开关与数值读取配置
-        if (MedalConfig.masterMeleePenaltyEnabled()) {
-            tooltip.add(Component.literal("  ")
-                    .append(Component.translatable("tooltip.taczmedal.master_attack_damage_penalty",
-                            percentPenalty(MedalConfig.masterAttackDamagePenalty())))
-                    .withStyle(ChatFormatting.RED));
-            tooltip.add(Component.literal("  ")
-                    .append(Component.translatable("tooltip.taczmedal.master_attack_speed_penalty",
-                            percentPenalty(MedalConfig.masterAttackSpeedPenalty())))
-                    .withStyle(ChatFormatting.RED));
-        }
     }
 
     private static int percentPenalty(double value) {

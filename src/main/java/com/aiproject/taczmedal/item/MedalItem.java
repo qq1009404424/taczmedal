@@ -4,6 +4,7 @@ import com.aiproject.taczmedal.quest.MedalQuests;
 import com.aiproject.taczmedal.quest.QuestDef;
 import com.aiproject.taczmedal.quest.QuestKind;
 import com.aiproject.taczmedal.quest.QuestProgress;
+import com.aiproject.taczmedal.attribute.TaaAttributes;
 import com.aiproject.taczmedal.curio.MedalSlotHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -26,7 +27,9 @@ import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
 import javax.annotation.Nullable;
 import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 
 public class MedalItem extends Item implements ICurioItem {
@@ -244,13 +247,23 @@ public class MedalItem extends Item implements ICurioItem {
     }
 
     private static List<Component> unlockedAttributes(ItemStack stack, List<QuestDef> quests) {
-        List<Component> attributes = new java.util.ArrayList<>();
+        // 同一属性多任务来源先合并相加，后坐力按“目标倍率”语义取最低值（收益最大）
+        Map<String, Double> totals = new LinkedHashMap<>();
         for (QuestDef quest : quests) {
             if (!quest.enabled() || !QuestProgress.isCompleted(stack, quest.id())) {
                 continue;
             }
-            int percent = rewardPercent(quest);
-            attributes.add(Component.translatable(rewardKey(quest.attributeId()), percent));
+            String attributeId = quest.attributeId();
+            if (TaaAttributes.RECOIL.equals(attributeId)) {
+                totals.merge(attributeId, quest.reward(), Math::min);
+            } else {
+                totals.merge(attributeId, quest.reward(), Double::sum);
+            }
+        }
+        List<Component> attributes = new java.util.ArrayList<>();
+        for (Map.Entry<String, Double> entry : totals.entrySet()) {
+            attributes.add(Component.translatable(rewardKey(entry.getKey()),
+                    rewardPercent(entry.getKey(), entry.getValue())));
         }
         boolean allCompleted = true;
         for (QuestDef quest : quests) {
@@ -277,10 +290,14 @@ public class MedalItem extends Item implements ICurioItem {
 
     /** 奖励显示百分比：后坐力配置是目标倍率（0.6 = 降低40%），其余是加成数值（0.05 = +5%）。 */
     private static int rewardPercent(QuestDef quest) {
-        if ("taa:recoil".equals(quest.attributeId())) {
-            return (int) Math.round((1.0D - quest.reward()) * 100.0D);
+        return rewardPercent(quest.attributeId(), quest.reward());
+    }
+
+    private static int rewardPercent(String attributeId, double value) {
+        if ("taa:recoil".equals(attributeId)) {
+            return (int) Math.round((1.0D - value) * 100.0D);
         }
-        return (int) Math.round(quest.reward() * 100.0D);
+        return (int) Math.round(value * 100.0D);
     }
 
     private static int clientLuck() {
