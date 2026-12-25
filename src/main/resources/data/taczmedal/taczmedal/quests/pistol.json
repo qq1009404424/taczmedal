@@ -1,0 +1,13 @@
+{
+  "medal": "pistol",
+  "replace": false,
+  "quests": [
+    { "id": "hit", "kind": "COMMON_HIT", "name_key": "quest.taczmedal.hit", "target": 150, "attribute": "taa:bullet_gundamage_pistol", "reward": 0.3 },
+    { "id": "fire", "kind": "COMMON_FIRE", "name_key": "quest.taczmedal.fire", "target": 300, "attribute": "taa:magazine_capacity", "reward": 0.5 },
+    { "id": "kill", "kind": "COMMON_KILL", "name_key": "quest.taczmedal.kill", "target": 60, "attribute": "taa:armor_ignore", "reward": 0.2 },
+    { "id": "reload", "kind": "COMMON_RELOAD", "name_key": "quest.taczmedal.reload", "target": 20, "attribute": "taa:reload_time", "reward": 0.4 },
+    { "id": "pistol_headshot_kills", "kind": "HEADSHOT_KILL", "name_key": "quest.taczmedal.pistol_headshot_kills", "target": 50, "attribute": "taa:bullet_gundamage_pistol", "reward": 0.2 },
+    { "id": "pistol_low_hp_kills", "kind": "LOW_HP_KILL", "name_key": "quest.taczmedal.pistol_low_hp_kills", "target": 20, "attribute": "taa:move_speed", "reward": 0.3 },
+    { "id": "pistol_quick_double_kills", "kind": "QUICK_DOUBLE_KILL", "name_key": "quest.taczmedal.pistol_quick_double_kills", "target": 15, "attribute": "taa:headshot_multiplier", "reward": 0.3 }
+  ]
+}

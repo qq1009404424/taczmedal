@@ -62,6 +62,11 @@ public final class MedalCommands {
             }
         }
         MedalAttributeHandler.refresh(player, medal);
+        com.aiproject.taczmedal.quest.QuestEventListener.grantAdvancement(player, "first_medal_mastered");
+        com.aiproject.taczmedal.network.MedalNetwork.sendToast(player, medal, "tooltip.taczmedal.hidden_task", true);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(
+                new com.aiproject.taczmedal.api.event.MedalAllQuestsCompleteEvent(
+                        player, medal, medalItem.getMedalType()));
         source.sendSuccess(() -> Component.translatable("command.taczmedal.completed",
                 medal.getHoverName()), true);
         return 1;

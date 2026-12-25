@@ -1,0 +1,13 @@
+{
+  "medal": "rifle",
+  "replace": false,
+  "quests": [
+    { "id": "hit", "kind": "COMMON_HIT", "name_key": "quest.taczmedal.hit", "target": 200, "attribute": "taa:bullet_gundamage_rifle", "reward": 0.3 },
+    { "id": "fire", "kind": "COMMON_FIRE", "name_key": "quest.taczmedal.fire", "target": 700, "attribute": "taa:magazine_capacity", "reward": 0.8 },
+    { "id": "kill", "kind": "COMMON_KILL", "name_key": "quest.taczmedal.kill", "target": 60, "attribute": "taa:armor_ignore", "reward": 0.2 },
+    { "id": "reload", "kind": "COMMON_RELOAD", "name_key": "quest.taczmedal.reload", "target": 15, "attribute": "taa:reload_time", "reward": 0.4 },
+    { "id": "rifle_semi_auto_hits", "kind": "SEMI_AUTO_HIT", "name_key": "quest.taczmedal.rifle_semi_auto_hits", "target": 200, "attribute": "taa:effective_range", "reward": 0.2 },
+    { "id": "rifle_snow_hunter", "kind": "DISTANCE_KILL_30", "name_key": "quest.taczmedal.rifle_snow_hunter", "target": 50, "attribute": "taa:magazine_capacity", "reward": 0.3 },
+    { "id": "rifle_white_death", "kind": "NO_AIM_KILL", "name_key": "quest.taczmedal.rifle_white_death", "target": 100, "attribute": "taa:bullet_gundamage_rifle", "reward": 0.2 }
+  ]
+}

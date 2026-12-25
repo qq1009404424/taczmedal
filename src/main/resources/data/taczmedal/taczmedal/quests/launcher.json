@@ -1,0 +1,13 @@
+{
+  "medal": "launcher",
+  "replace": false,
+  "quests": [
+    { "id": "hit", "kind": "COMMON_HIT", "name_key": "quest.taczmedal.hit", "target": 15, "attribute": "taa:bullet_gundamage_launcher", "reward": 0.3 },
+    { "id": "fire", "kind": "COMMON_FIRE", "name_key": "quest.taczmedal.fire", "target": 25, "attribute": "taa:magazine_capacity", "reward": 0.7 },
+    { "id": "kill", "kind": "COMMON_KILL", "name_key": "quest.taczmedal.kill", "target": 25, "attribute": "taa:armor_ignore", "reward": 0.2 },
+    { "id": "reload", "kind": "COMMON_RELOAD", "name_key": "quest.taczmedal.reload", "target": 20, "attribute": "taa:reload_time", "reward": 0.4 },
+    { "id": "launcher_explosion_multi_kill", "kind": "EXPLOSION_MULTI_KILL", "name_key": "quest.taczmedal.launcher_explosion_multi_kill", "target": 10, "attribute": "taa:bullet_gundamage_launcher", "reward": 0.8 },
+    { "id": "launcher_burning_deck", "kind": "LOW_HP_KILL", "name_key": "quest.taczmedal.launcher_burning_deck", "target": 10, "attribute": "taa:explosion_damage", "reward": 0.3 },
+    { "id": "launcher_explosion_distance_kills", "kind": "EXPLOSION_DISTANCE_KILL", "name_key": "quest.taczmedal.launcher_explosion_distance_kills", "target": 15, "attribute": "taa:explosion_radius", "reward": 0.3 }
+  ]
+}

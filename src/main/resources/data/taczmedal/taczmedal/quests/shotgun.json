@@ -1,0 +1,13 @@
+{
+  "medal": "shotgun",
+  "replace": false,
+  "quests": [
+    { "id": "hit", "kind": "COMMON_HIT", "name_key": "quest.taczmedal.hit", "target": 80, "attribute": "taa:bullet_gundamage_shotgun", "reward": 0.3 },
+    { "id": "fire", "kind": "COMMON_FIRE", "name_key": "quest.taczmedal.fire", "target": 150, "attribute": "taa:magazine_capacity", "reward": 0.5 },
+    { "id": "kill", "kind": "COMMON_KILL", "name_key": "quest.taczmedal.kill", "target": 60, "attribute": "taa:armor_ignore", "reward": 0.2 },
+    { "id": "reload", "kind": "COMMON_RELOAD", "name_key": "quest.taczmedal.reload", "target": 30, "attribute": "taa:reload_time", "reward": 0.4 },
+    { "id": "shotgun_one_shot_multi_kill", "kind": "ONE_BULLET_DOUBLE_KILL", "name_key": "quest.taczmedal.shotgun_one_shot_multi_kill", "target": 20, "attribute": "taa:bullet_gundamage_shotgun", "reward": 0.2 },
+    { "id": "shotgun_close_range_kills", "kind": "CLOSE_RANGE_KILL", "name_key": "quest.taczmedal.shotgun_close_range_kills", "target": 50, "attribute": "taa:armor_ignore", "reward": 0.1 },
+    { "id": "shotgun_charge", "kind": "MOVE_HIT", "name_key": "quest.taczmedal.shotgun_charge", "target": 200, "attribute": "taa:move_speed", "reward": 0.3 }
+  ]
+}

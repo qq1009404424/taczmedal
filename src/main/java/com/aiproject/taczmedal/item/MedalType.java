@@ -35,4 +35,21 @@ public enum MedalType {
         }
         return null;
     }
+
+    /** 优先从未拥有的启用勋章中抽取；若已集齐全部启用勋章，则从全部启用勋章中均匀抽取。 */
+    public static java.util.List<MedalType> selectRandomPool(java.util.List<MedalType> enabledTypes,
+                                                             java.util.Set<MedalType> ownedTypes) {
+        if (ownedTypes != null && !ownedTypes.isEmpty()) {
+            java.util.List<MedalType> unowned = new java.util.ArrayList<>();
+            for (MedalType type : enabledTypes) {
+                if (!ownedTypes.contains(type)) {
+                    unowned.add(type);
+                }
+            }
+            if (!unowned.isEmpty()) {
+                return unowned;
+            }
+        }
+        return enabledTypes;
+    }
 }

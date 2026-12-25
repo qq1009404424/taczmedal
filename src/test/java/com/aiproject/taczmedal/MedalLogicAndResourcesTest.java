@@ -2,9 +2,11 @@ package com.aiproject.taczmedal;
 
 import com.aiproject.taczmedal.attribute.MedalAttributeHandler;
 import com.aiproject.taczmedal.attribute.TaaAttributes;
+import com.aiproject.taczmedal.config.ClientConfig;
 import com.aiproject.taczmedal.config.MedalConfig;
 import com.aiproject.taczmedal.hidden.HiddenRewards;
 import com.aiproject.taczmedal.item.MedalType;
+import com.aiproject.taczmedal.quest.MedalQuestDataManager;
 import com.aiproject.taczmedal.quest.MedalQuests;
 import com.aiproject.taczmedal.quest.QuestDef;
 import com.aiproject.taczmedal.quest.QuestKind;
@@ -15,12 +17,15 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -35,22 +40,24 @@ class MedalLogicAndResourcesTest {
     private static final Path COMPILED_CLASSES = Path.of("build/classes/java/main");
     private static final Pattern FORMAT_PATTERN = Pattern.compile("%(?:(\\d+)\\$)?([A-Za-z%]|$)");
 
+    @AfterEach
+    void resetDatapackState() {
+        MedalQuests.clearDatapackOverrides();
+    }
+
     @Test
     void reloadTimeAndRecoilModifierMathIsSafe() {
         double reload40 = MedalAttributeHandler.computeModifierAmount(TaaAttributes.RELOAD_TIME, 0.4D);
         assertEquals(1.0D / 1.4D - 1.0D, reload40, 1e-9);
 
-        // 极端配置 -1.0 或 -10.0 绝不能除零或得到 Infinity/NaN
         double reloadNeg1 = MedalAttributeHandler.computeModifierAmount(TaaAttributes.RELOAD_TIME, -1.0D);
         assertTrue(Double.isFinite(reloadNeg1));
         double reloadNeg10 = MedalAttributeHandler.computeModifierAmount(TaaAttributes.RELOAD_TIME, -10.0D);
         assertTrue(Double.isFinite(reloadNeg10));
 
-        // 后坐力目标倍率：0.6 -> -0.4，0.01 -> -0.99，非法 <=0 被钳制到 0.01 -> -0.99
         assertEquals(-0.4D, MedalAttributeHandler.computeModifierAmount(TaaAttributes.RECOIL, 0.6D), 1e-9);
         assertEquals(-0.99D, MedalAttributeHandler.computeModifierAmount(TaaAttributes.RECOIL, 0.01D), 1e-9);
         assertEquals(-0.99D, MedalAttributeHandler.computeModifierAmount(TaaAttributes.RECOIL, -5.0D), 1e-9);
-
         assertEquals(0.3D, MedalAttributeHandler.computeModifierAmount(TaaAttributes.DAMAGE_PISTOL, 0.3D), 1e-9);
     }
 
@@ -63,7 +70,6 @@ class MedalLogicAndResourcesTest {
                 new QuestDef("d2", QuestKind.NO_RELOAD_KILL_STREAK, "q.d2", 1, "taa:bullet_gundamage_lmg", 0.2D)
         );
         Map<String, Double> totals = MedalQuests.aggregateRewards(quests);
-        // 修复了 ResourceLocation.equals(String) 恒为 false 导致后坐力被错误累加的 Bug
         assertEquals(0.4D, totals.get("taa:recoil"), 1e-9);
         assertEquals(0.5D, totals.get("taa:bullet_gundamage_lmg"), 1e-9);
     }
@@ -85,8 +91,40 @@ class MedalLogicAndResourcesTest {
     }
 
     @Test
+    void basicMedalPityPrioritizesUnownedTypesAndFallsBackWhenAllOwned() {
+        List<MedalType> all = List.of(MedalType.values());
+        Set<MedalType> ownedSix = EnumSet.of(
+                MedalType.PISTOL, MedalType.RIFLE, MedalType.SHOTGUN,
+                MedalType.SNIPER, MedalType.SMG, MedalType.LMG);
+        assertEquals(List.of(MedalType.LAUNCHER), MedalType.selectRandomPool(all, ownedSix));
+
+        Set<MedalType> ownedAll = EnumSet.allOf(MedalType.class);
+        assertEquals(all, MedalType.selectRandomPool(all, ownedAll));
+    }
+
+    @Test
+    void hudAnchorPositionsAllFourCornersAndClampsToScreen() {
+        assertArrayEquals(new int[]{10, 20},
+                ClientConfig.HudAnchor.TOP_LEFT.computePosition(10, 20, 640, 360, 100, 50));
+        assertArrayEquals(new int[]{530, 20},
+                ClientConfig.HudAnchor.TOP_RIGHT.computePosition(10, 20, 640, 360, 100, 50));
+        assertArrayEquals(new int[]{10, 290},
+                ClientConfig.HudAnchor.BOTTOM_LEFT.computePosition(10, 20, 640, 360, 100, 50));
+        assertArrayEquals(new int[]{530, 290},
+                ClientConfig.HudAnchor.BOTTOM_RIGHT.computePosition(10, 20, 640, 360, 100, 50));
+        // 越界偏移被安全钳制在屏幕范围内
+        assertArrayEquals(new int[]{540, 310},
+                ClientConfig.HudAnchor.TOP_LEFT.computePosition(999, 999, 640, 360, 100, 50));
+        assertArrayEquals(new int[]{0, 0},
+                ClientConfig.HudAnchor.TOP_LEFT.computePosition(-50, -50, 640, 360, 100, 50));
+    }
+
+    @Test
     void configGettersReturnSafeDefaultsWhenUnloaded() {
         assertTrue(MedalConfig.isMedalEnabled(MedalType.PISTOL));
+        assertTrue(MedalConfig.basicTargetedConvertEnabled());
+        assertTrue(MedalConfig.basicAvoidDuplicates());
+        assertTrue(MedalConfig.notifyMaidOwner());
         assertTrue(MedalConfig.hiddenForcedAutoEnabled());
         assertEquals(0.5D, MedalConfig.hiddenMoveSpeedBonus(), 1e-9);
         assertTrue(MedalConfig.masterAlwaysHeadshotEnabled());
@@ -94,6 +132,62 @@ class MedalLogicAndResourcesTest {
         assertEquals(0.9D, MedalConfig.masterNoAmmoChance(), 1e-9);
         assertEquals(1.0D, MedalConfig.master(TaaAttributes.DAMAGE), 1e-9);
         assertEquals(0.0D, MedalConfig.master(ResourceLocation.tryBuild("taa", "nonexistent")), 1e-9);
+
+        assertEquals(ClientConfig.HudAnchor.TOP_LEFT, ClientConfig.hudAnchor());
+        assertEquals(1.0F, ClientConfig.hudScale());
+        assertTrue(ClientConfig.toastEnabled());
+        assertTrue(ClientConfig.soundEnabled());
+    }
+
+    @Test
+    void datapackQuestMergeSupportsOverrideAppendReplaceAndNamespacePriority() throws IOException {
+        // 1. 验证仓库自带的 7 个默认 Datapack JSON 全部可正确解析且与内置定义一致
+        Map<ResourceLocation, JsonElement> builtIn = new HashMap<>();
+        for (MedalType type : MedalType.values()) {
+            Path path = RESOURCES.resolve("data/taczmedal/taczmedal/quests/" + type.getTypeId() + ".json");
+            assertTrue(Files.exists(path), "Missing default quest datapack: " + path);
+            builtIn.put(ResourceLocation.tryBuild("taczmedal", type.getTypeId()), readJson(path));
+        }
+        Map<MedalType, List<QuestDef>> parsedBuiltIn = MedalQuestDataManager.parseAndMerge(builtIn);
+        for (MedalType type : MedalType.values()) {
+            assertEquals(MedalQuests.rawDefsFor(type), parsedBuiltIn.get(type),
+                    "Built-in JSON mismatch for " + type);
+        }
+
+        // 2. 第三方整合包命名空间覆盖已有任务并追加自定义任务（replace=false）
+        Map<ResourceLocation, JsonElement> withModpack = new HashMap<>(builtIn);
+        withModpack.put(ResourceLocation.tryBuild("mymodpack", "pistol_extra"), JsonParser.parseString("""
+                {
+                  "medal": "pistol",
+                  "replace": false,
+                  "quests": [
+                    { "id": "hit", "kind": "COMMON_HIT", "name_key": "quest.taczmedal.hit", "target": 999, "attribute": "taa:bullet_gundamage_pistol", "reward": 0.5 },
+                    { "id": "custom_aim", "kind": "AIM_KILL", "name_key": "quest.mymodpack.custom_aim", "target": 10, "attribute": "taa:rounds_per_minute", "reward": 0.15 }
+                  ]
+                }
+                """));
+        // 3. replace=true 完整替换 launcher 任务表
+        withModpack.put(ResourceLocation.tryBuild("mymodpack", "launcher_replace"), JsonParser.parseString("""
+                {
+                  "medal": "launcher",
+                  "replace": true,
+                  "quests": [
+                    { "id": "only_one", "kind": "COMMON_KILL", "name_key": "quest.taczmedal.kill", "target": 5, "attribute": "taa:explosion_radius", "reward": 0.5 }
+                  ]
+                }
+                """));
+        Map<MedalType, List<QuestDef>> merged = MedalQuestDataManager.parseAndMerge(withModpack);
+        List<QuestDef> pistolQuests = merged.get(MedalType.PISTOL);
+        assertEquals(8, pistolQuests.size());
+        assertEquals(999, pistolQuests.get(0).target());
+        assertEquals("custom_aim", pistolQuests.get(7).id());
+
+        List<QuestDef> launcherQuests = merged.get(MedalType.LAUNCHER);
+        assertEquals(1, launcherQuests.size());
+        assertEquals("only_one", launcherQuests.get(0).id());
+
+        MedalQuests.applyDatapackOverrides(merged);
+        assertEquals(1, MedalQuests.defsFor(MedalType.LAUNCHER).size());
     }
 
     @Test
@@ -102,26 +196,25 @@ class MedalLogicAndResourcesTest {
         assertEquals(0, QuestProgress.get(root, "kill"));
         assertFalse(QuestProgress.isCompleted(root, "kill", 60));
 
-        // 推进 50/60：未完成
         assertFalse(QuestProgress.advance(root, "kill", 50, 60));
         assertEquals(50, QuestProgress.get(root, "kill"));
         assertFalse(QuestProgress.isCompleted(root, "kill", 60));
-        // 配置目标下调到 40 时，50/40 立即视为完成
         assertTrue(QuestProgress.isCompleted(root, "kill", 40));
 
-        // 达到 60/60 标记 _done=true 后，即使后续调高目标到 100 仍保持已完成
         assertTrue(QuestProgress.advance(root, "kill", 10, 60));
         assertTrue(QuestProgress.isCompleted(root, "kill"));
         assertTrue(QuestProgress.isCompleted(root, "kill", 100));
-        // 已完成任务不会重复触发完成事件
         assertFalse(QuestProgress.advance(root, "kill", 1, 60));
     }
 
     @Test
     void commonClassesDoNotDirectlyReferenceClientClasses() throws IOException {
-        // 确保专用服务端加载 MedalItem 和 ModernKineticGunItemMixin 时绝不直接引用 net.minecraft.client.*
         assertNoClientBytecodeRef("com/aiproject/taczmedal/item/MedalItem.class");
         assertNoClientBytecodeRef("com/aiproject/taczmedal/mixin/ModernKineticGunItemMixin.class");
+        assertNoClientBytecodeRef("com/aiproject/taczmedal/network/MedalNetwork.class");
+        assertNoClientBytecodeRef("com/aiproject/taczmedal/network/QuestRuntimeSyncPacket.class");
+        assertNoClientBytecodeRef("com/aiproject/taczmedal/network/QuestCompletedToastPacket.class");
+        assertNoClientBytecodeRef("com/aiproject/taczmedal/network/QuestDefsSyncPacket.class");
     }
 
     @Test
@@ -156,10 +249,20 @@ class MedalLogicAndResourcesTest {
             assertTrue(zh.has(MedalQuests.descriptionKey(kind)),
                     "Missing desc key for QuestKind: " + kind);
         }
+
+        // 验证 4 个原版进度 JSON 的标题与描述键均存在
+        for (String adv : List.of("root", "first_hero_medal", "first_medal_mastered", "master_medal")) {
+            JsonObject advJson = readJson(RESOURCES.resolve("data/taczmedal/advancements/" + adv + ".json"));
+            JsonObject display = advJson.getAsJsonObject("display");
+            String titleKey = display.getAsJsonObject("title").get("translate").getAsString();
+            String descKey = display.getAsJsonObject("description").get("translate").getAsString();
+            assertTrue(zh.has(titleKey), "Missing advancement title key: " + titleKey);
+            assertTrue(zh.has(descKey), "Missing advancement desc key: " + descKey);
+        }
     }
 
     @Test
-    void masterMedalRecipeUsesStandardShapedWithAllSevenCompletedMedals() throws IOException {
+    void recipesAndTagsAreValid() throws IOException {
         JsonObject recipe = readJson(RESOURCES.resolve("data/taczmedal/recipes/master_medal.json"));
         assertEquals("minecraft:crafting_shaped", recipe.get("type").getAsString());
 
@@ -175,6 +278,15 @@ class MedalLogicAndResourcesTest {
         for (MedalType type : MedalType.values()) {
             assertTrue(foundMedals.contains(type.getTypeId()), "Missing medal in recipe: " + type);
         }
+
+        // 验证重铸配方与 hero_medals 标签
+        JsonObject reforge = readJson(RESOURCES.resolve("data/taczmedal/recipes/basic_medal_reforge.json"));
+        assertEquals("minecraft:crafting_shapeless", reforge.get("type").getAsString());
+        assertEquals(2, reforge.getAsJsonArray("ingredients").size());
+        assertEquals("taczmedal:basic_medal", reforge.getAsJsonObject("result").get("item").getAsString());
+
+        JsonObject heroTag = readJson(RESOURCES.resolve("data/taczmedal/tags/items/hero_medals.json"));
+        assertEquals(MedalType.values().length, heroTag.getAsJsonArray("values").size());
     }
 
     @Test

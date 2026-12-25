@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "taczmedal:hero_medals"
+    },
+    {
+      "tag": "taczmedal:hero_medals"
+    }
+  ],
+  "result": {
+    "item": "taczmedal:basic_medal",
+    "count": 1
+  }
+}

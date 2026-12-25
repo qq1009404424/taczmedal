@@ -51,17 +51,17 @@ Iron Ingot | Nether Star | Iron Ingot
 Diamond | Iron Ingot | Diamond
 ```
 
-2. **Right-click** the Basic Medal to convert it into a random enabled hero medal.
+2. **Right-click** the Basic Medal to convert it into a hero medal (prioritizes unowned types; hold any TACZ gun in your other hand to deterministically convert into that gun's medal!). Any 2 hero medals can also be crafted back into 1 Basic Medal.
 3. Equip it in the Curios **medal** slot (only one medal at a time).
-4. Hold the matching gun type and complete quests — progress is saved on the medal item itself.
+4. Hold the matching gun type and complete quests — progress is saved on the medal item itself, with Toast popups, sounds, and vanilla Advancements.
 5. When every quest is done, combine all 7 completed medals with a Basic Medal and a Dragon Egg to craft “Not the Gun God!”.
 
-## HUD & Quality of Life
+## HUD, Integration & Quality of Life
 
-- Left-top quest HUD: medal status (Activated / In Progress / Gun type does not match) and unfinished quests with live progress.
-- Press `\` (rebindable) to toggle the HUD.
-- While scoped with a matching gun, the HUD shows `Target distance: xxm` and `Advantage range: xxm` (with block occlusion).
-- Touhou Little Maid support: maids can wear medals and complete quests too.
+- Customizable quest HUD: configurable corner anchor, offset, scale, opacity, live streak/window countdown badges, and `\` hotkey toggle.
+- Scope distance HUD: `Target distance: xxm` and `Advantage range: xxm` with block occlusion and 20Hz client-tick caching.
+- Optional JEI integration (conversion recipe category & item info pages) and Touhou Little Maid support (including owner action-bar notifications).
+- Modpack-friendly: Datapack quest JSON overrides (`data/<namespace>/taczmedal/quests/*.json`, auto-synced) and Forge/KubeJS events (`MedalQuestProgressEvent`, `MedalQuestCompleteEvent`, `MedalAllQuestsCompleteEvent`).
 
 ## Commands
 
@@ -72,14 +72,15 @@ Diamond | Iron Ingot | Diamond
 
 ### `<world>/serverconfig/taczmedal-server.toml` (auto-synced to clients)
 
+- `[general]`: targeted offhand conversion, anti-duplicate pity, maid owner alerts
 - Per-medal and per-quest toggles, target values and rewards
 - `[hidden]` section: hero medal hidden reward toggles and values
 - `[master]` section: all ultimate-medal attributes, special effect toggles, and the melee penalty (`melee_penalty_enabled`, `attack_damage_penalty`, `attack_speed_penalty`)
 
 ### `config/taczmedal-client.toml`
 
-- `medalHudEnabled`: toggle the quest HUD (default true)
-- `rangeDisplayEnabled`: toggle the scope distance display (default true)
+- `[hud]`: `medalHudEnabled`, `hudAnchor`, `hudOffsetX`, `hudOffsetY`, `hudScale`, `hudBgAlpha`, `rangeDisplayEnabled`
+- `[feedback]`: `toastEnabled`, `soundEnabled`
 
 ## Dependencies
 
@@ -91,7 +92,8 @@ Required:
 
 Optional:
 
-- Touhou Little Maid (for maid medal support)
+- JEI (conversion recipe category & info pages)
+- Touhou Little Maid (maid medal & owner alert support)
 
 ## Screenshots
 
@@ -103,10 +105,10 @@ Optional:
 
 **TaczMedal（TACZ 勋章）** 为 1.20.1 Forge 添加了 7 枚二战英雄勋章（手枪/步枪/霰弹枪/狙击枪/冲锋枪/轻机枪/发射器）。佩戴勋章并使用对应枪械完成任务，即可解锁 TaczAttributeAdd 属性加成；全部完成还能激活隐藏奖励（强制自动模式、概率不耗弹、持枪移速 +50%）。
 
-- 基础勋章：钻石×4 + 铁锭×4 + 下界之星 合成，右键随机转换为英雄勋章
+- 基础勋章：钻石×4 + 铁锭×4 + 下界之星合成；右键防重复随机转换，另一只手持对应枪械右键**必定定向转换**，任意 2 枚英雄勋章可重铸为基础勋章
 - 终极勋章“我不是枪神！”：7 枚全部完成的勋章 + 基础勋章 + 龙蛋合成，提供全枪械大额加成（全部可配置）
-- 左上角任务 HUD（`\` 键开关）、开镜显示目标距离/优势射程
-- 支持车万女仆佩戴与完成任务
+- 可定制任务 HUD（四角锚点/偏移/缩放/透明度、`\` 开关、实时连中/连杀进度）、20Hz 缓存防透视开镜测距、任务完成 Toast 弹窗/音效与原版进度
+- 可选 JEI 联动、车万女仆佩戴与主人提示、Datapack JSON 自定义任务与 Forge/KubeJS 事件钩子
 - OP 命令 `/taczmedal complete [玩家]` 一键完成全部任务、`/taczmedal reload` 刷新全服勋章属性
 
 所有任务目标、奖励与隐藏/终极效果均可在 `<存档目录>/serverconfig/taczmedal-server.toml` 中调整（多人自动同步）。

@@ -1,0 +1,13 @@
+{
+  "medal": "smg",
+  "replace": false,
+  "quests": [
+    { "id": "hit", "kind": "COMMON_HIT", "name_key": "quest.taczmedal.hit", "target": 250, "attribute": "taa:bullet_gundamage_smg", "reward": 0.3 },
+    { "id": "fire", "kind": "COMMON_FIRE", "name_key": "quest.taczmedal.fire", "target": 600, "attribute": "taa:magazine_capacity", "reward": 0.6 },
+    { "id": "kill", "kind": "COMMON_KILL", "name_key": "quest.taczmedal.kill", "target": 60, "attribute": "taa:armor_ignore", "reward": 0.2 },
+    { "id": "reload", "kind": "COMMON_RELOAD", "name_key": "quest.taczmedal.reload", "target": 30, "attribute": "taa:reload_time", "reward": 0.4 },
+    { "id": "smg_eagle_nest", "kind": "QUICK_DOUBLE_KILL", "name_key": "quest.taczmedal.smg_eagle_nest", "target": 15, "attribute": "taa:bullet_gundamage_smg", "reward": 0.2 },
+    { "id": "smg_move_hits", "kind": "MOVE_HIT", "name_key": "quest.taczmedal.smg_move_hits", "target": 300, "attribute": "taa:move_speed", "reward": 0.3 },
+    { "id": "smg_reload_window_kills", "kind": "RELOAD_KILL_WINDOW", "name_key": "quest.taczmedal.smg_reload_window_kills", "target": 20, "attribute": "taa:reload_time", "reward": 0.2 }
+  ]
+}

@@ -215,6 +215,30 @@ public final class PlayerQuestState {
         return hits != null && hits.hits <= 1 && tick - hits.lastHitTick <= ONE_SHOT_WINDOW_TICKS;
     }
 
+    /** 生成发往客户端 HUD 的当前连击/窗口快照。 */
+    public com.aiproject.taczmedal.network.QuestRuntimeSyncPacket toSyncPacket(long tick) {
+        pruneWindow(quickKillTicks, tick, QUICK_WINDOW_TICKS);
+        pruneWindow(comboKillTicks, tick, COMBO_WINDOW_TICKS);
+
+        int quickCount = quickKillTicks.size();
+        int quickRemaining = quickCount == 0 ? 0
+                : (int) Math.max(0L, QUICK_WINDOW_TICKS - (tick - quickKillTicks.peekFirst()));
+        int comboCount = comboKillTicks.size();
+        int comboRemaining = comboCount == 0 ? 0
+                : (int) Math.max(0L, COMBO_WINDOW_TICKS - (tick - comboKillTicks.peekFirst()));
+        int reloadRemaining = reloadWindowActive(tick)
+                ? (int) Math.max(0L, reloadWindowUntil - tick) : 0;
+
+        return new com.aiproject.taczmedal.network.QuestRuntimeSyncPacket(
+                hitStreak, killStreak, quickCount, quickRemaining, comboCount, comboRemaining, reloadRemaining);
+    }
+
+    private static void pruneWindow(Deque<Long> deque, long tick, long windowTicks) {
+        while (!deque.isEmpty() && tick - deque.peekFirst() > windowTicks) {
+            deque.removeFirst();
+        }
+    }
+
     private record VictimHits(int hits, long lastHitTick) {
     }
 

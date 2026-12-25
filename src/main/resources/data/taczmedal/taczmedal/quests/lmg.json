@@ -1,0 +1,13 @@
+{
+  "medal": "lmg",
+  "replace": false,
+  "quests": [
+    { "id": "hit", "kind": "COMMON_HIT", "name_key": "quest.taczmedal.hit", "target": 400, "attribute": "taa:bullet_gundamage_lmg", "reward": 0.3 },
+    { "id": "fire", "kind": "COMMON_FIRE", "name_key": "quest.taczmedal.fire", "target": 1200, "attribute": "taa:magazine_capacity", "reward": 0.8 },
+    { "id": "kill", "kind": "COMMON_KILL", "name_key": "quest.taczmedal.kill", "target": 80, "attribute": "taa:armor_ignore", "reward": 0.2 },
+    { "id": "reload", "kind": "COMMON_RELOAD", "name_key": "quest.taczmedal.reload", "target": 30, "attribute": "taa:reload_time", "reward": 0.4 },
+    { "id": "lmg_no_reload_hit_streak", "kind": "NO_RELOAD_HIT_STREAK", "name_key": "quest.taczmedal.lmg_no_reload_hit_streak", "target": 1, "attribute": "taa:magazine_capacity", "reward": 0.2 },
+    { "id": "lmg_no_reload_kill_streak", "kind": "NO_RELOAD_KILL_STREAK", "name_key": "quest.taczmedal.lmg_no_reload_kill_streak", "target": 15, "attribute": "taa:bullet_gundamage_lmg", "reward": 0.2 },
+    { "id": "lmg_combo_10s_5", "kind": "COMBO_KILL_10S_5", "name_key": "quest.taczmedal.lmg_combo_10s_5", "target": 10, "attribute": "taa:recoil", "reward": 0.6 }
+  ]
+}

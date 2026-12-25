@@ -37,6 +37,10 @@ public final class MedalConfig {
             new LinkedHashMap<>();
     private static final Map<String, Double> MASTER_DEFAULTS = new LinkedHashMap<>();
 
+    private static ForgeConfigSpec.BooleanValue basicTargetedConvertEnabled;
+    private static ForgeConfigSpec.BooleanValue basicAvoidDuplicates;
+    private static ForgeConfigSpec.BooleanValue notifyMaidOwner;
+
     private static ForgeConfigSpec.BooleanValue hiddenForcedAutoEnabled;
     private static ForgeConfigSpec.DoubleValue hiddenMoveSpeedBonus;
     private static ForgeConfigSpec.DoubleValue hiddenNoAmmoBaseChance;
@@ -116,6 +120,21 @@ public final class MedalConfig {
         return value == null ? 0.0D : value.get();
     }
 
+    /** 基础勋章：副手/另一只手持枪右键是否定向转换为对应枪种勋章。 */
+    public static boolean basicTargetedConvertEnabled() {
+        return !SPEC.isLoaded() || basicTargetedConvertEnabled.get();
+    }
+
+    /** 基础勋章：随机转换时是否优先抽取玩家背包/饰品栏尚未拥有的勋章（保底防重复）。 */
+    public static boolean basicAvoidDuplicates() {
+        return !SPEC.isLoaded() || basicAvoidDuplicates.get();
+    }
+
+    /** 车万女仆完成勋章任务或满级时，是否在主人动作栏显示轻量提示。 */
+    public static boolean notifyMaidOwner() {
+        return !SPEC.isLoaded() || notifyMaidOwner.get();
+    }
+
     /** 普通勋章隐藏奖励：是否启用强制自动模式。 */
     public static boolean hiddenForcedAutoEnabled() {
         return !SPEC.isLoaded() || hiddenForcedAutoEnabled.get();
@@ -177,6 +196,16 @@ public final class MedalConfig {
     }
 
     private static void buildSpec() {
+        BUILDER.push("general");
+        BUILDER.comment("通用玩法与提示配置");
+        BUILDER.comment("副手/另一只手持对应枪械右键基础勋章时，定向转换为该枪种勋章（默认开启）");
+        basicTargetedConvertEnabled = BUILDER.define("basic_targeted_convert_enabled", true);
+        BUILDER.comment("随机转换基础勋章时优先抽取玩家尚未拥有的英雄勋章，降低非酋重复率（默认开启）");
+        basicAvoidDuplicates = BUILDER.define("basic_avoid_duplicates", true);
+        BUILDER.comment("车万女仆完成勋章任务或满级时，向主人动作栏发送轻量提示（默认开启）");
+        notifyMaidOwner = BUILDER.define("notify_maid_owner", true);
+        BUILDER.pop();
+
         for (MedalType type : MedalType.values()) {
             BUILDER.push(type.getTypeId());
             BUILDER.comment("是否启用" + type.getTypeId() + "勋章");

@@ -1,0 +1,13 @@
+{
+  "medal": "sniper",
+  "replace": false,
+  "quests": [
+    { "id": "hit", "kind": "COMMON_HIT", "name_key": "quest.taczmedal.hit", "target": 60, "attribute": "taa:bullet_gundamage_sniper", "reward": 0.3 },
+    { "id": "fire", "kind": "COMMON_FIRE", "name_key": "quest.taczmedal.fire", "target": 120, "attribute": "taa:magazine_capacity", "reward": 0.5 },
+    { "id": "kill", "kind": "COMMON_KILL", "name_key": "quest.taczmedal.kill", "target": 30, "attribute": "taa:armor_ignore", "reward": 0.2 },
+    { "id": "reload", "kind": "COMMON_RELOAD", "name_key": "quest.taczmedal.reload", "target": 20, "attribute": "taa:reload_time", "reward": 0.4 },
+    { "id": "sniper_distance_100_kills", "kind": "DISTANCE_KILL_70", "name_key": "quest.taczmedal.sniper_distance_100_kills", "target": 30, "attribute": "taa:bullet_gundamage_sniper", "reward": 0.5 },
+    { "id": "sniper_one_shot_kills", "kind": "ONE_SHOT_KILL", "name_key": "quest.taczmedal.sniper_one_shot_kills", "target": 30, "attribute": "taa:headshot_multiplier", "reward": 0.3 },
+    { "id": "sniper_aim_kills", "kind": "AIM_KILL", "name_key": "quest.taczmedal.sniper_aim_kills", "target": 40, "attribute": "taa:effective_range", "reward": 0.2 }
+  ]
+}

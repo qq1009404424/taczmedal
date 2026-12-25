@@ -6,14 +6,16 @@ A Minecraft 1.20.1 Forge mod: wear WW2 hero medals, complete quests with the mat
 
 ## Features
 
-- 7 WW2 hero medals (Pistol / Rifle / Shotgun / Sniper / SMG / LMG / Launcher), each with 4 common quests + 2~3 exclusive quests.
-- Right-click a Basic Medal to convert it into a random hero medal.
-- Completing every quest unlocks hidden rewards; the medal name changes color and the icon gets an enchantment glint.
+- 7 WW2 hero medals (Pistol / Rifle / Shotgun / Sniper / SMG / LMG / Launcher), each with 4 common quests + 3 exclusive quests.
+- **Smart Basic Medal conversion & reforge**: right-click to roll an unowned hero medal first (anti-duplicate pity); hold a matching TACZ gun in your other hand to **deterministically convert** into that gun's medal; craft any 2 hero medals back into 1 Basic Medal.
+- **Completion feedback & Advancements**: custom Toast popups, tiered sounds, vanilla Advancements, plus enchanted glint & hidden rewards on mastery.
 - Ultimate medal “Not the Gun God!”: crafted from 7 fully-completed medals, granting huge all-gun bonuses.
-- Left-top quest HUD with medal status and live quest progress, toggleable with a hotkey.
-- Scope HUD shows “Target distance / Advantage range” (with block occlusion).
-- Touhou Little Maid support: maids can wear medals and complete quests too.
-- Every number (quest targets, rewards, hidden effects, master effects) is configurable.
+- **Customizable Quest HUD**: configurable corner anchor, X/Y offset, scale, opacity, hotkey toggle, and live synced streak/window countdown badges.
+- Scope HUD shows “Target distance / Advantage range” with block occlusion and 20Hz client-tick caching.
+- **Optional JEI integration**: conversion recipe category & item info pages when JEI is installed.
+- **Datapack & Modpack API**: customize or add quests via `data/<namespace>/taczmedal/quests/*.json` (auto-synced to clients), plus Forge/KubeJS events (`MedalQuestProgressEvent`, `MedalQuestCompleteEvent`, `MedalAllQuestsCompleteEvent`).
+- Touhou Little Maid support: maids can wear medals, complete quests, and notify their owner's action bar.
+- Every number (quest targets, rewards, hidden effects, master effects) is configurable and hot-reloadable.
 
 ## Requirements
 
@@ -24,11 +26,13 @@ A Minecraft 1.20.1 Forge mod: wear WW2 hero medals, complete quests with the mat
 | TACZ (Timeless and Classics Zero) | 1.1.7 (compatible with 1.1.6 ~ 1.1.7) |
 | Curios API | 5.14.1 (compatible with 5.11.0 ~ 5.14.1) |
 | TaczAttributeAdd | version matching TACZ 1.1.7 |
+| JEI (optional) | 15.20.x |
+| Touhou Little Maid (optional) | Maid medal & owner notification support |
 
 ## Installation
 
 1. Install Forge 1.20.1 and launch once to create the `mods` folder.
-2. Put `taczmedal-0.1.1.jar` and the dependencies above into `.minecraft/versions/<version>/mods`.
+2. Put `taczmedal-0.2.0.jar` and the dependencies above into `.minecraft/versions/<version>/mods`.
 3. Launch the game. All medals are available in the “TACZ Medals” creative tab.
 
 ## Obtaining Medals
@@ -43,7 +47,9 @@ Iron Ingot  Nether Star  Iron Ingot
 Diamond  Iron Ingot  Diamond
 ```
 
-Right-click a Basic Medal to consume 1 and convert it into a **random enabled hero medal**.
+- **Random conversion (pity)**: right-click a Basic Medal to consume 1 and roll a hero medal, prioritizing types you don't own yet.
+- **Targeted conversion**: hold any TACZ gun in your other hand and right-click a Basic Medal to **deterministically convert** into that gun type's hero medal.
+- **Reforge**: place any 2 hero medals in a crafting grid to reforge them back into 1 Basic Medal.
 
 ### Hero Medals
 
@@ -144,13 +150,13 @@ All values and toggles can be changed in the `[master]` section of `<world>/serv
 
 ## HUD & Hotkeys
 
-### Left-top Quest HUD
+### Quest HUD (Customizable & Live Streaks)
 
 Shown while wearing a medal and holding the matching gun:
 
 - Medal name (white) + status: `Activated` (green) / `In Progress` (yellow) / `Gun type does not match` (red)
-- Only unfinished quests are shown: `★Quest: condition (done/total)` with progress in green and total in white
-- Default hotkey `\` toggles the HUD (rebindable under Options → Controls → TACZ Medal)
+- Only unfinished quests are shown: `★Quest: condition (done/total)` with live cyan streak/window badges when active (e.g., `[Streak 63/100]`, `[Window 3/5 · 6.2s]`)
+- Default hotkey `\` toggles the HUD (rebindable under Options → Controls → TACZ Medal); anchor corner, offset, scale, and opacity are configurable
 
 ### Scope Distance Display
 
@@ -160,12 +166,13 @@ While scoped with any medal and the matching gun (any gun for the ultimate medal
 Target distance: xxm Advantage range: xxm
 ```
 
-The advantage range is read from the TACZ/TAA-calculated cache (includes attribute bonuses), and target raycasting respects block occlusion.
+The advantage range is read from the TACZ/TAA-calculated cache (includes attribute bonuses), respects block occlusion, and caches raycasts at 20Hz on `ClientTickEvent`.
 
 ## Configuration
 
 ### `<world>/serverconfig/taczmedal-server.toml` (server config, auto-synced to clients)
 
+- `[general]`: `basic_targeted_convert_enabled`, `basic_avoid_duplicates`, `notify_maid_owner`
 - Per-medal `enabled` toggles, and per-quest `enabled` / `target` / `reward`
 - `[hidden]`: hero medal hidden reward toggles and values (`forced_auto_enabled`, `move_speed_bonus`, `no_ammo_base_chance`, `no_ammo_luck_bonus`, `no_ammo_max_chance`)
 - `[master]`: all ultimate-medal attributes, special effect toggles (`always_headshot_enabled`, `forced_auto_enabled`, `no_ammo_chance`), and melee penalty (`melee_penalty_enabled`, `attack_damage_penalty`, `attack_speed_penalty`)
@@ -174,8 +181,16 @@ Changes reload live and refresh all online players and loaded maids automaticall
 
 ### `config/taczmedal-client.toml`
 
-- `medalHudEnabled`: quest HUD toggle (default true; when false the hotkey is ignored)
-- `rangeDisplayEnabled`: scope distance display toggle (default true)
+- `[hud]`: `medalHudEnabled`, `hudAnchor` (`TOP_LEFT`/`TOP_RIGHT`/`BOTTOM_LEFT`/`BOTTOM_RIGHT`), `hudOffsetX`, `hudOffsetY`, `hudScale`, `hudBgAlpha`, `rangeDisplayEnabled`
+- `[feedback]`: `toastEnabled`, `soundEnabled`
+
+## Modpack Extensibility (Datapacks & Forge / KubeJS Events)
+
+- **Datapack Quests**: place JSON files under `data/<namespace>/taczmedal/quests/<gun_type>.json` to override or append quests (`"replace": false` merges by `id`; `"replace": true` replaces all quests for that medal). Synced automatically to clients.
+- **Forge / KubeJS Events** (`com.aiproject.taczmedal.api.event`):
+  - `MedalQuestProgressEvent` (cancelable; mutable `amount`)
+  - `MedalQuestCompleteEvent` (fired on single quest completion)
+  - `MedalAllQuestsCompleteEvent` (fired when a medal first reaches 100% completion)
 
 ## OP Commands
 
@@ -186,15 +201,17 @@ Changes reload live and refresh all online players and loaded maids automaticall
 
 - Maids have a Curios medal slot and can wear medals.
 - Quest progress is stored on the medal NBT, so maids complete quests normally.
-- Maid quest-completion chat messages are suppressed (logged only); the left-top HUD is client-only for players.
+- Maid quest completions and masteries show a lightweight action-bar notification to the maid's owner (`notify_maid_owner`).
 
 ## Building & Deployment
 
 ```bash
-./gradlew build --no-daemon --console=plain
+./gradlew clean test build --no-daemon --console=plain
 ```
 
-Artifact: `build/libs/taczmedal-0.1.1.jar`. Copy it into `.minecraft/versions/<version>/mods/` (make sure the game is closed first).
+Artifact: `build/libs/taczmedal-0.2.0.jar`. Copy it into `.minecraft/versions/<version>/mods/` (make sure the game is closed first).
+
+> **Automated Releases**: `.github/workflows/release.yml` builds, tests, and publishes GitHub Releases on `v*` tags (and optionally publishes to Modrinth when `MODRINTH_TOKEN` secret and `MODRINTH_PROJECT_ID` variable are configured).
 
 ## Notes
 

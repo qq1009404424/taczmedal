@@ -16,8 +16,11 @@ import java.util.Map;
  * {@link MedalConfig#resolve} 套用 Forge 配置中的覆盖项。
  */
 public final class MedalQuests {
-    /** 每种勋章的任务默认定义（原始值，未套用配置覆盖）。 */
+    /** 每种勋章的任务默认定义（原始值，未套用 Datapack 与配置覆盖）。 */
     private static final Map<MedalType, List<QuestDef>> DEFAULTS = new EnumMap<>(MedalType.class);
+
+    /** Datapack 加载或服务端同步覆盖后的任务定义表；为空时回退 DEFAULTS。 */
+    private static volatile Map<MedalType, List<QuestDef>> datapackOverrides = Map.of();
 
     static {
         // 初始化时把“4 个通用任务 + 该勋章专属任务”合并为不可变列表存入 DEFAULTS。
@@ -31,15 +34,44 @@ public final class MedalQuests {
     private MedalQuests() {
     }
 
-    /** 返回某勋章未经配置覆盖的原始任务定义列表。 */
+    /** 应用 Datapack 或网络同步下发的任务定义覆盖。 */
+    public static void applyDatapackOverrides(Map<MedalType, List<QuestDef>> overrides) {
+        if (overrides == null || overrides.isEmpty()) {
+            datapackOverrides = Map.of();
+            return;
+        }
+        Map<MedalType, List<QuestDef>> copy = new EnumMap<>(MedalType.class);
+        for (Map.Entry<MedalType, List<QuestDef>> entry : overrides.entrySet()) {
+            copy.put(entry.getKey(), List.copyOf(entry.getValue()));
+        }
+        datapackOverrides = Map.copyOf(copy);
+    }
+
+    /** 退出服务器或清理状态时恢复内置默认任务定义。 */
+    public static void clearDatapackOverrides() {
+        datapackOverrides = Map.of();
+    }
+
+    /** 返回当前生效的基础任务表快照（已含 Datapack 覆盖，用于同步给客户端）。 */
+    public static Map<MedalType, List<QuestDef>> activeBaseSnapshot() {
+        Map<MedalType, List<QuestDef>> snapshot = new EnumMap<>(MedalType.class);
+        Map<MedalType, List<QuestDef>> overrides = datapackOverrides;
+        for (MedalType type : MedalType.values()) {
+            snapshot.put(type, overrides.getOrDefault(type, DEFAULTS.get(type)));
+        }
+        return snapshot;
+    }
+
+    /** 返回某勋章未经 Datapack 与配置覆盖的原始内置任务定义列表。 */
     public static List<QuestDef> rawDefsFor(MedalType type) {
         return DEFAULTS.get(type);
     }
 
-    /** 返回某勋章套用当前配置（开关/目标/奖励）后的最终任务定义列表。 */
+    /** 返回某勋章依次套用 Datapack 覆盖与当前配置（开关/目标/奖励）后的最终任务定义列表。 */
     public static List<QuestDef> defsFor(MedalType type) {
-        List<QuestDef> result = new ArrayList<>();
-        for (QuestDef def : rawDefsFor(type)) {
+        List<QuestDef> base = datapackOverrides.getOrDefault(type, DEFAULTS.get(type));
+        List<QuestDef> result = new ArrayList<>(base.size());
+        for (QuestDef def : base) {
             result.add(MedalConfig.resolve(type, def));
         }
         return List.copyOf(result);

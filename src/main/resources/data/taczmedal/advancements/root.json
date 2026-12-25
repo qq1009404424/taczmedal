@@ -1,0 +1,48 @@
+{
+  "display": {
+    "icon": {
+      "item": "taczmedal:basic_medal"
+    },
+    "title": {
+      "translate": "advancement.taczmedal.root.title"
+    },
+    "description": {
+      "translate": "advancement.taczmedal.root.desc"
+    },
+    "background": "minecraft:textures/gui/advancements/backgrounds/stone.png",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "has_basic_medal": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "taczmedal:basic_medal"
+            ]
+          }
+        ]
+      }
+    },
+    "has_hero_medal": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "tag": "taczmedal:hero_medals"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_basic_medal",
+      "has_hero_medal"
+    ]
+  ]
+}

@@ -6,14 +6,16 @@
 
 ## 功能特性
 
-- 7 枚二战英雄勋章（手枪/步枪/霰弹枪/狙击枪/冲锋枪/轻机枪/发射器），每枚含 4 个通用任务 + 2~3 个专属任务。
-- 基础勋章可右键随机转换为任意英雄勋章。
-- 全部任务完成后解锁隐藏奖励，勋章名称变色、图标附带附魔效果。
+- 7 枚二战英雄勋章（手枪/步枪/霰弹枪/狙击枪/冲锋枪/轻机枪/发射器），每枚含 4 个通用任务 + 3 个专属任务。
+- **基础勋章智能转换与重铸**：空手右键随机抽取（优先未拥有类型防重复）；另一只手持对应枪械右键**必定定向转换**；任意 2 枚英雄勋章可在工作台重铸为基础勋章。
+- **任务完成仪式感**：支持右上角 Toast 弹窗、分级音效与原版进度（Advancements），全部任务完成后解锁隐藏奖励、勋章名称变色并附带附魔光效。
 - 终极勋章“我不是枪神！”：由 7 枚全部完成的勋章合成，提供全枪械大额加成。
-- 左上角任务 HUD：显示勋章状态与未完成任务进度，支持快捷键开关。
-- 开镜时显示“目标距离 / 优势射程”。
-- 支持车万女仆（Touhou Little Maid）：女仆可佩戴勋章并正常完成任务。
-- 全部数值（任务目标、奖励、隐藏效果）均可在配置文件中调整。
+- **高度可定制任务 HUD**：支持四角锚点、偏移、缩放、背景透明度与快捷键开关，并实时显示当前连中/连杀/时间窗口倒计时。
+- 开镜测距 HUD：支持方块遮挡检测与 20Hz 降频缓存，低开销显示“目标距离 / 优势射程”。
+- **可选 JEI 联动**：安装 JEI 时自动展示基础勋章转换配方分类与全勋章说明页。
+- **数据驱动与扩展钩子**：支持 Datapack JSON（`data/<namespace>/taczmedal/quests/*.json`）自定义任务并自动同步客户端；提供 Forge 事件钩子（方便 KubeJS / 整合包监听）。
+- 支持车万女仆（Touhou Little Maid）：女仆可佩戴勋章、完成任务并在主人动作栏弹出轻量提示。
+- 全部数值（任务目标、奖励、隐藏效果、终极特效）均可在服务端配置文件中调整并热重载。
 
 ## 前置依赖
 
@@ -24,11 +26,13 @@
 | TACZ（Timeless and Classics Zero） | 1.1.7（兼容 1.1.6 ~ 1.1.7） |
 | Curios API | 5.14.1（兼容 5.11.0 ~ 5.14.1） |
 | TaczAttributeAdd | 与 TACZ 1.1.7 配套的版本 |
+| JEI（可选） | 15.20.x（未安装不影响运行） |
+| 车万女仆（可选） | 支持女仆佩戴与完成任务 |
 
 ## 安装
 
 1. 安装 Forge 1.20.1 并启动一次生成 mods 目录。
-2. 将 `taczmedal-0.1.1.jar` 以及上述依赖模组放入 `.minecraft/versions/<版本>/mods`。
+2. 将 `taczmedal-0.2.0.jar` 以及上述依赖模组放入 `.minecraft/versions/<版本>/mods`。
 3. 启动游戏，创造模式物品栏的“TACZ 勋章”页签即可看到全部勋章。
 
 ## 勋章获取
@@ -43,7 +47,9 @@
 钻石  铁锭  钻石
 ```
 
-手持基础勋章右键，会消耗 1 个并**随机转换为任意英雄勋章**。
+- **随机转换（防重复保底）**：手持基础勋章右键消耗 1 个，优先从玩家背包与饰品栏中尚未拥有的英雄勋章里随机抽取。
+- **定向转换**：另一只手持任意 TACZ 枪械，再右键基础勋章，**必定转换为该枪种对应的英雄勋章**。
+- **重复重铸**：工作台放入任意 2 枚英雄勋章（无序合成），可重铸为 1 枚基础勋章。
 
 ### 英雄勋章
 
@@ -153,13 +159,13 @@
 
 ## HUD 与快捷键
 
-### 左上角任务 HUD
+### 任务 HUD（支持自定义位置与实时连击进度）
 
 佩戴勋章并手持对应枪械时显示：
 
 - 勋章名（白色）+ 状态：`已激活`（绿色）/ `进行中`（黄色）/ `枪械类型不匹配`（红色）
-- 只显示未完成任务：`★任务名：条件 (已达成/总数)`，已达成绿色、总数白色
-- 默认按键 `\` 可开关 HUD（在“选项 → 控制 → TACZ勋章”中可改）
+- 只显示未完成任务：`★任务名：条件 (已达成/总数)`，并在连中/连杀/时间窗口活跃时实时显示 `[当前连中 63/100]`、`[窗口内 3/5 · 6.2s]` 等青色进度徽章
+- 默认按键 `\` 可开关 HUD（在“选项 → 控制 → TACZ勋章”中可改），可在客户端配置中自由调整四角锚点、偏移、缩放和背景透明度
 
 ### 开镜距离显示
 
@@ -169,12 +175,13 @@
 目标距离:xx米 优势射程:xx米
 ```
 
-“我不是枪神！”不限枪械类型；优势射程读 TACZ/TAA 已计算好的值（含属性加成），且会考虑方块遮挡。
+“我不是枪神！”不限枪械类型；优势射程读 TACZ/TAA 已计算好的值（含属性加成），考虑方块遮挡且已降频至 20Hz 缓存渲染。
 
 ## 配置文件
 
 ### `<存档目录>/serverconfig/taczmedal-server.toml`（服务端配置，自动同步至客户端）
 
+- `[general]`：`basic_targeted_convert_enabled`（副手持枪定向转换）、`basic_avoid_duplicates`（优先未拥有勋章防重复）、`notify_maid_owner`（女仆完成任务提示主人动作栏）
 - 每种勋章：`enabled` 开关、每个任务的 `enabled` / `target` / `reward`
 - `[hidden]`：普通英雄勋章隐藏奖励配置（`forced_auto_enabled`、`move_speed_bonus`、`no_ammo_base_chance`、`no_ammo_luck_bonus`、`no_ammo_max_chance`）
 - `[master]`：我不是枪神的全部固定属性、特效开关（`always_headshot_enabled`、`forced_auto_enabled`、`no_ammo_chance`）及近战惩罚（`melee_penalty_enabled`、`attack_damage_penalty`、`attack_speed_penalty`）
@@ -183,8 +190,16 @@
 
 ### `config/taczmedal-client.toml`
 
-- `medalHudEnabled`：左上角任务 HUD 开关（默认 true，设 false 后快捷键也无效）
-- `rangeDisplayEnabled`：开镜距离/优势射程显示开关（默认 true）
+- `[hud]`：`medalHudEnabled`、`hudAnchor`（`TOP_LEFT`/`TOP_RIGHT`/`BOTTOM_LEFT`/`BOTTOM_RIGHT`）、`hudOffsetX`、`hudOffsetY`、`hudScale`、`hudBgAlpha`、`rangeDisplayEnabled`
+- `[feedback]`：`toastEnabled`（右上角 Toast 弹窗）、`soundEnabled`（任务完成/满级音效）
+
+## 整合包扩展（Datapack 与 Forge / KubeJS 事件）
+
+- **Datapack 自定义任务**：在 `data/<命名空间>/taczmedal/quests/<枪种>.json` 中可覆盖或追加任务（`"replace": false` 按 `id` 覆盖/追加，`"replace": true` 整体替换），服务端重载与玩家加入时自动同步至客户端。
+- **Forge / KubeJS 事件钩子**（包名 `com.aiproject.taczmedal.api.event`）：
+  - `MedalQuestProgressEvent`（可取消、可修改 `amount` 实现双倍进度活动）
+  - `MedalQuestCompleteEvent`（单个任务完成时触发）
+  - `MedalAllQuestsCompleteEvent`（勋章全部启用任务首次满级时触发）
 
 ## OP 命令
 
@@ -195,15 +210,17 @@
 
 - 女仆拥有 Curios medal 槽，可佩戴勋章。
 - 任务进度同样保存在勋章 NBT 上，女仆佩戴可正常完成。
-- 女仆完成任务的聊天提示不会弹出（仅日志），左上角 HUD 只对玩家客户端显示。
+- 女仆完成任务或满级时可在主人动作栏显示轻量提示（`notify_maid_owner` 可开关）。
 
 ## 构建与部署
 
 ```bash
-./gradlew build --no-daemon --console=plain
+./gradlew clean test build --no-daemon --console=plain
 ```
 
-产物：`build/libs/taczmedal-0.1.1.jar`，将其放入 `.minecraft/versions/<版本>/mods/` 目录（部署前请确认游戏已关闭）。
+产物：`build/libs/taczmedal-0.2.0.jar`，将其放入 `.minecraft/versions/<版本>/mods/` 目录（部署前请确认游戏已关闭）。
+
+> **自动化发布**：仓库内置 `.github/workflows/release.yml`，推送 `v*` 标签自动测试并发布 GitHub Release；若配置了 Secret `MODRINTH_TOKEN` 与变量 `MODRINTH_PROJECT_ID`，还会同步自动发布到 Modrinth。
 
 ## 注意事项
 

@@ -1,0 +1,32 @@
+{
+  "parent": "taczmedal:first_medal_mastered",
+  "display": {
+    "icon": {
+      "item": "taczmedal:master_medal"
+    },
+    "title": {
+      "translate": "advancement.taczmedal.master_medal.title"
+    },
+    "description": {
+      "translate": "advancement.taczmedal.master_medal.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_master_medal": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "taczmedal:master_medal"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

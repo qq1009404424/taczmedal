@@ -1,10 +1,14 @@
 package com.aiproject.taczmedal.quest;
 
 import com.aiproject.taczmedal.TaczMedalMod;
+import com.aiproject.taczmedal.api.event.MedalAllQuestsCompleteEvent;
+import com.aiproject.taczmedal.api.event.MedalQuestCompleteEvent;
+import com.aiproject.taczmedal.api.event.MedalQuestProgressEvent;
 import com.aiproject.taczmedal.attribute.MedalAttributeHandler;
 import com.aiproject.taczmedal.config.MedalConfig;
 import com.aiproject.taczmedal.hidden.HiddenRewards;
 import com.aiproject.taczmedal.item.MedalType;
+import com.aiproject.taczmedal.network.MedalNetwork;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.tacz.guns.api.event.common.EntityKillByGunEvent;
@@ -16,13 +20,18 @@ import com.tacz.guns.entity.EntityKineticBullet;
 import com.tacz.guns.resource.CommonAssetsManager;
 import com.tacz.guns.resource.index.CommonGunIndex;
 import net.minecraft.ChatFormatting;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -87,7 +96,9 @@ public final class QuestEventListener {
         if (medal.isEmpty()) {
             return;
         }
-        state(entity).resetNoReloadStreaks();
+        PlayerQuestState questState = state(entity);
+        questState.resetNoReloadStreaks();
+        syncRuntime(entity, questState, entity.level().getGameTime());
     }
 
     /**
@@ -105,8 +116,11 @@ public final class QuestEventListener {
         if (medal.isEmpty()) {
             return;
         }
-        state(entity).recordReloadCompleted(entity.level().getGameTime());
+        long tick = entity.level().getGameTime();
+        PlayerQuestState questState = state(entity);
+        questState.recordReloadCompleted(tick);
         advanceKind(entity, medal, type, QuestKind.COMMON_RELOAD);
+        syncRuntime(entity, questState, tick);
     }
 
     /**
@@ -152,6 +166,7 @@ public final class QuestEventListener {
             advanceKind(attacker, medal, type, QuestKind.NO_RELOAD_HIT_STREAK);
             questState.resetHitStreak();
         }
+        syncRuntime(attacker, questState, tick);
     }
 
     @SubscribeEvent
@@ -222,6 +237,7 @@ public final class QuestEventListener {
             advanceKind(attacker, medal, type, QuestKind.RELOAD_KILL_WINDOW);
         }
         checkMultiKillBatch(attacker, medal, type, questState);
+        syncRuntime(attacker, questState, tick);
     }
 
     @SubscribeEvent
@@ -283,6 +299,7 @@ public final class QuestEventListener {
         if (questState.recordExplosionKill(bullet.getUUID(), tick)) {
             advanceKind(attacker, medal, MedalType.LAUNCHER, QuestKind.EXPLOSION_MULTI_KILL);
         }
+        syncRuntime(attacker, questState, tick);
     }
 
     private static void checkMultiKillBatch(LivingEntity entity, ItemStack medal, MedalType type,
@@ -297,21 +314,84 @@ public final class QuestEventListener {
         for (QuestDef def : MedalQuests.defsFor(type)) {
             if (def.enabled() && def.kind() == kind
                     && !QuestProgress.isCompleted(medal, def.id(), def.target())) {
-                checkCompletion(entity, medal, def);
+                checkCompletion(entity, medal, type, def);
             }
         }
     }
 
-    private static void checkCompletion(LivingEntity entity, ItemStack medal, QuestDef def) {
-        if (QuestProgress.advance(medal, def.id(), 1, def.target())) {
-            MedalAttributeHandler.refresh(entity, medal);
-            if (entity instanceof ServerPlayer player) {
-                player.displayClientMessage(Component.translatable("message.taczmedal.quest_completed",
-                        medal.getHoverName(),
-                        Component.translatable(def.nameKey())
-                                .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)), false);
+    private static void checkCompletion(LivingEntity entity, ItemStack medal, MedalType type, QuestDef def) {
+        int current = QuestProgress.get(medal, def.id());
+        MedalQuestProgressEvent progressEvent = new MedalQuestProgressEvent(
+                entity, medal, type, def, current, 1);
+        if (MinecraftForge.EVENT_BUS.post(progressEvent) || progressEvent.getAmount() <= 0) {
+            return;
+        }
+        boolean wasAllCompleted = HiddenRewards.isMedalCompleted(medal, type);
+        if (!QuestProgress.advance(medal, def.id(), progressEvent.getAmount(), def.target())) {
+            return;
+        }
+        MedalAttributeHandler.refresh(entity, medal);
+        boolean nowAllCompleted = HiddenRewards.isMedalCompleted(medal, type);
+        boolean newlyMastered = !wasAllCompleted && nowAllCompleted;
+
+        MinecraftForge.EVENT_BUS.post(new MedalQuestCompleteEvent(entity, medal, type, def, nowAllCompleted));
+        if (newlyMastered) {
+            MinecraftForge.EVENT_BUS.post(new MedalAllQuestsCompleteEvent(entity, medal, type));
+        }
+
+        if (entity instanceof ServerPlayer player) {
+            player.displayClientMessage(Component.translatable("message.taczmedal.quest_completed",
+                    medal.getHoverName(),
+                    Component.translatable(def.nameKey())
+                            .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)), false);
+            MedalNetwork.sendToast(player, medal, def.nameKey(), newlyMastered);
+            if (newlyMastered) {
+                grantAdvancement(player, "first_medal_mastered");
             }
-            TaczMedalMod.LOGGER.info("Entity {} completed quest {}", entity.getName().getString(), def.id());
+        } else if (MedalConfig.notifyMaidOwner()
+                && entity instanceof OwnableEntity ownable
+                && ownable.getOwner() instanceof ServerPlayer owner) {
+            Component msg = newlyMastered
+                    ? Component.translatable("message.taczmedal.maid_medal_mastered",
+                            entity.getDisplayName(), medal.getHoverName())
+                            .withStyle(ChatFormatting.LIGHT_PURPLE)
+                    : Component.translatable("message.taczmedal.maid_quest_completed",
+                            entity.getDisplayName(), medal.getHoverName(),
+                            Component.translatable(def.nameKey()).withStyle(ChatFormatting.GOLD));
+            owner.displayClientMessage(msg, true);
+        }
+        TaczMedalMod.LOGGER.info("Entity {} completed quest {} (mastered={})",
+                entity.getName().getString(), def.id(), newlyMastered);
+    }
+
+    /** 授予指定原版进度（用于勋章满级等无法用纯物品栏条件表达的进度）。 */
+    public static void grantAdvancement(ServerPlayer player, String advancementPath) {
+        if (player == null) {
+            return;
+        }
+        MinecraftServer server = player.getServer();
+        if (server == null) {
+            return;
+        }
+        ResourceLocation id = ResourceLocation.tryBuild(TaczMedalMod.MOD_ID, advancementPath);
+        if (id == null) {
+            return;
+        }
+        Advancement advancement = server.getAdvancements().getAdvancement(id);
+        if (advancement == null) {
+            return;
+        }
+        AdvancementProgress progress = player.getAdvancements().getOrStartProgress(advancement);
+        if (!progress.isDone()) {
+            for (String criterion : progress.getRemainingCriteria()) {
+                player.getAdvancements().award(advancement, criterion);
+            }
+        }
+    }
+
+    private static void syncRuntime(LivingEntity entity, PlayerQuestState questState, long tick) {
+        if (entity instanceof ServerPlayer player) {
+            MedalNetwork.sendRuntimeState(player, questState.toSyncPacket(tick));
         }
     }
 

@@ -1,0 +1,23 @@
+{
+  "parent": "taczmedal:first_hero_medal",
+  "display": {
+    "icon": {
+      "item": "taczmedal:medal_rifle"
+    },
+    "title": {
+      "translate": "advancement.taczmedal.first_medal_mastered.title"
+    },
+    "description": {
+      "translate": "advancement.taczmedal.first_medal_mastered.desc"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "mastered": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
