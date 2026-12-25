@@ -9,11 +9,11 @@ A Minecraft 1.20.1 Forge mod: wear WW2 hero medals, complete quests with the mat
 - 7 WW2 hero medals (Pistol / Rifle / Shotgun / Sniper / SMG / LMG / Launcher), each with 4 common quests + 2~3 exclusive quests.
 - Right-click a Basic Medal to convert it into a random hero medal.
 - Completing every quest unlocks hidden rewards; the medal name changes color and the icon gets an enchantment glint.
-- Ultimate medal “I’m Not the Gun God!”: crafted from 7 fully-completed medals, granting huge all-gun bonuses.
+- Ultimate medal “Not the Gun God!”: crafted from 7 fully-completed medals, granting huge all-gun bonuses.
 - Left-top quest HUD with medal status and live quest progress, toggleable with a hotkey.
-- Scope HUD shows “Target distance / Advantage range”.
+- Scope HUD shows “Target distance / Advantage range” (with block occlusion).
 - Touhou Little Maid support: maids can wear medals and complete quests too.
-- Every number (quest targets, rewards, hidden effects) is configurable.
+- Every number (quest targets, rewards, hidden effects, master effects) is configurable.
 
 ## Requirements
 
@@ -21,7 +21,7 @@ A Minecraft 1.20.1 Forge mod: wear WW2 hero medals, complete quests with the mat
 | --- | --- |
 | Minecraft | 1.20.1 |
 | Forge | 47.4.x |
-| TACZ (Timeless and Classics Zero) | 1.1.7 (compatible with 1.16 ~ 1.1.7) |
+| TACZ (Timeless and Classics Zero) | 1.1.7 (compatible with 1.1.6 ~ 1.1.7) |
 | Curios API | 5.14.1 (compatible with 5.11.0 ~ 5.14.1) |
 | TaczAttributeAdd | version matching TACZ 1.1.7 |
 
@@ -43,29 +43,29 @@ Iron Ingot  Nether Star  Iron Ingot
 Diamond  Iron Ingot  Diamond
 ```
 
-Right-click a Basic Medal to consume 1 and convert it into a **random hero medal**.
+Right-click a Basic Medal to consume 1 and convert it into a **random enabled hero medal**.
 
 ### Hero Medals
 
 | Medal | Gun Type | Hero |
 | --- | --- | --- |
-| Patton Medal | Pistol | Patton |
-| Hayes Medal | Rifle | Hayes |
-| Puller Medal | Shotgun | Puller |
-| Zaytsev Medal | Sniper | Zaytsev |
-| Skorzeny Medal | SMG | Skorzeny |
-| Basilone Medal | LMG | Basilone |
-| Murphy Medal | Launcher | Murphy |
+| Patton's Medal | Pistol | Patton |
+| Häyhä's Medal | Rifle | Häyhä |
+| Puller's Medal | Shotgun | Puller |
+| Zaitsev's Medal | Sniper | Zaitsev |
+| Skorzeny's Medal | SMG | Skorzeny |
+| Basilone's Medal | LMG | Basilone |
+| Murphy's Medal | Launcher | Murphy |
 
 Hero medals are Curios accessories worn in the **medal** slot (only one medal at a time, for players and maids alike).
 
-### “I’m Not the Gun God!” (Ultimate Medal)
+### “Not the Gun God!” (Ultimate Medal)
 
 3×3 shaped recipe: **7 fully-completed hero medals + 1 Basic Medal + 1 Dragon Egg**:
 
 ```
-Patton   Hayes    Puller
-Zaytsev  Dragon Egg  Skorzeny
+Patton   Häyhä    Puller
+Zaitsev  Dragon Egg  Skorzeny
 Basilone Basic Medal Murphy
 ```
 
@@ -81,8 +81,8 @@ Quest progress is stored in the medal’s NBT, so progress stays with the item. 
 | --- | --- | --- |
 | No Shot Wasted | Hit targets N times with the matching gun | +N% matching gun damage |
 | Full Firepower | Fire the matching gun N times | +N% magazine capacity |
-| Hunting Time | Kill N targets with the matching gun | +N armor penetration |
-| Fluid Reload | Reload the matching gun N times | +N% reload speed |
+| Hunting Time | Kill N targets with the matching gun | +N% armor penetration |
+| Flowing Reload | Reload the matching gun N times | +N% reload speed |
 
 Default values:
 
@@ -100,39 +100,39 @@ Default values:
 
 | Medal | Quest | Condition | Reward |
 | --- | --- | --- | --- |
-| Patton (Pistol) | One Shot Dignity | 50 pistol headshot kills | +20% pistol damage |
-| Patton (Pistol) | Iron-blood Veteran | 20 pistol kills at low HP | +30% move speed while holding gun |
-| Patton (Pistol) | Decisive Raid | 15 double kills within 3s | +30% headshot multiplier |
-| Hayes (Rifle) | Bolt Rhythm | 200 hits in semi-auto mode | +20% effective range |
-| Hayes (Rifle) | Snow Hunter | 50 rifle kills beyond 30m | +30% magazine capacity |
-| Hayes (Rifle) | White Death | 100 rifle kills without aiming | +20% rifle damage |
+| Patton (Pistol) | One Shot Authority | 50 pistol headshot kills | +20% pistol damage |
+| Patton (Pistol) | Old Blood and Guts | 20 pistol kills at low HP | +30% move speed while holding gun |
+| Patton (Pistol) | Decisive Assault | 15 double kills within 3s | +30% headshot multiplier |
+| Häyhä (Rifle) | Bolt-Action Rhythm | 200 hits in semi-auto mode | +20% effective range |
+| Häyhä (Rifle) | Snowfield Hunter | 50 rifle kills beyond 30m | +30% magazine capacity |
+| Häyhä (Rifle) | White Death | 100 rifle kills without aiming | +20% rifle damage |
 | Puller (Shotgun) | Two Birds One Shot | 20 single-shot double kills | +20% shotgun damage |
-| Puller (Shotgun) | Trench Clearance | 50 shotgun kills within 5m | +10% armor penetration |
-| Puller (Shotgun) | Leading Charge | 200 shotgun hits while moving | +30% move speed while holding gun |
-| Zaytsev (Sniper) | Rubble Duel | 30 sniper kills beyond 70m | +50% sniper damage |
-| Zaytsev (Sniper) | One Shot One Kill | 30 first-shot kills | +30% headshot multiplier |
-| Zaytsev (Sniper) | Steady Breath | 40 kills while scoped | +20% effective range |
+| Puller (Shotgun) | Bunker Sweep | 50 shotgun kills within 5m | +10% armor penetration |
+| Puller (Shotgun) | Lead the Charge | 200 shotgun hits while moving | +30% move speed while holding gun |
+| Zaitsev (Sniper) | Rubble Duel | 30 sniper kills beyond 70m | +50% sniper damage |
+| Zaitsev (Sniper) | One Shot One Kill | 30 first-shot kills | +30% headshot multiplier |
+| Zaitsev (Sniper) | Steady Breath | 40 kills while scoped | +20% effective range |
 | Skorzeny (SMG) | Eagle Nest Raid | 15 double kills within 3s | +20% SMG damage |
 | Skorzeny (SMG) | Lightning Maneuver | 300 SMG hits while moving | +30% move speed while holding gun |
 | Skorzeny (SMG) | Behind Enemy Lines | 20 kills within 3s of reloading | +20% reload speed |
 | Basilone (LMG) | Night on Guadalcanal | 1 streak of 100 hits without reloading | +20% magazine capacity |
 | Basilone (LMG) | Belt of Fury | 15 streaks of 4 kills without reloading | +20% LMG damage |
 | Basilone (LMG) | Hold the Line | 10 rounds of 5 kills in 10s | -40% recoil |
-| Murphy (Launcher) | Three Kills One Shell | 10 single-explosion triple kills | +80% launcher damage |
+| Murphy (Launcher) | Three Birds One Rocket | 10 single-explosion triple kills | +80% launcher damage |
 | Murphy (Launcher) | Burning Deck | 10 launcher kills at low HP | +30% explosion damage |
 | Murphy (Launcher) | One-Man Army | 15 kills beyond 30m by explosion | +30% explosion radius |
 
 ### Hidden Rewards
 
-Unlocked when every quest on a medal is completed (shown in gold on the tooltip):
+Unlocked when every enabled quest on a medal is completed (shown in blue on the tooltip, configurable in `[hidden]`):
 
 - Forced automatic fire mode (only when the gun cannot switch to AUTO and is currently semi-auto)
 - Chance to not consume ammo: base 20%, +1% per Luck point, max 90%
 - +50% movement speed while holding a gun
 
-When fully completed, the medal name turns into enchanted-golden-apple color with an enchantment glint.
+When fully completed, the medal name turns into enchanted-golden-apple color (Epic purple) with an enchantment glint.
 
-### “I’m Not the Gun God!” Effects
+### “Not the Gun God!” Effects
 
 - +100% all gun damage · +100% magazine capacity · +40% armor penetration
 - +70% reload speed · +60% headshot multiplier · +50% move speed
@@ -140,7 +140,7 @@ When fully completed, the medal name turns into enchanted-golden-apple color wit
 - Every hit counts as a headshot · forced automatic mode · 90% chance to not consume ammo
 - Melee penalty (default): -99% attack damage and -99% attack speed (configurable)
 
-All values can be changed in the `[master]` section of `config/taczmedal.toml`.
+All values and toggles can be changed in the `[master]` section of `<world>/serverconfig/taczmedal-server.toml` (automatically synced to multiplayer clients).
 
 ## HUD & Hotkeys
 
@@ -148,9 +148,9 @@ All values can be changed in the `[master]` section of `config/taczmedal.toml`.
 
 Shown while wearing a medal and holding the matching gun:
 
-- Medal name (white) + status: `Activated` (green) / `In Progress` (yellow) / `Wrong gun type` (red)
+- Medal name (white) + status: `Activated` (green) / `In Progress` (yellow) / `Gun type does not match` (red)
 - Only unfinished quests are shown: `★Quest: condition (done/total)` with progress in green and total in white
-- Default hotkey `\` toggles the HUD (rebindable under Options → Controls → TACZ Medals)
+- Default hotkey `\` toggles the HUD (rebindable under Options → Controls → TACZ Medal)
 
 ### Scope Distance Display
 
@@ -160,17 +160,17 @@ While scoped with any medal and the matching gun (any gun for the ultimate medal
 Target distance: xxm Advantage range: xxm
 ```
 
-The advantage range is read from the TACZ/TAA-calculated cache (includes attribute bonuses).
+The advantage range is read from the TACZ/TAA-calculated cache (includes attribute bonuses), and target raycasting respects block occlusion.
 
 ## Configuration
 
-### `config/taczmedal.toml`
+### `<world>/serverconfig/taczmedal-server.toml` (server config, auto-synced to clients)
 
 - Per-medal `enabled` toggles, and per-quest `enabled` / `target` / `reward`
-- `[master]`: all ultimate-medal attributes
-- `[master]` melee penalty: `melee_penalty_enabled`, `attack_damage_penalty`, `attack_speed_penalty`
+- `[hidden]`: hero medal hidden reward toggles and values (`forced_auto_enabled`, `move_speed_bonus`, `no_ammo_base_chance`, `no_ammo_luck_bonus`, `no_ammo_max_chance`)
+- `[master]`: all ultimate-medal attributes, special effect toggles (`always_headshot_enabled`, `forced_auto_enabled`, `no_ammo_chance`), and melee penalty (`melee_penalty_enabled`, `attack_damage_penalty`, `attack_speed_penalty`)
 
-Changes can be reloaded via the in-game Mod config screen or on restart.
+Changes reload live and refresh all online players and loaded maids automatically (or run `/taczmedal reload`). Place defaults for new worlds in `defaultconfigs/taczmedal-server.toml`.
 
 ### `config/taczmedal-client.toml`
 
@@ -179,7 +179,8 @@ Changes can be reloaded via the in-game Mod config screen or on restart.
 
 ## OP Commands
 
-`/taczmedal complete [player]`: instantly complete all quests on the target player’s equipped medal and refresh attributes (permission level 2; defaults to the executor).
+- `/taczmedal complete [player]`: instantly complete all enabled quests on the target player’s equipped medal and refresh attributes (permission level 2; defaults to the executor).
+- `/taczmedal reload`: immediately re-apply attributes for all online players and loaded medal-wearing entities including maids (permission level 2).
 
 ## Touhou Little Maid Support
 
@@ -189,11 +190,11 @@ Changes can be reloaded via the in-game Mod config screen or on restart.
 
 ## Building & Deployment
 
-```bat
-gradlew.bat build --no-daemon --console=plain
+```bash
+./gradlew build --no-daemon --console=plain
 ```
 
-Artifact: `build/libs/taczmedal-0.1.0.jar`. Deploy to `D:\我的世界\.minecraft\versions\1.20.1-Forge_47.4.21\mods\taczmedal-0.1.0.jar` (make sure the game is closed first).
+Artifact: `build/libs/taczmedal-0.1.0.jar`. Copy it into `.minecraft/versions/<version>/mods/` (make sure the game is closed first).
 
 ## Notes
 

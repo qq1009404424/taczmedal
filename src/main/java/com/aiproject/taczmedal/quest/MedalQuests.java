@@ -149,6 +149,7 @@ public final class MedalQuests {
                     x("shotgun_charge", QuestKind.MOVE_HIT, 200, // 带头冲锋：移动中命中，奖励持枪移动速度+30%
                             "taa:move_speed", 0.3D));
             // 扎伊采夫勋章（狙击枪）：瓦砾对决、一枪一命、冷静呼吸
+            // 注：sniper_distance_100_kills 保留旧 ID 以兼容已有存档进度，实际判定距离为 70 米。
             case SNIPER -> List.of(
                     x("sniper_distance_100_kills", QuestKind.DISTANCE_KILL_70, 30, // 瓦砾对决：70米外击杀，奖励狙击枪伤害+50%
                             "taa:bullet_gundamage_sniper", 0.50D),
@@ -186,5 +187,41 @@ public final class MedalQuests {
     /** 构造一个专属任务定义：id、任务类型、目标次数、奖励属性、奖励数值，语言键按 id 自动拼接。 */
     private static QuestDef x(String id, QuestKind kind, int target, String attribute, double reward) {
         return new QuestDef(id, kind, "quest.taczmedal." + id, target, attribute, reward);
+    }
+
+    public static String descriptionKey(QuestKind kind) {
+        return switch (kind) {
+            case COMMON_HIT -> "questdesc.taczmedal.hit";
+            case COMMON_FIRE -> "questdesc.taczmedal.fire";
+            case COMMON_KILL -> "questdesc.taczmedal.kill";
+            case COMMON_RELOAD -> "questdesc.taczmedal.reload";
+            default -> "questdesc.taczmedal." + kind.name().toLowerCase(java.util.Locale.ROOT);
+        };
+    }
+
+    /** 合并多个已完成任务的奖励数值（后坐力取目标倍率最小值，其余属性累加）。 */
+    public static Map<String, Double> aggregateRewards(List<QuestDef> completedQuests) {
+        Map<String, Double> totals = new java.util.LinkedHashMap<>();
+        String recoilId = com.aiproject.taczmedal.attribute.TaaAttributes.RECOIL.toString();
+        for (QuestDef quest : completedQuests) {
+            String attributeId = quest.attributeId();
+            if (recoilId.equals(attributeId)) {
+                totals.merge(attributeId, quest.reward(), Math::min);
+            } else {
+                totals.merge(attributeId, quest.reward(), Double::sum);
+            }
+        }
+        return totals;
+    }
+
+    /** 奖励展示数值：后坐力是目标倍率（0.6 -> 40%），子弹数量是发数（1.0 -> 1），其余为百分比。 */
+    public static int rewardDisplayValue(String attributeId, double value) {
+        if (com.aiproject.taczmedal.attribute.TaaAttributes.RECOIL.toString().equals(attributeId)) {
+            return value <= 0.01D ? 100 : (int) Math.round((1.0D - value) * 100.0D);
+        }
+        if (com.aiproject.taczmedal.attribute.TaaAttributes.BULLET_COUNT.toString().equals(attributeId)) {
+            return (int) Math.round(value);
+        }
+        return (int) Math.round(value * 100.0D);
     }
 }

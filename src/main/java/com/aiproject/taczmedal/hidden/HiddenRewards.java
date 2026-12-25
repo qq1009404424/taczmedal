@@ -1,7 +1,8 @@
 package com.aiproject.taczmedal.hidden;
 
-import com.aiproject.taczmedal.item.MedalItem;
+import com.aiproject.taczmedal.config.MedalConfig;
 import com.aiproject.taczmedal.item.MasterMedalItem;
+import com.aiproject.taczmedal.item.MedalItem;
 import com.aiproject.taczmedal.item.MedalType;
 import com.aiproject.taczmedal.quest.MedalQuests;
 import com.aiproject.taczmedal.quest.QuestDef;
@@ -12,24 +13,42 @@ import com.tacz.guns.api.item.gun.FireMode;
 import com.tacz.guns.resource.CommonAssetsManager;
 import com.tacz.guns.resource.index.CommonGunIndex;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.IItemHandler;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
 
-import java.util.Optional;
 import java.util.List;
+import java.util.Optional;
 
 /**
- * Hidden medal reward: activated only when every enabled quest of a medal is completed.
+ * 勋章隐藏奖励判定：仅当勋章启用、至少存在 1 个启用任务且全部启用任务已完成时激活。
  */
 public final class HiddenRewards {
-    public static final double MOVE_SPEED_BONUS = 0.5D;
-    public static final double BASE_NO_AMMO_CHANCE = 0.2D;
-    public static final double MAX_NO_AMMO_CHANCE = 0.9D;
-
     private HiddenRewards() {
+    }
+
+    /** 判定指定勋章物品是否已完成当前配置下的全部启用任务（至少 1 个启用任务，避免空真漏洞）。 */
+    public static boolean isMedalCompleted(ItemStack medal, MedalType type) {
+        if (medal == null || medal.isEmpty() || type == null || !MedalConfig.isMedalEnabled(type)) {
+            return false;
+        }
+        if (!(medal.getItem() instanceof MedalItem item) || item.getMedalType() != type) {
+            return false;
+        }
+        int enabledCount = 0;
+        for (QuestDef def : MedalQuests.defsFor(type)) {
+            if (!def.enabled()) {
+                continue;
+            }
+            enabledCount++;
+            if (!QuestProgress.isCompleted(medal, def.id(), def.target())) {
+                return false;
+            }
+        }
+        return enabledCount > 0;
     }
 
     public static boolean isActive(LivingEntity entity, MedalType type) {
@@ -37,15 +56,7 @@ public final class HiddenRewards {
             return false;
         }
         ItemStack medal = findEquippedMedal(entity, type);
-        if (medal.isEmpty()) {
-            return false;
-        }
-        for (QuestDef def : MedalQuests.defsFor(type)) {
-            if (def.enabled() && !QuestProgress.isCompleted(medal, def.id())) {
-                return false;
-            }
-        }
-        return true;
+        return isMedalCompleted(medal, type);
     }
 
     public static boolean isActiveForHeldGun(LivingEntity entity) {
@@ -60,11 +71,22 @@ public final class HiddenRewards {
     }
 
     /**
-     * 是否触发“强制自动模式”：仅当枪械本身无法切换到 AUTO（开火模式集合不含 AUTO）、
+     * 是否触发“强制自动模式”：仅当对应效果开启、枪械本身无法切换到 AUTO（开火模式集合不含 AUTO）、
      * 且当前存储的开火模式为半自动时返回 true。能切 AUTO 的枪不强制，保持玩家自主选择。
      */
     public static boolean shouldForceAuto(LivingEntity entity, ItemStack gun) {
-        if (!isActiveForGun(entity, gun)) {
+        if (entity == null || gun == null || gun.isEmpty()
+                || !ItemStack.isSameItemSameTags(entity.getMainHandItem(), gun)) {
+            return false;
+        }
+        boolean allowed;
+        if (hasMasterMedal(entity)) {
+            allowed = MedalConfig.masterForcedAutoEnabled();
+        } else {
+            MedalType type = gunTypeOf(gun);
+            allowed = type != null && MedalConfig.hiddenForcedAutoEnabled() && isActive(entity, type);
+        }
+        if (!allowed) {
             return false;
         }
         IGun iGun = IGun.getIGunOrNull(gun);
@@ -78,7 +100,8 @@ public final class HiddenRewards {
     }
 
     public static boolean isActiveForGun(LivingEntity entity, ItemStack gun) {
-        if (entity == null || gun.isEmpty() || !ItemStack.isSameItemSameTags(entity.getMainHandItem(), gun)) {
+        if (entity == null || gun == null || gun.isEmpty()
+                || !ItemStack.isSameItemSameTags(entity.getMainHandItem(), gun)) {
             return false;
         }
         if (hasMasterMedal(entity)) {
@@ -106,7 +129,7 @@ public final class HiddenRewards {
         return false;
     }
 
-    /** 是否佩戴了任意勋章（普通勋章或“我不是枪神！”），用于非玩家实体（如车万女仆）的定时刷新。 */
+    /** 是否佩戴了任意勋章（普通勋章或“我不是枪神！”）。 */
     public static boolean hasAnyMedal(LivingEntity entity) {
         if (entity == null) {
             return false;
@@ -138,19 +161,42 @@ public final class HiddenRewards {
         }
     }
 
+    /** 计算给定幸运值下普通勋章的不耗弹概率（纯函数，便于 Tooltip 展示与单元测试）。 */
+    public static double computeHeroNoAmmoChance(int luck) {
+        double base = MedalConfig.hiddenNoAmmoBaseChance();
+        double perLuck = MedalConfig.hiddenNoAmmoLuckBonus();
+        double max = MedalConfig.hiddenNoAmmoMaxChance();
+        return Math.max(0.0D, Math.min(max, base + luck * perLuck));
+    }
+
+    /**
+     * 计算实体当前不消耗子弹的概率。
+     * 注意：非玩家生物（如车万女仆）可能未注册 {@link Attributes#LUCK}，必须先判空避免崩溃。
+     */
     public static double noAmmoChance(LivingEntity entity) {
-        if (hasMasterMedal(entity)) {
-            return MAX_NO_AMMO_CHANCE;
+        if (entity == null) {
+            return 0.0D;
         }
-        int luck = entity == null ? 0 : (int) entity.getAttributeValue(Attributes.LUCK);
-        return Math.max(0.0D, Math.min(MAX_NO_AMMO_CHANCE, BASE_NO_AMMO_CHANCE + luck * 0.01D));
+        if (hasMasterMedal(entity)) {
+            return Math.max(0.0D, Math.min(1.0D, MedalConfig.masterNoAmmoChance()));
+        }
+        AttributeInstance luckAttr = entity.getAttribute(Attributes.LUCK);
+        int luck = luckAttr == null ? 0 : (int) luckAttr.getValue();
+        return computeHeroNoAmmoChance(luck);
     }
 
     public static boolean noAmmoRoll(LivingEntity entity) {
-        return entity != null && entity.getRandom().nextDouble() < noAmmoChance(entity);
+        if (entity == null) {
+            return false;
+        }
+        double chance = noAmmoChance(entity);
+        return chance > 0.0D && entity.getRandom().nextDouble() < chance;
     }
 
     public static ItemStack findEquippedMedal(LivingEntity entity, MedalType type) {
+        if (entity == null || type == null) {
+            return ItemStack.EMPTY;
+        }
         Optional<ICuriosItemHandler> handler = CuriosApi.getCuriosInventory(entity).resolve();
         if (handler.isEmpty()) {
             return ItemStack.EMPTY;

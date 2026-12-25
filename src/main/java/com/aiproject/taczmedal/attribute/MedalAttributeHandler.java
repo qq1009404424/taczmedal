@@ -1,19 +1,23 @@
 package com.aiproject.taczmedal.attribute;
 
-import com.aiproject.taczmedal.item.MedalItem;
-import com.aiproject.taczmedal.item.MasterMedalItem;
-import com.aiproject.taczmedal.item.MedalType;
 import com.aiproject.taczmedal.config.MedalConfig;
 import com.aiproject.taczmedal.hidden.HiddenRewards;
+import com.aiproject.taczmedal.item.MasterMedalItem;
+import com.aiproject.taczmedal.item.MedalItem;
+import com.aiproject.taczmedal.item.MedalType;
 import com.aiproject.taczmedal.quest.MedalQuests;
 import com.aiproject.taczmedal.quest.QuestDef;
 import com.aiproject.taczmedal.quest.QuestProgress;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -25,11 +29,13 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Applies and removes TAA attribute modifiers for a medal. A medal's bonuses are only
- * active while the player holds the matching gun type, and modifiers are keyed by the
- * medal's own UUID so they can always be removed completely when unequipped.
+ * 为佩戴勋章的实体（玩家与车万女仆等）应用和移除 TAA 及原版属性修饰符。
+ * 普通英雄勋章仅在主手持对应枪械时生效；终极勋章常驻生效。
  */
 public final class MedalAttributeHandler {
+    private static final double MIN_RELOAD_SPEED_DIVISOR = 0.05D;
+    private static final double MIN_RECOIL_MULTIPLIER = 0.01D;
+
     private MedalAttributeHandler() {
     }
 
@@ -38,7 +44,7 @@ public final class MedalAttributeHandler {
     }
 
     public static void applyAll(LivingEntity entity, ItemStack stack, MedalType activeType) {
-        if (entity.level().isClientSide) {
+        if (entity == null || entity.level().isClientSide) {
             return;
         }
         // “我不是枪神！”：固定属性与手持枪械类型无关，直接应用
@@ -50,13 +56,16 @@ public final class MedalAttributeHandler {
         if (!(stack.getItem() instanceof MedalItem medal)) {
             return;
         }
-        // Bonuses are restricted to the matching gun type: only apply while that gun is held.
+        if (!MedalConfig.isMedalEnabled(medal.getMedalType())) {
+            return;
+        }
+        // 普通英雄勋章仅在主手持对应类型枪械时生效
         if (activeType == null || medal.getMedalType() != activeType) {
             return;
         }
         Map<ResourceLocation, Double> totals = new LinkedHashMap<>();
         for (QuestDef def : MedalQuests.defsFor(medal.getMedalType())) {
-            if (!def.enabled() || !QuestProgress.isCompleted(stack, def.id())) {
+            if (!def.enabled() || !QuestProgress.isCompleted(stack, def.id(), def.target())) {
                 continue;
             }
             ResourceLocation attributeId = ResourceLocation.tryParse(def.attributeId());
@@ -71,7 +80,8 @@ public final class MedalAttributeHandler {
             }
         }
         applyTotals(entity, stack, totals);
-        if (HiddenRewards.isActive(entity, medal.getMedalType())) {
+        double hiddenMoveBonus = MedalConfig.hiddenMoveSpeedBonus();
+        if (hiddenMoveBonus != 0.0D && HiddenRewards.isMedalCompleted(stack, medal.getMedalType())) {
             Attribute moveSpeed = TaaAttributes.get(TaaAttributes.MOVE_SPEED);
             if (moveSpeed != null) {
                 UUID medalUuid = MedalItem.getOrCreateUuid(stack);
@@ -80,7 +90,7 @@ public final class MedalAttributeHandler {
                     UUID hiddenUuid = hiddenModifierUuid(medalUuid, moveSpeed);
                     if (instance.getModifier(hiddenUuid) == null) {
                         AttributeModifier modifier = new AttributeModifier(hiddenUuid,
-                                "TaczMedal Hidden Reward", HiddenRewards.MOVE_SPEED_BONUS,
+                                "TaczMedal Hidden Reward", hiddenMoveBonus,
                                 AttributeModifier.Operation.ADDITION);
                         instance.addTransientModifier(modifier);
                     }
@@ -89,7 +99,22 @@ public final class MedalAttributeHandler {
         }
     }
 
-    /** 把属性加成表应用到玩家身上；reload_time 按“换弹速度加成”语义自动换算。 */
+    /** 计算实际写入 TAA 属性的 ADDITION 修饰值（纯函数，便于单元测试）。 */
+    public static double computeModifierAmount(ResourceLocation attributeId, double rawValue) {
+        if (TaaAttributes.RELOAD_TIME.equals(attributeId)) {
+            // TAA 的 reload_time 是“装填时间倍率”（越小越快），防止除零/负数
+            double divisor = Math.max(MIN_RELOAD_SPEED_DIVISOR, 1.0D + rawValue);
+            return 1.0D / divisor - 1.0D;
+        }
+        if (TaaAttributes.RECOIL.equals(attributeId)) {
+            // 后坐力配置写的是“目标倍率”（最小 0.01），基准 1.0，转为 ADDITION 需减 1.0
+            double clamped = Math.max(MIN_RECOIL_MULTIPLIER, rawValue);
+            return clamped - 1.0D;
+        }
+        return rawValue;
+    }
+
+    /** 把属性加成表应用到实体身上；reload_time 与 recoil 按各自语义自动换算。 */
     private static void applyTotals(LivingEntity entity, ItemStack stack,
                                     Map<ResourceLocation, Double> totals) {
         UUID medalUuid = MedalItem.getOrCreateUuid(stack);
@@ -98,16 +123,7 @@ public final class MedalAttributeHandler {
             if (attribute == null) {
                 continue;
             }
-            double amount = entry.getValue();
-            // TAA 的 reload_time 是“装填时间倍率”（数值越大换弹越慢），
-            // 配置里的 reward 语义是“换弹速度加成”，这里转换成等价的时间倍率修饰值。
-            if (TaaAttributes.RELOAD_TIME.equals(entry.getKey())) {
-                amount = 1.0D / (1.0D + amount) - 1.0D;
-            } else if (TaaAttributes.RECOIL.equals(entry.getKey())) {
-                // 后坐力配置写的是“目标倍率”（1.0 = 原始后坐力，0.01 = TAA 下限，几乎无后坐力），
-                // 基础值 1.0 是加法基准，转成 ADDITION 修饰值需要减 1.0。
-                amount = amount - 1.0D;
-            }
+            double amount = computeModifierAmount(entry.getKey(), entry.getValue());
             AttributeInstance instance = entity.getAttribute(attribute);
             if (instance == null) {
                 continue;
@@ -122,7 +138,7 @@ public final class MedalAttributeHandler {
         }
     }
 
-    /** “我不是枪神！”近战惩罚：攻击伤害、攻击速度各 -99%（原版近战属性）。 */
+    /** “我不是枪神！”近战惩罚：攻击伤害、攻击速度按配置比例降低（原版近战属性）。 */
     private static void applyMasterDebuffs(LivingEntity entity, ItemStack stack) {
         if (!MedalConfig.masterMeleePenaltyEnabled()) {
             return;
@@ -153,11 +169,15 @@ public final class MedalAttributeHandler {
     }
 
     public static void removeAll(LivingEntity entity, ItemStack stack) {
-        if (entity.level().isClientSide
+        if (entity == null || entity.level().isClientSide
                 || !(MedalItem.isMedal(stack) || stack.getItem() instanceof MasterMedalItem)) {
             return;
         }
-        UUID medalUuid = MedalItem.getOrCreateUuid(stack);
+        // 只读获取 UUID，避免移除修饰符时给未写入过 UUID 的物品写入脏 NBT
+        UUID medalUuid = MedalItem.getUuid(stack);
+        if (medalUuid == null) {
+            return;
+        }
         if (stack.getItem() instanceof MasterMedalItem) {
             removeModifier(entity, Attributes.ATTACK_DAMAGE, medalUuid);
             removeModifier(entity, Attributes.ATTACK_SPEED, medalUuid);
@@ -188,6 +208,9 @@ public final class MedalAttributeHandler {
     }
 
     public static void refreshAll(LivingEntity entity) {
+        if (entity == null || entity.level().isClientSide) {
+            return;
+        }
         CuriosApi.getCuriosInventory(entity).resolve().ifPresent(handler -> {
             IItemHandler equipped = handler.getEquippedCurios();
             for (int slot = 0; slot < equipped.getSlots(); slot++) {
@@ -197,6 +220,28 @@ public final class MedalAttributeHandler {
                 }
             }
         });
+    }
+
+    /** 刷新全服所有在线玩家以及各维度已加载的带勋章非玩家实体（如车万女仆）。 */
+    public static int refreshAllLoadedEntities(MinecraftServer server) {
+        if (server == null) {
+            return 0;
+        }
+        int count = 0;
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            refreshAll(player);
+            count++;
+        }
+        for (ServerLevel level : server.getAllLevels()) {
+            for (Entity entity : level.getAllEntities()) {
+                if (entity instanceof LivingEntity living && !(living instanceof ServerPlayer)
+                        && HiddenRewards.hasAnyMedal(living)) {
+                    refreshAll(living);
+                    count++;
+                }
+            }
+        }
+        return count;
     }
 
     /** Returns the medal type of the gun currently held in the main hand, or null. */

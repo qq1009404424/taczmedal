@@ -20,8 +20,8 @@ import java.util.Map;
 
 /**
  * “我不是枪神！”：由 7 个完成全部任务的勋章 + 基础勋章 + 龙蛋合成的终极饰品。
- * 固定提供全枪械加成与隐藏奖励（强制自动模式、固定 90% 不消耗子弹）。
- * 使用基础勋章图标，常驻附魔光效，名称显示为金色。
+ * 固定提供全枪械加成与特效（可全部在服务端配置文件的 [master] 段调整）。
+ * 常驻附魔光效，名称显示为金色。
  */
 public class MasterMedalItem extends Item implements ICurioItem {
 
@@ -78,14 +78,20 @@ public class MasterMedalItem extends Item implements ICurioItem {
         super.appendHoverText(stack, level, tooltip, flag);
         // 佩戴惩罚放在最上面，红色显示，开关与数值读取配置
         if (MedalConfig.masterMeleePenaltyEnabled()) {
-            tooltip.add(Component.literal("  ")
-                    .append(Component.translatable("tooltip.taczmedal.master_attack_damage_penalty",
-                            percentPenalty(MedalConfig.masterAttackDamagePenalty())))
-                    .withStyle(ChatFormatting.RED));
-            tooltip.add(Component.literal("  ")
-                    .append(Component.translatable("tooltip.taczmedal.master_attack_speed_penalty",
-                            percentPenalty(MedalConfig.masterAttackSpeedPenalty())))
-                    .withStyle(ChatFormatting.RED));
+            double damagePenalty = MedalConfig.masterAttackDamagePenalty();
+            double speedPenalty = MedalConfig.masterAttackSpeedPenalty();
+            if (damagePenalty > 0.0D) {
+                tooltip.add(Component.literal("  ")
+                        .append(Component.translatable("tooltip.taczmedal.master_attack_damage_penalty",
+                                percentPenalty(damagePenalty)))
+                        .withStyle(ChatFormatting.RED));
+            }
+            if (speedPenalty > 0.0D) {
+                tooltip.add(Component.literal("  ")
+                        .append(Component.translatable("tooltip.taczmedal.master_attack_speed_penalty",
+                                percentPenalty(speedPenalty)))
+                        .withStyle(ChatFormatting.RED));
+            }
         }
         tooltip.add(Component.translatable("tooltip.taczmedal.unlocked_header")
                 .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
@@ -107,15 +113,23 @@ public class MasterMedalItem extends Item implements ICurioItem {
         attributeLine(tooltip, "reward.taczmedal.effective_range",
                 percent(MedalConfig.master(TaaAttributes.EFFECTIVE_RANGE)));
         attributeLine(tooltip, "reward.taczmedal.bullet_count", bulletCountDisplay());
-        tooltip.add(Component.literal("  ")
-                .append(Component.translatable("tooltip.taczmedal.master_always_headshot"))
-                .withStyle(ChatFormatting.BLUE));
-        tooltip.add(Component.literal("  ")
-                .append(Component.translatable("tooltip.taczmedal.hidden_auto"))
-                .withStyle(ChatFormatting.BLUE));
-        tooltip.add(Component.literal("  ")
-                .append(Component.translatable("tooltip.taczmedal.master_no_ammo"))
-                .withStyle(ChatFormatting.BLUE));
+        if (MedalConfig.masterAlwaysHeadshotEnabled()) {
+            tooltip.add(Component.literal("  ")
+                    .append(Component.translatable("tooltip.taczmedal.master_always_headshot"))
+                    .withStyle(ChatFormatting.BLUE));
+        }
+        if (MedalConfig.masterForcedAutoEnabled()) {
+            tooltip.add(Component.literal("  ")
+                    .append(Component.translatable("tooltip.taczmedal.hidden_auto"))
+                    .withStyle(ChatFormatting.BLUE));
+        }
+        double noAmmoChance = MedalConfig.masterNoAmmoChance();
+        if (noAmmoChance > 0.0D) {
+            tooltip.add(Component.literal("  ")
+                    .append(Component.translatable("tooltip.taczmedal.master_no_ammo",
+                            percent(noAmmoChance)))
+                    .withStyle(ChatFormatting.BLUE));
+        }
     }
 
     private static int percentPenalty(double value) {

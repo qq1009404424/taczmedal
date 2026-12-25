@@ -27,21 +27,31 @@ public abstract class LivingEntityShootMixin {
 
     @Inject(method = SHOOT_METHOD, at = @At("HEAD"))
     private void taczmedal$beginShoot(CallbackInfoReturnable<?> cir) {
-        ShooterContextHolder.set(shooter);
+        ShooterContextHolder.enter(shooter);
     }
 
     @Inject(method = SHOOT_METHOD, at = @At("RETURN"))
     private void taczmedal$endShoot(CallbackInfoReturnable<?> cir) {
-        ShooterContextHolder.clear();
+        ShooterContextHolder.exit();
     }
 
     @Inject(method = "consumeAmmoFromPlayer(ILnet/minecraft/world/item/ItemStack;Z)V",
             at = @At("HEAD"), cancellable = true)
     private void taczmedal$maybeSkipAmmoConsume(int neededAmount, ItemStack itemStack,
                                                 boolean needCheckAmmo, CallbackInfo ci) {
-        if (HiddenRewards.isActiveForHeldGun(shooter) && HiddenRewards.noAmmoRoll(shooter)) {
+        if (ShooterContextHolder.shouldSkipAmmo(shooter, itemStack)) {
             ci.cancel();
         }
+    }
+
+    @Redirect(method = SHOOT_METHOD,
+            at = @At(value = "INVOKE",
+                    target = "Lcom/tacz/guns/api/item/IGun;setBulletInBarrel(Lnet/minecraft/world/item/ItemStack;Z)V"))
+    private void taczmedal$maybeKeepBarrelBullet(IGun iGun, ItemStack stack, boolean bulletInBarrel) {
+        if (!bulletInBarrel && ShooterContextHolder.shouldSkipAmmo(shooter, stack)) {
+            return;
+        }
+        iGun.setBulletInBarrel(stack, bulletInBarrel);
     }
 
     /**

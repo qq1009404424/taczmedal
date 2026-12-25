@@ -12,22 +12,22 @@ TaczMedal adds 7 hero medals based on famous World War II soldiers, one for each
 
 | Medal | Gun Type |
 | --- | --- |
-| Patton Medal | Pistol |
-| Hayes Medal | Rifle |
-| Puller Medal | Shotgun |
-| Zaytsev Medal | Sniper |
-| Skorzeny Medal | SMG |
-| Basilone Medal | LMG |
-| Murphy Medal | Launcher |
+| Patton's Medal | Pistol |
+| Häyhä's Medal | Rifle |
+| Puller's Medal | Shotgun |
+| Zaitsev's Medal | Sniper |
+| Skorzeny's Medal | SMG |
+| Basilone's Medal | LMG |
+| Murphy's Medal | Launcher |
 
-Each medal is a Curios accessory with **4 common quests + 2~3 exclusive quests**. Complete them while using the matching gun type to permanently unlock attribute bonuses such as damage, magazine capacity, armor penetration, reload speed, headshot multiplier and more.
+Each medal is a Curios accessory with **4 common quests + 3 exclusive quests**. Complete them while using the matching gun type to permanently unlock attribute bonuses such as damage, magazine capacity, armor penetration, reload speed, headshot multiplier and more.
 
-Finish **every** quest on a medal to unlock its hidden rewards:
+Finish **every** enabled quest on a medal to unlock its hidden rewards:
 
 - Forced automatic fire mode (only when the gun cannot switch to AUTO and is currently semi-auto)
 - Chance to not consume ammo (base 20%, +1% per Luck point, max 90%)
 - +50% movement speed while holding a gun
-- Golden name color + enchantment glint
+- Epic purple name color + enchantment glint
 
 ## Ultimate Medal
 
@@ -39,7 +39,7 @@ Craft it from **7 fully-completed medals + 1 Basic Medal + 1 Dragon Egg**. It gr
 - Every hit counts as a headshot · forced automatic mode · 90% chance to not consume ammo
 - **Melee penalty (configurable):** -99% attack damage and -99% attack speed
 
-All values can be edited in the config file.
+All values and toggles can be edited in the server config file.
 
 ## Getting Started
 
@@ -51,28 +51,30 @@ Iron Ingot | Nether Star | Iron Ingot
 Diamond | Iron Ingot | Diamond
 ```
 
-2. **Right-click** the Basic Medal to convert it into a random hero medal.
+2. **Right-click** the Basic Medal to convert it into a random enabled hero medal.
 3. Equip it in the Curios **medal** slot (only one medal at a time).
 4. Hold the matching gun type and complete quests — progress is saved on the medal item itself.
-5. When every quest is done, combine all 7 completed medals with a Basic Medal and a Dragon Egg to craft “I’m Not the Gun God!”.
+5. When every quest is done, combine all 7 completed medals with a Basic Medal and a Dragon Egg to craft “Not the Gun God!”.
 
 ## HUD & Quality of Life
 
-- Left-top quest HUD: medal status (Activated / In progress / Wrong gun type) and unfinished quests with live progress.
+- Left-top quest HUD: medal status (Activated / In Progress / Gun type does not match) and unfinished quests with live progress.
 - Press `\` (rebindable) to toggle the HUD.
-- While scoped with a matching gun, the HUD shows `Target distance: xxm` and `Advantage range: xxm`.
+- While scoped with a matching gun, the HUD shows `Target distance: xxm` and `Advantage range: xxm` (with block occlusion).
 - Touhou Little Maid support: maids can wear medals and complete quests too.
 
 ## Commands
 
-- `/taczmedal complete [player]` (OP, permission level 2): instantly complete all quests on the target player’s equipped medal.
+- `/taczmedal complete [player]` (OP, permission level 2): instantly complete all enabled quests on the target player’s equipped medal.
+- `/taczmedal reload` (OP, permission level 2): immediately refresh medal attributes for all online players and loaded maids.
 
 ## Configuration
 
-### `config/taczmedal.toml`
+### `<world>/serverconfig/taczmedal-server.toml` (auto-synced to clients)
 
 - Per-medal and per-quest toggles, target values and rewards
-- `[master]` section: all ultimate-medal attributes and the melee penalty (`melee_penalty_enabled`, `attack_damage_penalty`, `attack_speed_penalty`)
+- `[hidden]` section: hero medal hidden reward toggles and values
+- `[master]` section: all ultimate-medal attributes, special effect toggles, and the melee penalty (`melee_penalty_enabled`, `attack_damage_penalty`, `attack_speed_penalty`)
 
 ### `config/taczmedal-client.toml`
 
@@ -83,7 +85,7 @@ Diamond | Iron Ingot | Diamond
 
 Required:
 
-- [TACZ — Timeless and Classics Zero](https://github.com/MCModderAnchor/TACZ) 1.1.7
+- [TACZ — Timeless and Classics Zero](https://github.com/MCModderAnchor/TACZ) 1.1.6 – 1.1.7
 - [Curios API](https://github.com/TheIllusiveC4/Curios) 5.11.0 – 5.14.1
 - [TaczAttributeAdd](https://github.com/xlxyvergil/TaczAttributeAdd)
 
@@ -105,6 +107,6 @@ Optional:
 - 终极勋章“我不是枪神！”：7 枚全部完成的勋章 + 基础勋章 + 龙蛋合成，提供全枪械大额加成（全部可配置）
 - 左上角任务 HUD（`\` 键开关）、开镜显示目标距离/优势射程
 - 支持车万女仆佩戴与完成任务
-- OP 命令 `/taczmedal complete [玩家]` 一键完成全部任务
+- OP 命令 `/taczmedal complete [玩家]` 一键完成全部任务、`/taczmedal reload` 刷新全服勋章属性
 
-所有任务目标、奖励与属性均可在 `config/taczmedal.toml` 中调整。
+所有任务目标、奖励与隐藏/终极效果均可在 `<存档目录>/serverconfig/taczmedal-server.toml` 中调整（多人自动同步）。

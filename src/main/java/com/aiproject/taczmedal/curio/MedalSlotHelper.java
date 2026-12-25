@@ -1,7 +1,7 @@
 package com.aiproject.taczmedal.curio;
 
-import com.aiproject.taczmedal.item.MedalItem;
 import com.aiproject.taczmedal.item.MasterMedalItem;
+import com.aiproject.taczmedal.item.MedalItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.IItemHandler;
 import top.theillusivec4.curios.api.CuriosApi;
@@ -32,22 +32,20 @@ public final class MedalSlotHelper {
         if (optional.isEmpty()) {
             return true;
         }
-        boolean hasMedalElsewhere = false;
         for (Map.Entry<String, ICurioStacksHandler> entry : optional.get().getCurios().entrySet()) {
             IItemHandler stacks = entry.getValue().getStacks();
             for (int i = 0; i < stacks.getSlots(); i++) {
-                ItemStack existing = stacks.getStackInSlot(i);
-                if (existing.isEmpty() || !isMedal(existing)) {
+                // 目标槽位本身视为替换，跳过后继续检查其余槽位，避免多槽位时短路漏检
+                if ("medal".equals(entry.getKey()) && i == slotContext.index()) {
                     continue;
                 }
-                // 目标槽位里已有勋章时视为“替换”，允许；其他位置有勋章则禁止。
-                if ("medal".equals(entry.getKey()) && i == slotContext.index()) {
-                    return true;
+                ItemStack existing = stacks.getStackInSlot(i);
+                if (!existing.isEmpty() && isMedal(existing)) {
+                    return false;
                 }
-                hasMedalElsewhere = true;
             }
         }
-        return !hasMedalElsewhere;
+        return true;
     }
 
     private static boolean isMedal(ItemStack stack) {

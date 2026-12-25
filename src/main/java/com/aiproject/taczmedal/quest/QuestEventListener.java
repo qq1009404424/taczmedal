@@ -2,7 +2,8 @@ package com.aiproject.taczmedal.quest;
 
 import com.aiproject.taczmedal.TaczMedalMod;
 import com.aiproject.taczmedal.attribute.MedalAttributeHandler;
-import com.aiproject.taczmedal.item.MedalItem;
+import com.aiproject.taczmedal.config.MedalConfig;
+import com.aiproject.taczmedal.hidden.HiddenRewards;
 import com.aiproject.taczmedal.item.MedalType;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
@@ -19,19 +20,16 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.items.IItemHandler;
-import top.theillusivec4.curios.api.CuriosApi;
-import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
 
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -50,84 +48,110 @@ public final class QuestEventListener {
             return;
         }
         LivingEntity shooter = event.getShooter();
-        long now = System.currentTimeMillis();
-        state(shooter).startBatch(now);
-        MedalType type = medalTypeOf(event.getGunItemStack());
-        if (type == null) {
+        if (shooter == null) {
             return;
         }
-        ItemStack medal = findEquippedMedal(shooter, type);
+        MedalType type = medalTypeOf(event.getGunItemStack());
+        if (type == null || !MedalConfig.isMedalEnabled(type)) {
+            return;
+        }
+        ItemStack medal = HiddenRewards.findEquippedMedal(shooter, type);
         if (medal.isEmpty()) {
             return;
         }
+        long tick = shooter.level().getGameTime();
         PlayerQuestState questState = state(shooter);
-        questState.recordShot(now);
-        questState.recordMoveCheck(now, shooter.position());
+        questState.startBatch(tick);
+        questState.recordMoveCheck(tick, shooter.position());
         advanceKind(shooter, medal, type, QuestKind.COMMON_FIRE);
-        if (questState.consumeAccuracy80()) {
-            advanceKind(shooter, medal, type, QuestKind.ACCURACY_10S_80);
-        }
     }
 
+    /**
+     * 开始换弹时仅重置当前匹配勋章的不换弹连中/连杀计数（防止通过开始换弹后打断来白嫖连杀），
+     * 不再在此计入“行云流水”或开启“换弹后 3 秒击杀”窗口，这两项改在真实换弹完成时触发。
+     */
     @SubscribeEvent
     public static void onGunReload(GunReloadEvent event) {
         if (!event.getLogicalSide().isServer()) {
             return;
         }
         LivingEntity entity = event.getEntity();
-        state(entity).recordReload(System.currentTimeMillis());
-        MedalType type = medalTypeOf(event.getGunItemStack());
-        if (type == null) {
+        if (entity == null) {
             return;
         }
-        ItemStack medal = findEquippedMedal(entity, type);
+        MedalType type = medalTypeOf(event.getGunItemStack());
+        if (type == null || !MedalConfig.isMedalEnabled(type)) {
+            return;
+        }
+        ItemStack medal = HiddenRewards.findEquippedMedal(entity, type);
         if (medal.isEmpty()) {
             return;
         }
+        state(entity).resetNoReloadStreaks();
+    }
+
+    /**
+     * 由 {@link com.aiproject.taczmedal.mixin.LivingEntityReloadMixin} 在服务端检测到真实换弹完成时调用。
+     */
+    public static void onGunReloadCompleted(LivingEntity entity, ItemStack gun) {
+        if (entity == null || entity.level().isClientSide || gun == null || gun.isEmpty()) {
+            return;
+        }
+        MedalType type = medalTypeOf(gun);
+        if (type == null || !MedalConfig.isMedalEnabled(type)) {
+            return;
+        }
+        ItemStack medal = HiddenRewards.findEquippedMedal(entity, type);
+        if (medal.isEmpty()) {
+            return;
+        }
+        state(entity).recordReloadCompleted(entity.level().getGameTime());
         advanceKind(entity, medal, type, QuestKind.COMMON_RELOAD);
     }
 
     /**
      * 命中计数必须监听 Pre 而不是 Post：
-     * TACZ 对致命一击只发 EntityHurtByGunEvent.Pre + EntityKillByGunEvent，
-     * 不会发 Post，导致“一枪一命”“弹无虚发”等命中任务漏记最后一枪。
+     * TACZ 对致命一击只发 EntityHurtByGunEvent.Pre + EntityKillByGunEvent，不会发 Post。
+     * 同时过滤已取消事件、非生物目标（盔甲架/矿车等）、自身误伤和无效伤害。
      */
     @SubscribeEvent
     public static void onHit(EntityHurtByGunEvent.Pre event) {
-        if (!event.getLogicalSide().isServer()) {
+        if (!event.getLogicalSide().isServer() || event.isCanceled()) {
             return;
         }
         LivingEntity attacker = event.getAttacker();
-        MedalType type = medalTypeOf(event.getGunId());
-        if (type == null) {
+        if (attacker == null || event.getAmount() <= 0.0F) {
             return;
         }
-        ItemStack medal = findEquippedMedal(attacker, type);
+        if (!(event.getHurtEntity() instanceof LivingEntity hurt)
+                || hurt == attacker || hurt.isRemoved() || !hurt.isAlive()) {
+            return;
+        }
+        MedalType type = medalTypeOf(event.getGunId());
+        if (type == null || !MedalConfig.isMedalEnabled(type)) {
+            return;
+        }
+        ItemStack medal = HiddenRewards.findEquippedMedal(attacker, type);
         if (medal.isEmpty()) {
             return;
         }
-        long now = System.currentTimeMillis();
+        long tick = attacker.level().getGameTime();
         PlayerQuestState questState = state(attacker);
-        questState.recordHit(now);
-        questState.recordMoveCheck(now, attacker.position());
-        if (event.getHurtEntity() instanceof LivingEntity hurt && !hurt.isRemoved()) {
-            questState.recordVictimHit(hurt.getUUID(), now);
-        }
-        if (questState.consumeAccuracy80()) {
-            advanceKind(attacker, medal, type, QuestKind.ACCURACY_10S_80);
-        }
+        questState.recordHit(tick);
+        questState.recordMoveCheck(tick, attacker.position());
+        questState.recordVictimHit(hurt.getUUID(), tick);
+
         advanceKind(attacker, medal, type, QuestKind.COMMON_HIT);
         if (IGun.getMainhandFireMode(attacker) == FireMode.SEMI) {
             advanceKind(attacker, medal, type, QuestKind.SEMI_AUTO_HIT);
         }
-        if (isMoving(attacker) || questState.isRecentlyMoving(now)) {
+        if (isMoving(attacker) || questState.isRecentlyMoving(tick)) {
             advanceKind(attacker, medal, type, QuestKind.MOVE_HIT);
         }
         if (questState.getHitStreak() >= NO_RELOAD_HIT_STREAK_LENGTH) {
             advanceKind(attacker, medal, type, QuestKind.NO_RELOAD_HIT_STREAK);
             questState.resetHitStreak();
         }
-        checkMultiHitBatch(attacker, medal, type, questState);
     }
 
     @SubscribeEvent
@@ -136,23 +160,30 @@ public final class QuestEventListener {
             return;
         }
         LivingEntity attacker = event.getAttacker();
-        MedalType type = medalTypeOf(event.getGunId());
-        if (type == null) {
+        if (attacker == null) {
             return;
         }
-        ItemStack medal = findEquippedMedal(attacker, type);
+        LivingEntity victim = event.getKilledEntity();
+        if (victim == attacker) {
+            return;
+        }
+        MedalType type = medalTypeOf(event.getGunId());
+        if (type == null || !MedalConfig.isMedalEnabled(type)) {
+            return;
+        }
+        ItemStack medal = HiddenRewards.findEquippedMedal(attacker, type);
         if (medal.isEmpty()) {
             return;
         }
-        long now = System.currentTimeMillis();
+        long tick = attacker.level().getGameTime();
         PlayerQuestState questState = state(attacker);
-        questState.recordKill(now);
+        questState.recordKill(tick);
 
         advanceKind(attacker, medal, type, QuestKind.COMMON_KILL);
         if (event.isHeadShot()) {
             advanceKind(attacker, medal, type, QuestKind.HEADSHOT_KILL);
         }
-        if (attacker.getHealth() / attacker.getMaxHealth() < 0.5F) {
+        if (isLowHp(attacker)) {
             advanceKind(attacker, medal, type, QuestKind.LOW_HP_KILL);
         }
         if (IGunOperator.fromLivingEntity(attacker).getSynIsAiming()) {
@@ -161,7 +192,6 @@ public final class QuestEventListener {
             advanceKind(attacker, medal, type, QuestKind.NO_AIM_KILL);
         }
 
-        LivingEntity victim = event.getKilledEntity();
         if (victim != null) {
             double distance = attacker.distanceTo(victim);
             if (distance <= 5.0D) {
@@ -169,20 +199,12 @@ public final class QuestEventListener {
             }
             if (distance >= 30.0D) {
                 advanceKind(attacker, medal, type, QuestKind.DISTANCE_KILL_30);
-            }
-            if (distance >= 50.0D) {
-                advanceKind(attacker, medal, type, QuestKind.DISTANCE_KILL_50);
+                advanceKind(attacker, medal, type, QuestKind.EXPLOSION_DISTANCE_KILL);
             }
             if (distance >= 70.0D) {
                 advanceKind(attacker, medal, type, QuestKind.DISTANCE_KILL_70);
             }
-            if (distance >= 100.0D) {
-                advanceKind(attacker, medal, type, QuestKind.DISTANCE_KILL_100);
-            }
-            if (distance >= 30.0D) {
-                advanceKind(attacker, medal, type, QuestKind.EXPLOSION_DISTANCE_KILL);
-            }
-            if (questState.consumeOneShotKill(victim.getUUID(), now)) {
+            if (questState.consumeOneShotKill(victim.getUUID(), tick)) {
                 advanceKind(attacker, medal, type, QuestKind.ONE_SHOT_KILL);
             }
         }
@@ -196,11 +218,8 @@ public final class QuestEventListener {
             advanceKind(attacker, medal, type, QuestKind.NO_RELOAD_KILL_STREAK);
             questState.resetKillStreak();
         }
-        if (questState.reloadWindowActive(now)) {
+        if (questState.reloadWindowActive(tick)) {
             advanceKind(attacker, medal, type, QuestKind.RELOAD_KILL_WINDOW);
-        }
-        if (type == MedalType.LAUNCHER) {
-            advanceKind(attacker, medal, type, QuestKind.EXPLOSION_KILL);
         }
         checkMultiKillBatch(attacker, medal, type, questState);
     }
@@ -211,43 +230,59 @@ public final class QuestEventListener {
     }
 
     @SubscribeEvent
+    public static void onEntityLeaveLevel(EntityLeaveLevelEvent event) {
+        if (!event.getLevel().isClientSide() && !(event.getEntity() instanceof ServerPlayer)) {
+            STATES.remove(event.getEntity().getUUID());
+        }
+    }
+
+    @SubscribeEvent
     public static void onDeath(LivingDeathEvent event) {
-        STATES.remove(event.getEntity().getUUID());
+        LivingEntity victim = event.getEntity();
+        if (victim.level().isClientSide) {
+            return;
+        }
+        STATES.remove(victim.getUUID());
         handleExplosionKill(event);
     }
 
     /**
      * TACZ 的爆炸范围伤害走原版 Explosion，不会触发 EntityKillByGunEvent，
-     * 因此发射器靠爆炸杀死的目标这里补计，避免“一炮三杀/独自成军/燃烧车顶”无法生效。
+     * 因此发射器靠爆炸杀死的目标这里补计。直接读取弹体自身的 gunId（不再依赖当前主手，切枪不漏计），
+     * 并按弹体 UUID 聚合单次爆炸多杀，避免连发两炮串批误计。
      */
     private static void handleExplosionKill(LivingDeathEvent event) {
         DamageSource source = event.getSource();
-        // 只认 TACZ 子弹（火箭/榴弹）造成的爆炸，避免误计 TNT 等来源
         if (!source.is(DamageTypeTags.IS_EXPLOSION)
-                || !(source.getDirectEntity() instanceof EntityKineticBullet)
+                || !(source.getDirectEntity() instanceof EntityKineticBullet bullet)
                 || !(source.getEntity() instanceof LivingEntity attacker)) {
             return;
         }
-        if (medalTypeOf(attacker.getMainHandItem()) != MedalType.LAUNCHER) {
+        LivingEntity victim = event.getEntity();
+        if (victim == attacker) {
             return;
         }
-        ItemStack medal = findEquippedMedal(attacker, MedalType.LAUNCHER);
+        MedalType bulletGunType = medalTypeOf(bullet.getGunId());
+        if (bulletGunType != MedalType.LAUNCHER || !MedalConfig.isMedalEnabled(MedalType.LAUNCHER)) {
+            return;
+        }
+        ItemStack medal = HiddenRewards.findEquippedMedal(attacker, MedalType.LAUNCHER);
         if (medal.isEmpty()) {
             return;
         }
-        long now = System.currentTimeMillis();
+        long tick = attacker.level().getGameTime();
         PlayerQuestState questState = state(attacker);
-        questState.recordKill(now);
+        questState.recordKill(tick);
         advanceKind(attacker, medal, MedalType.LAUNCHER, QuestKind.COMMON_KILL);
-        if (attacker.getHealth() / attacker.getMaxHealth() < 0.5F) {
+        if (isLowHp(attacker)) {
             advanceKind(attacker, medal, MedalType.LAUNCHER, QuestKind.LOW_HP_KILL);
         }
-        LivingEntity victim = event.getEntity();
         if (attacker.distanceTo(victim) >= 30.0D) {
             advanceKind(attacker, medal, MedalType.LAUNCHER, QuestKind.EXPLOSION_DISTANCE_KILL);
         }
-        advanceKind(attacker, medal, MedalType.LAUNCHER, QuestKind.EXPLOSION_KILL);
-        checkMultiKillBatch(attacker, medal, MedalType.LAUNCHER, questState);
+        if (questState.recordExplosionKill(bullet.getUUID(), tick)) {
+            advanceKind(attacker, medal, MedalType.LAUNCHER, QuestKind.EXPLOSION_MULTI_KILL);
+        }
     }
 
     private static void checkMultiKillBatch(LivingEntity entity, ItemStack medal, MedalType type,
@@ -256,23 +291,12 @@ public final class QuestEventListener {
             advanceKind(entity, medal, type, QuestKind.ONE_BULLET_DOUBLE_KILL);
             questState.markBatchKillRewarded();
         }
-        if (questState.getBatchKills() >= 3 && !questState.isBatchExplosionRewarded()) {
-            advanceKind(entity, medal, type, QuestKind.EXPLOSION_MULTI_KILL);
-            questState.markBatchExplosionRewarded();
-        }
-    }
-
-    private static void checkMultiHitBatch(LivingEntity entity, ItemStack medal, MedalType type,
-                                           PlayerQuestState questState) {
-        if (questState.getBatchHits() >= 3 && !questState.isBatchHitRewarded()) {
-            advanceKind(entity, medal, type, QuestKind.SINGLE_SHOT_MULTI_HIT);
-            questState.markBatchHitRewarded();
-        }
     }
 
     private static void advanceKind(LivingEntity entity, ItemStack medal, MedalType type, QuestKind kind) {
         for (QuestDef def : MedalQuests.defsFor(type)) {
-            if (def.enabled() && def.kind() == kind && !QuestProgress.isCompleted(medal, def.id())) {
+            if (def.enabled() && def.kind() == kind
+                    && !QuestProgress.isCompleted(medal, def.id(), def.target())) {
                 checkCompletion(entity, medal, def);
             }
         }
@@ -291,33 +315,26 @@ public final class QuestEventListener {
         }
     }
 
+    private static boolean isLowHp(LivingEntity entity) {
+        float maxHealth = entity.getMaxHealth();
+        return maxHealth > 0.0F && entity.getHealth() / maxHealth < 0.5F;
+    }
+
     private static MedalType medalTypeOf(ItemStack stack) {
         IGun gun = IGun.getIGunOrNull(stack);
         return gun == null ? null : medalTypeOf(gun.getGunId(stack));
     }
 
     private static MedalType medalTypeOf(ResourceLocation gunId) {
+        if (gunId == null) {
+            return null;
+        }
         try {
             CommonGunIndex index = CommonAssetsManager.getInstance().getGunIndex(gunId);
             return index == null ? null : MedalType.fromGunType(index.getType());
         } catch (Exception ignored) {
             return null;
         }
-    }
-
-    private static ItemStack findEquippedMedal(LivingEntity entity, MedalType type) {
-        Optional<ICuriosItemHandler> handler = CuriosApi.getCuriosInventory(entity).resolve();
-        if (handler.isEmpty()) {
-            return ItemStack.EMPTY;
-        }
-        IItemHandler equipped = handler.get().getEquippedCurios();
-        for (int slot = 0; slot < equipped.getSlots(); slot++) {
-            ItemStack stack = equipped.getStackInSlot(slot);
-            if (stack.getItem() instanceof MedalItem medal && medal.getMedalType() == type) {
-                return stack;
-            }
-        }
-        return ItemStack.EMPTY;
     }
 
     private static boolean isMoving(LivingEntity entity) {

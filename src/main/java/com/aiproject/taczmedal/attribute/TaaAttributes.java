@@ -72,6 +72,6 @@ public final class TaaAttributes {
     }
 
     private static ResourceLocation rl(String path) {
-        return new ResourceLocation("taa:" + path);
+        return ResourceLocation.tryBuild("taa", path);
     }
 }

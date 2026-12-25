@@ -21,7 +21,7 @@
 | --- | --- |
 | Minecraft | 1.20.1 |
 | Forge | 47.4.x |
-| TACZ（Timeless and Classics Zero） | 1.1.7（兼容 1.16 ~ 1.1.7） |
+| TACZ（Timeless and Classics Zero） | 1.1.7（兼容 1.1.6 ~ 1.1.7） |
 | Curios API | 5.14.1（兼容 5.11.0 ~ 5.14.1） |
 | TaczAttributeAdd | 与 TACZ 1.1.7 配套的版本 |
 
@@ -149,7 +149,7 @@
 - 90% 概率不消耗子弹
 - 负面效果（默认）：攻击伤害 -99%、攻击速度 -99%（可在配置中关闭或改数值）
 
-以上数值全部可在 `config/taczmedal.toml` 的 `[master]` 段调整。
+以上数值与特效全部可在 `<存档目录>/serverconfig/taczmedal-server.toml`（多人会自动同步至客户端；新建世界默认配置可放在 `defaultconfigs/taczmedal-server.toml`）的 `[master]` 段调整。
 
 ## HUD 与快捷键
 
@@ -169,17 +169,17 @@
 目标距离:xx米 优势射程:xx米
 ```
 
-“我不是枪神！”不限枪械类型；优势射程读 TACZ/TAA 已计算好的值（含属性加成）。
+“我不是枪神！”不限枪械类型；优势射程读 TACZ/TAA 已计算好的值（含属性加成），且会考虑方块遮挡。
 
 ## 配置文件
 
-### `config/taczmedal.toml`
+### `<存档目录>/serverconfig/taczmedal-server.toml`（服务端配置，自动同步至客户端）
 
 - 每种勋章：`enabled` 开关、每个任务的 `enabled` / `target` / `reward`
-- `[master]`：我不是枪神的全部固定属性
-- `[master]` 近战惩罚：`melee_penalty_enabled`、`attack_damage_penalty`、`attack_speed_penalty`
+- `[hidden]`：普通英雄勋章隐藏奖励配置（`forced_auto_enabled`、`move_speed_bonus`、`no_ammo_base_chance`、`no_ammo_luck_bonus`、`no_ammo_max_chance`）
+- `[master]`：我不是枪神的全部固定属性、特效开关（`always_headshot_enabled`、`forced_auto_enabled`、`no_ammo_chance`）及近战惩罚（`melee_penalty_enabled`、`attack_damage_penalty`、`attack_speed_penalty`）
 
-修改后可通过游戏内 Mod 配置界面重载，或重启生效。
+修改后支持热重载（自动刷新所有在线玩家与已加载女仆的属性），也可使用 `/taczmedal reload` 手动刷新。
 
 ### `config/taczmedal-client.toml`
 
@@ -188,7 +188,8 @@
 
 ## OP 命令
 
-`/taczmedal complete [玩家]`：把目标玩家当前佩戴的勋章全部任务直接完成并刷新属性（权限等级 2，不填玩家则作用于自己）。
+- `/taczmedal complete [玩家]`：把目标玩家当前佩戴的勋章全部任务直接完成并刷新属性（权限等级 2，不填玩家则作用于自己）。
+- `/taczmedal reload`：立即重新应用所有在线玩家与已加载带勋章实体（含车万女仆）的属性（权限等级 2）。
 
 ## 车万女仆支持
 
@@ -198,11 +199,11 @@
 
 ## 构建与部署
 
-```bat
-gradlew.bat build --no-daemon --console=plain
+```bash
+./gradlew build --no-daemon --console=plain
 ```
 
-产物：`build/libs/taczmedal-0.1.0.jar`，部署到 `D:\我的世界\.minecraft\versions\1.20.1-Forge_47.4.21\mods\taczmedal-0.1.0.jar`（部署前确认游戏已关闭）。
+产物：`build/libs/taczmedal-0.1.0.jar`，将其放入 `.minecraft/versions/<版本>/mods/` 目录（部署前请确认游戏已关闭）。
 
 ## 注意事项
 

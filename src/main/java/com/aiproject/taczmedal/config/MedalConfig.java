@@ -1,15 +1,18 @@
 package com.aiproject.taczmedal.config;
 
 import com.aiproject.taczmedal.TaczMedalMod;
+import com.aiproject.taczmedal.attribute.MedalAttributeHandler;
 import com.aiproject.taczmedal.attribute.TaaAttributes;
 import com.aiproject.taczmedal.item.MedalType;
 import com.aiproject.taczmedal.quest.MedalQuests;
 import com.aiproject.taczmedal.quest.QuestDef;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
+import net.minecraftforge.server.ServerLifecycleHooks;
 
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -17,15 +20,32 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Forge TOML config (edited in-game via Mods -> Config). Values are read live on every
- * quest event, so changes apply without restarting.
+ * Forge 服务端配置（world/serverconfig/taczmedal-server.toml，会自动同步至联机客户端）。
+ * 支持热重载：配置重新加载时自动刷新所有在线玩家与已加载女仆的勋章属性。
  */
 @Mod.EventBusSubscriber(modid = TaczMedalMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class MedalConfig {
+    public static final double DEFAULT_HIDDEN_MOVE_SPEED = 0.5D;
+    public static final double DEFAULT_HIDDEN_NO_AMMO_BASE = 0.2D;
+    public static final double DEFAULT_HIDDEN_NO_AMMO_LUCK = 0.01D;
+    public static final double DEFAULT_HIDDEN_NO_AMMO_MAX = 0.9D;
+    public static final double DEFAULT_MASTER_NO_AMMO = 0.9D;
+
     private static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
     private static final Map<MedalType, TypeEntry> ENTRIES = new EnumMap<>(MedalType.class);
     private static final Map<String, ForgeConfigSpec.DoubleValue> MASTER_ATTRIBUTES =
             new LinkedHashMap<>();
+    private static final Map<String, Double> MASTER_DEFAULTS = new LinkedHashMap<>();
+
+    private static ForgeConfigSpec.BooleanValue hiddenForcedAutoEnabled;
+    private static ForgeConfigSpec.DoubleValue hiddenMoveSpeedBonus;
+    private static ForgeConfigSpec.DoubleValue hiddenNoAmmoBaseChance;
+    private static ForgeConfigSpec.DoubleValue hiddenNoAmmoLuckBonus;
+    private static ForgeConfigSpec.DoubleValue hiddenNoAmmoMaxChance;
+
+    private static ForgeConfigSpec.BooleanValue masterAlwaysHeadshotEnabled;
+    private static ForgeConfigSpec.BooleanValue masterForcedAutoEnabled;
+    private static ForgeConfigSpec.DoubleValue masterNoAmmoChance;
     private static ForgeConfigSpec.BooleanValue masterMeleePenaltyEnabled;
     private static ForgeConfigSpec.DoubleValue masterAttackDamagePenalty;
     private static ForgeConfigSpec.DoubleValue masterAttackSpeedPenalty;
@@ -42,13 +62,35 @@ public final class MedalConfig {
 
     @SubscribeEvent
     public static void onConfigLoad(ModConfigEvent event) {
-        if (event.getConfig().getSpec() == SPEC) {
-            TaczMedalMod.LOGGER.info("TaczMedal config loaded");
+        if (event.getConfig().getSpec() != SPEC) {
+            return;
+        }
+        TaczMedalMod.LOGGER.info("TaczMedal server config loaded ({})", event.getClass().getSimpleName());
+        if (event instanceof ModConfigEvent.Reloading) {
+            MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+            if (server != null) {
+                server.execute(() -> MedalAttributeHandler.refreshAllLoadedEntities(server));
+            }
         }
     }
 
-    /** Merges a quest definition with the live config values. */
+    /** 检查某类英雄勋章是否在配置中启用；配置未加载时默认启用。 */
+    public static boolean isMedalEnabled(MedalType type) {
+        if (type == null) {
+            return false;
+        }
+        if (!SPEC.isLoaded()) {
+            return true;
+        }
+        TypeEntry entry = ENTRIES.get(type);
+        return entry == null || entry.enabled().get();
+    }
+
+    /** 将默认任务定义与实时配置值合并；配置尚未加载时回退默认值。 */
     public static QuestDef resolve(MedalType type, QuestDef def) {
+        if (!SPEC.isLoaded()) {
+            return def;
+        }
         TypeEntry typeEntry = ENTRIES.get(type);
         if (typeEntry == null || !typeEntry.enabled().get()) {
             return disabled(def);
@@ -61,25 +103,72 @@ public final class MedalConfig {
                 def.attributeId(), entry.reward().get(), entry.enabled().get());
     }
 
-    /** 读取“我不是枪神！”固定属性的配置值；未知属性返回默认加成 1.0。 */
+    /** 读取“我不是枪神！”固定属性的配置值；未知属性返回 0.0。 */
     public static double master(ResourceLocation id) {
-        ForgeConfigSpec.DoubleValue value = MASTER_ATTRIBUTES.get(id.getPath());
-        return value == null ? 1.0D : value.get();
+        if (id == null) {
+            return 0.0D;
+        }
+        String path = id.getPath();
+        if (!SPEC.isLoaded()) {
+            return MASTER_DEFAULTS.getOrDefault(path, 0.0D);
+        }
+        ForgeConfigSpec.DoubleValue value = MASTER_ATTRIBUTES.get(path);
+        return value == null ? 0.0D : value.get();
+    }
+
+    /** 普通勋章隐藏奖励：是否启用强制自动模式。 */
+    public static boolean hiddenForcedAutoEnabled() {
+        return !SPEC.isLoaded() || hiddenForcedAutoEnabled.get();
+    }
+
+    /** 普通勋章隐藏奖励：持枪移速加成（默认 0.5 = +50%）。 */
+    public static double hiddenMoveSpeedBonus() {
+        return SPEC.isLoaded() ? hiddenMoveSpeedBonus.get() : DEFAULT_HIDDEN_MOVE_SPEED;
+    }
+
+    /** 普通勋章隐藏奖励：基础不消耗子弹概率（默认 0.2 = 20%）。 */
+    public static double hiddenNoAmmoBaseChance() {
+        return SPEC.isLoaded() ? hiddenNoAmmoBaseChance.get() : DEFAULT_HIDDEN_NO_AMMO_BASE;
+    }
+
+    /** 普通勋章隐藏奖励：每点幸运额外增加的不耗弹概率（默认 0.01 = +1%）。 */
+    public static double hiddenNoAmmoLuckBonus() {
+        return SPEC.isLoaded() ? hiddenNoAmmoLuckBonus.get() : DEFAULT_HIDDEN_NO_AMMO_LUCK;
+    }
+
+    /** 普通勋章隐藏奖励：不消耗子弹概率上限（默认 0.9 = 90%）。 */
+    public static double hiddenNoAmmoMaxChance() {
+        return SPEC.isLoaded() ? hiddenNoAmmoMaxChance.get() : DEFAULT_HIDDEN_NO_AMMO_MAX;
+    }
+
+    /** “我不是枪神！”：是否启用击中必爆头。 */
+    public static boolean masterAlwaysHeadshotEnabled() {
+        return !SPEC.isLoaded() || masterAlwaysHeadshotEnabled.get();
+    }
+
+    /** “我不是枪神！”：是否启用强制自动模式。 */
+    public static boolean masterForcedAutoEnabled() {
+        return !SPEC.isLoaded() || masterForcedAutoEnabled.get();
+    }
+
+    /** “我不是枪神！”：固定不消耗子弹概率（默认 0.9 = 90%）。 */
+    public static double masterNoAmmoChance() {
+        return SPEC.isLoaded() ? masterNoAmmoChance.get() : DEFAULT_MASTER_NO_AMMO;
     }
 
     /** “我不是枪神！”近战惩罚开关。 */
     public static boolean masterMeleePenaltyEnabled() {
-        return masterMeleePenaltyEnabled.get();
+        return !SPEC.isLoaded() || masterMeleePenaltyEnabled.get();
     }
 
     /** 近战攻击伤害降低比例（0.99 = -99%）。 */
     public static double masterAttackDamagePenalty() {
-        return masterAttackDamagePenalty.get();
+        return SPEC.isLoaded() ? masterAttackDamagePenalty.get() : 0.99D;
     }
 
     /** 近战攻击速度降低比例（0.99 = -99%）。 */
     public static double masterAttackSpeedPenalty() {
-        return masterAttackSpeedPenalty.get();
+        return SPEC.isLoaded() ? masterAttackSpeedPenalty.get() : 0.99D;
     }
 
     private static QuestDef disabled(QuestDef def) {
@@ -102,9 +191,17 @@ public final class MedalConfig {
                 BUILDER.comment("目标次数/数量");
                 ForgeConfigSpec.IntValue target = BUILDER.defineInRange("target", def.target(), 1,
                         Integer.MAX_VALUE);
-                BUILDER.comment("奖励加成数值（0.05 = +5%；注意 taa:recoil 请填目标倍率，如 0.6 = 降低40%，0.01 = 几乎无后坐力）");
-                ForgeConfigSpec.DoubleValue reward = BUILDER.defineInRange("reward", def.reward(),
-                        -10.0D, 100.0D);
+                ForgeConfigSpec.DoubleValue reward;
+                if (TaaAttributes.RECOIL.toString().equals(def.attributeId())) {
+                    BUILDER.comment("后坐力目标倍率（0.01 = 几乎无后坐力，0.6 = 降低40%，1.0 = 原始后坐力）");
+                    reward = BUILDER.defineInRange("reward", def.reward(), 0.01D, 10.0D);
+                } else if (TaaAttributes.RELOAD_TIME.toString().equals(def.attributeId())) {
+                    BUILDER.comment("换弹速度加成数值（0.05 = +5%，下限 -0.9 防止除零）");
+                    reward = BUILDER.defineInRange("reward", def.reward(), -0.9D, 100.0D);
+                } else {
+                    BUILDER.comment("奖励加成数值（0.05 = +5%）");
+                    reward = BUILDER.defineInRange("reward", def.reward(), -10.0D, 100.0D);
+                }
                 quests.put(def.id(), new QuestEntry(questEnabled, target, reward));
                 BUILDER.pop();
             }
@@ -113,20 +210,45 @@ public final class MedalConfig {
             BUILDER.pop();
         }
 
+        BUILDER.push("hidden");
+        BUILDER.comment("普通英雄勋章完成全部启用任务后解锁的隐藏奖励配置");
+        BUILDER.comment("是否启用强制自动模式（仅对无法切换 AUTO 且当前为半自动的枪械生效）");
+        hiddenForcedAutoEnabled = BUILDER.define("forced_auto_enabled", true);
+        BUILDER.comment("隐藏奖励持枪移动速度加成（0.5 = +50%）");
+        hiddenMoveSpeedBonus = BUILDER.defineInRange("move_speed_bonus",
+                DEFAULT_HIDDEN_MOVE_SPEED, 0.0D, 10.0D);
+        BUILDER.comment("基础不消耗子弹概率（0.2 = 20%）");
+        hiddenNoAmmoBaseChance = BUILDER.defineInRange("no_ammo_base_chance",
+                DEFAULT_HIDDEN_NO_AMMO_BASE, 0.0D, 1.0D);
+        BUILDER.comment("每点幸运值额外增加的不消耗子弹概率（0.01 = +1%）");
+        hiddenNoAmmoLuckBonus = BUILDER.defineInRange("no_ammo_luck_bonus",
+                DEFAULT_HIDDEN_NO_AMMO_LUCK, 0.0D, 1.0D);
+        BUILDER.comment("不消耗子弹概率上限（0.9 = 90%）");
+        hiddenNoAmmoMaxChance = BUILDER.defineInRange("no_ammo_max_chance",
+                DEFAULT_HIDDEN_NO_AMMO_MAX, 0.0D, 1.0D);
+        BUILDER.pop();
+
         BUILDER.push("master");
-        BUILDER.comment("'我不是枪神！'终极勋章的固定属性，均可在这里调整");
-        defineMaster(TaaAttributes.DAMAGE, 1.0D, "全枪械伤害加成（0.05 = +5%）");
-        defineMaster(TaaAttributes.MAGAZINE_CAPACITY, 1.0D, "弹匣容量加成（0.05 = +5%）");
-        defineMaster(TaaAttributes.ARMOR_IGNORE, 0.4D, "护甲穿透加成（0.05 = +5%）");
-        defineMaster(TaaAttributes.RELOAD_TIME, 0.7D, "换弹速度加成（0.05 = +5%）");
-        defineMaster(TaaAttributes.HEADSHOT_MULTIPLIER, 0.6D, "爆头倍率加成（0.05 = +5%）");
-        defineMaster(TaaAttributes.MOVE_SPEED, 0.5D, "持枪移动速度加成（0.05 = +5%）");
-        defineMaster(TaaAttributes.RECOIL, 0.01D,
+        BUILDER.comment("'我不是枪神！'终极勋章的固定属性与特效，均可在这里调整");
+        defineMaster(TaaAttributes.DAMAGE, 1.0D, -10.0D, 100.0D, "全枪械伤害加成（0.05 = +5%）");
+        defineMaster(TaaAttributes.MAGAZINE_CAPACITY, 1.0D, -10.0D, 100.0D, "弹匣容量加成（0.05 = +5%）");
+        defineMaster(TaaAttributes.ARMOR_IGNORE, 0.4D, -10.0D, 100.0D, "护甲穿透加成（0.05 = +5%）");
+        defineMaster(TaaAttributes.RELOAD_TIME, 0.7D, -0.9D, 100.0D, "换弹速度加成（0.05 = +5%，下限 -0.9）");
+        defineMaster(TaaAttributes.HEADSHOT_MULTIPLIER, 0.6D, -10.0D, 100.0D, "爆头倍率加成（0.05 = +5%）");
+        defineMaster(TaaAttributes.MOVE_SPEED, 0.5D, -10.0D, 100.0D, "持枪移动速度加成（0.05 = +5%）");
+        defineMaster(TaaAttributes.RECOIL, 0.01D, 0.01D, 10.0D,
                 "后坐力目标倍率（1.0 = 原始后坐力，0.6 = 降低40%，0.01 = 几乎无后坐力）");
-        defineMaster(TaaAttributes.ROUNDS_PER_MINUTE, 0.4D, "射速加成（0.05 = +5%）");
-        defineMaster(TaaAttributes.EFFECTIVE_RANGE, 0.5D, "有效射程加成（0.05 = +5%）");
-        defineMaster(TaaAttributes.BULLET_COUNT, 1.0D,
-                "每次射击子弹数量倍率（1.0 = 单发枪每枪多打1发）");
+        defineMaster(TaaAttributes.ROUNDS_PER_MINUTE, 0.4D, -10.0D, 100.0D, "射速加成（0.05 = +5%）");
+        defineMaster(TaaAttributes.EFFECTIVE_RANGE, 0.5D, -10.0D, 100.0D, "有效射程加成（0.05 = +5%）");
+        defineMaster(TaaAttributes.BULLET_COUNT, 1.0D, 0.0D, 100.0D,
+                "每次射击额外子弹数量（1.0 = 单发枪每枪多打1发）");
+        BUILDER.comment("是否启用击中必定爆头效果");
+        masterAlwaysHeadshotEnabled = BUILDER.define("always_headshot_enabled", true);
+        BUILDER.comment("是否启用强制自动模式效果");
+        masterForcedAutoEnabled = BUILDER.define("forced_auto_enabled", true);
+        BUILDER.comment("固定不消耗子弹概率（0.9 = 90%）");
+        masterNoAmmoChance = BUILDER.defineInRange("no_ammo_chance",
+                DEFAULT_MASTER_NO_AMMO, 0.0D, 1.0D);
         BUILDER.comment("近战惩罚开关：佩戴时降低近战攻击伤害/攻击速度");
         masterMeleePenaltyEnabled = BUILDER.define("melee_penalty_enabled", true);
         BUILDER.comment("近战攻击伤害降低比例（0.99 = 降低99%，0 = 不降低）");
@@ -136,10 +258,12 @@ public final class MedalConfig {
         BUILDER.pop();
     }
 
-    private static void defineMaster(ResourceLocation id, double defaultValue, String comment) {
+    private static void defineMaster(ResourceLocation id, double defaultValue,
+                                     double min, double max, String comment) {
         BUILDER.comment(comment);
+        MASTER_DEFAULTS.put(id.getPath(), defaultValue);
         MASTER_ATTRIBUTES.put(id.getPath(),
-                BUILDER.defineInRange(id.getPath(), defaultValue, -10.0D, 100.0D));
+                BUILDER.defineInRange(id.getPath(), defaultValue, min, max));
     }
 
     private record TypeEntry(ForgeConfigSpec.BooleanValue enabled, Map<String, QuestEntry> quests) {

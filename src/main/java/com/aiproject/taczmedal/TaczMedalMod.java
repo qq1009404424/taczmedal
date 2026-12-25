@@ -23,7 +23,7 @@ public final class TaczMedalMod {
         ModItems.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
         ModRecipes.register(modEventBus);
-        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, MedalConfig.SPEC);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, MedalConfig.SPEC);
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
     }
 }

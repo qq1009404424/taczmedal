@@ -9,13 +9,17 @@ import com.aiproject.taczmedal.item.MedalType;
 import com.tacz.guns.api.GunProperties;
 import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
 import com.tacz.guns.api.entity.IGunOperator;
+import com.tacz.guns.resource.modifier.AttachmentCacheProperty;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderGuiEvent;
@@ -23,21 +27,21 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.items.IItemHandler;
 import top.theillusivec4.curios.api.CuriosApi;
+import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
 
 import java.util.List;
 import java.util.Optional;
 
 /**
  * 佩戴任意勋章（含“我不是枪神！”）且手持对应类型枪械开镜时，在开镜 HUD 中显示：
- * 目标距离:xx米 有效射程:xx米
- * “我不是枪神！”没有类型限制，任意枪械开镜都显示。
+ * 目标距离:xx米 优势射程:xx米
+ * 先做方块遮挡射线检测再测实体，避免透视墙后目标并显著降低每帧实体检索开销。
  */
 @Mod.EventBusSubscriber(modid = TaczMedalMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE,
         value = Dist.CLIENT)
 public final class GunRangeOverlay {
     private static final double MAX_RANGE = 300.0D;
     private static final int TEXT_COLOR = 0xFFFFFFFF;
-    private static final int SHADOW_COLOR = 0xAA000000;
 
     private GunRangeOverlay() {
     }
@@ -46,10 +50,9 @@ public final class GunRangeOverlay {
     public static void onRenderGui(RenderGuiEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (player == null || mc.options.hideGui) {
+        if (player == null || mc.options.hideGui || mc.screen != null) {
             return;
         }
-        // 客户端配置关闭时开镜距离显示不渲染
         if (!ClientConfig.RANGE_HUD_ENABLED.get()) {
             return;
         }
@@ -65,25 +68,24 @@ public final class GunRangeOverlay {
         if (!equipped.master() && equipped.type() != gunType) {
             return;
         }
-        // 开镜动画接近完成时才显示
         float progress = IClientPlayerGunOperator.fromLocalPlayer(player)
                 .getClientAimingProgress(event.getPartialTick());
         if (progress <= 0.9F) {
+            return;
+        }
+        AttachmentCacheProperty cacheProperty = IGunOperator.fromLivingEntity(player).getCacheProperty();
+        if (cacheProperty == null) {
+            return;
+        }
+        Float advantageRange = cacheProperty.getCache(GunProperties.EFFECTIVE_RANGE);
+        if (advantageRange == null) {
             return;
         }
         TargetHit target = findTarget(player, event.getPartialTick());
         if (target == null) {
             return;
         }
-        // 优势射程：直接读 TACZ 缓存属性，TAA 已把属性加成（含勋章 effective_range）算进这个值，不再重复计算
-        Float advantageRange = IGunOperator.fromLivingEntity(player).getCacheProperty()
-                .getCache(GunProperties.EFFECTIVE_RANGE);
-        if (advantageRange == null) {
-            return;
-        }
         int advantage = (int) Math.round(advantageRange);
-
-        // 与 TACZ 一致：完整三维直线距离（startPos.distanceTo(hitPos)），单位即 Minecraft 方块/米
         int meters = (int) Math.round(player.getEyePosition(event.getPartialTick())
                 .distanceTo(target.hit()));
         String text = Component.translatable("hud.taczmedal.range", meters, advantage).getString();
@@ -91,14 +93,12 @@ public final class GunRangeOverlay {
         int textWidth = mc.font.width(text);
         int textX = (event.getWindow().getGuiScaledWidth() - textWidth) / 2;
         int textY = event.getWindow().getGuiScaledHeight() / 2 + 60;
-        graphics.drawString(mc.font, text, textX + 1, textY + 1, SHADOW_COLOR);
-        graphics.drawString(mc.font, text, textX, textY, TEXT_COLOR);
+        graphics.drawString(mc.font, text, textX, textY, TEXT_COLOR, true);
     }
 
     /** 返回玩家当前佩戴的勋章；“我不是枪神！”标记 master=true，普通勋章带类型。 */
     private static EquippedMedal findEquippedMedal(LocalPlayer player) {
-        Optional<top.theillusivec4.curios.api.type.capability.ICuriosItemHandler> handler =
-                CuriosApi.getCuriosInventory(player).resolve();
+        Optional<ICuriosItemHandler> handler = CuriosApi.getCuriosInventory(player).resolve();
         if (handler.isEmpty()) {
             return null;
         }
@@ -115,17 +115,25 @@ public final class GunRangeOverlay {
         return null;
     }
 
-    /** 沿准星方向射线检测最近的可命中实体，返回命中点。 */
+    /**
+     * 先进行方块遮挡检测将视线截断到首个障碍物，再检测该线段内最近的可命中实体。
+     */
     private static TargetHit findTarget(LocalPlayer player, float partialTick) {
         Vec3 eye = player.getEyePosition(partialTick);
-        Vec3 look = player.getLookAngle();
-        Vec3 end = eye.add(look.scale(MAX_RANGE));
-        AABB search = player.getBoundingBox().expandTowards(look.scale(MAX_RANGE)).inflate(1.0D);
+        Vec3 look = player.getViewVector(partialTick);
+        Vec3 maxEnd = eye.add(look.scale(MAX_RANGE));
+
+        BlockHitResult blockHit = player.level().clip(new ClipContext(
+                eye, maxEnd, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+        Vec3 end = blockHit.getType() == HitResult.Type.MISS ? maxEnd : blockHit.getLocation();
+        double maxDistSq = eye.distanceToSqr(end);
+
+        AABB search = new AABB(eye, end).inflate(1.0D);
         List<Entity> entities = player.level().getEntities(player, search,
-                e -> e.isAlive() && e.isPickable() && e != player);
+                e -> e.isAlive() && e.isPickable() && !e.isSpectator() && e != player);
 
         TargetHit best = null;
-        double bestDistSq = Double.MAX_VALUE;
+        double bestDistSq = maxDistSq;
         for (Entity entity : entities) {
             Optional<Vec3> hit = entity.getBoundingBox().inflate(0.2D).clip(eye, end);
             if (hit.isPresent()) {

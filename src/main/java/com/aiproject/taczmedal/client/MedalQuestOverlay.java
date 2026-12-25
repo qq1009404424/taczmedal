@@ -2,13 +2,13 @@ package com.aiproject.taczmedal.client;
 
 import com.aiproject.taczmedal.TaczMedalMod;
 import com.aiproject.taczmedal.config.ClientConfig;
+import com.aiproject.taczmedal.config.MedalConfig;
 import com.aiproject.taczmedal.hidden.HiddenRewards;
 import com.aiproject.taczmedal.item.MedalItem;
 import com.aiproject.taczmedal.item.MedalType;
 import com.aiproject.taczmedal.quest.MedalQuests;
 import com.aiproject.taczmedal.quest.QuestDef;
 import com.aiproject.taczmedal.quest.QuestProgress;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -17,6 +17,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderGuiEvent;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.items.IItemHandler;
@@ -27,19 +28,19 @@ import java.util.List;
 
 /**
  * 客户端左上角任务提示：
- * - 默认显示，可按 \ 键开关；
- * - 佩戴勋章且主手持枪时显示“勋章名：已完成/进行中/枪械类型不匹配”；
- * - 只显示未完成任务“★名称：条件 (已达成绿色/总数白色)”，已完成的不显示；
- * - 半透明底框，文字超出最大宽度时自动换行，不会越出屏幕。
+ * - 默认显示，在 ClientTickEvent 中响应 \ 键开关；
+ * - 佩戴勋章且主手持枪时显示“勋章名 + 状态”；
+ * - 只显示未完成任务“★名称 + 条件 (已达成绿色/总数白色)”，已完成的不显示；
+ * - 半透明底框，超宽换行时完整保留各分段颜色，且使用可本地化分隔符。
  */
 @Mod.EventBusSubscriber(modid = TaczMedalMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE,
         value = Dist.CLIENT)
 public final class MedalQuestOverlay {
     private static final int MARGIN = 2;
     private static final int PADDING = 4;
-    private static final int LINE_HEIGHT = 9;
+    private static final int LINE_HEIGHT = 10;
     private static final int MAX_LINE_WIDTH = 220;
-    private static final int COLOR_GOLD = 0xFFFFAA00;
+    private static final int COLOR_BG = 0x66000000;
     private static final int COLOR_WHITE = 0xFFFFFFFF;
     private static final int COLOR_YELLOW = 0xFFFFFF55;
     private static final int COLOR_GREEN = 0xFF55FF55;
@@ -50,6 +51,18 @@ public final class MedalQuestOverlay {
     }
 
     @SubscribeEvent
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
+        while (MedalHudKeybinds.TOGGLE_HUD.consumeClick()) {
+            if (ClientConfig.MEDAL_HUD_ENABLED.get()) {
+                hudEnabled = !hudEnabled;
+            }
+        }
+    }
+
+    @SubscribeEvent
     public static void onRenderGui(RenderGuiEvent.Post event) {
         render(event);
     }
@@ -57,21 +70,17 @@ public final class MedalQuestOverlay {
     private static void render(RenderGuiEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (player == null || mc.options.hideGui) {
+        if (player == null || mc.options.hideGui || mc.screen != null) {
             return;
         }
-        // 客户端配置关闭时整个 HUD 不再显示，快捷键也无效
-        if (!ClientConfig.MEDAL_HUD_ENABLED.get()) {
-            return;
-        }
-        if (MedalHudKeybinds.TOGGLE_HUD.consumeClick()) {
-            hudEnabled = !hudEnabled;
-        }
-        if (!hudEnabled) {
+        if (!ClientConfig.MEDAL_HUD_ENABLED.get() || !hudEnabled) {
             return;
         }
         ItemStack medal = findEquippedMedal(player);
         if (!(medal.getItem() instanceof MedalItem medalItem)) {
+            return;
+        }
+        if (!MedalConfig.isMedalEnabled(medalItem.getMedalType())) {
             return;
         }
         MedalType heldGunType = HiddenRewards.gunTypeOf(player.getMainHandItem());
@@ -79,56 +88,50 @@ public final class MedalQuestOverlay {
             return;
         }
         List<QuestDef> quests = MedalQuests.defsFor(medalItem.getMedalType());
-        boolean hasIncomplete = false;
-        for (QuestDef quest : quests) {
-            if (quest.enabled() && !QuestProgress.isCompleted(medal, quest.id())) {
-                hasIncomplete = true;
-                break;
-            }
-        }
+        boolean allCompleted = HiddenRewards.isMedalCompleted(medal, medalItem.getMedalType());
         boolean matched = heldGunType == medalItem.getMedalType();
         String medalName = medal.getHoverName().getString();
+        String colon = Component.translatable("hud.taczmedal.colon").getString();
 
         Font font = mc.font;
-        int maxWidth = Math.min(MAX_LINE_WIDTH,
-                event.getWindow().getGuiScaledWidth() - MARGIN * 2 - PADDING * 2);
+        int maxWidth = Math.max(60, Math.min(MAX_LINE_WIDTH,
+                event.getWindow().getGuiScaledWidth() - MARGIN * 2 - PADDING * 2));
         List<Line> lines = new ArrayList<>();
         if (!matched) {
-            // 枪械类型不匹配：只显示勋章名 + 状态
-            lines.addAll(wrap(new Line(List.of(new Segment(
-                    medalName, COLOR_WHITE),
-                    new Segment("：" + Component.translatable(
-                            "message.taczmedal.gun_type_mismatch").getString(), COLOR_RED))), font, maxWidth));
-        } else if (!hasIncomplete) {
-            // 任务全部完成：勋章名 + 绿色“已完成”
-            lines.addAll(wrap(new Line(List.of(new Segment(
-                    medalName, COLOR_WHITE),
-                    new Segment("：" + Component.translatable(
-                            "message.taczmedal.medal_done").getString(), COLOR_GREEN))), font, maxWidth));
+            lines.addAll(wrapSegments(List.of(
+                    new Segment(medalName, COLOR_WHITE),
+                    new Segment(colon + Component.translatable(
+                            "message.taczmedal.gun_type_mismatch").getString(), COLOR_RED)),
+                    font, maxWidth));
+        } else if (allCompleted) {
+            lines.addAll(wrapSegments(List.of(
+                    new Segment(medalName, COLOR_WHITE),
+                    new Segment(colon + Component.translatable(
+                            "message.taczmedal.medal_done").getString(), COLOR_GREEN)),
+                    font, maxWidth));
         } else {
-            // 进行中：勋章名 + 黄色状态，下面只列未完成任务
-            lines.addAll(wrap(new Line(List.of(new Segment(
-                    medalName, COLOR_WHITE),
-                    new Segment("：" + Component.translatable(
-                            "message.taczmedal.medal_in_progress").getString(), COLOR_YELLOW))), font, maxWidth));
-            // 勋章名与任务之间加一个空行
+            lines.addAll(wrapSegments(List.of(
+                    new Segment(medalName, COLOR_WHITE),
+                    new Segment(colon + Component.translatable(
+                            "message.taczmedal.medal_in_progress").getString(), COLOR_YELLOW)),
+                    font, maxWidth));
             lines.add(new Line(List.of(new Segment("", COLOR_WHITE))));
             Component gunName = Component.translatable(
                     "medaltype.taczmedal." + medalItem.getMedalType().getTypeId());
             for (QuestDef quest : quests) {
-                // 已完成的任务不再显示，名称也不显示
-                if (!quest.enabled() || QuestProgress.isCompleted(medal, quest.id())) {
+                if (!quest.enabled() || QuestProgress.isCompleted(medal, quest.id(), quest.target())) {
                     continue;
                 }
                 String starName = "★" + Component.translatable(quest.nameKey()).getString();
                 String condition = Component.translatable(
                         MedalItem.descriptionKey(quest.kind()), gunName).getString();
                 int progress = QuestProgress.get(medal, quest.id());
-                lines.addAll(wrap(new Line(List.of(
-                        new Segment(starName + "：" + condition, COLOR_YELLOW),
+                lines.addAll(wrapSegments(List.of(
+                        new Segment(starName + colon + condition, COLOR_YELLOW),
                         new Segment(" (", COLOR_WHITE),
                         new Segment(String.valueOf(progress), COLOR_GREEN),
-                        new Segment("/" + quest.target() + ")", COLOR_WHITE))), font, maxWidth));
+                        new Segment("/" + quest.target() + ")", COLOR_WHITE)),
+                        font, maxWidth));
             }
         }
         if (lines.isEmpty()) {
@@ -140,15 +143,20 @@ public final class MedalQuestOverlay {
             textWidth = Math.max(textWidth, line.width(font));
         }
         int boxWidth = textWidth + PADDING * 2;
-        int boxHeight = lines.size() * LINE_HEIGHT + PADDING * 2;
+        int boxHeight = lines.size() * LINE_HEIGHT + PADDING * 2 - 1;
         int x = MARGIN;
         int y = MARGIN;
+        GuiGraphics graphics = event.getGuiGraphics();
+        graphics.fill(x, y, x + boxWidth, y + boxHeight, COLOR_BG);
+
         int textY = y + PADDING;
         for (Line line : lines) {
             int textX = x + PADDING;
             for (Segment segment : line.segments()) {
-                event.getGuiGraphics().drawString(font, segment.text(), textX, textY, segment.color());
-                textX += font.width(segment.text());
+                if (!segment.text().isEmpty()) {
+                    graphics.drawString(font, segment.text(), textX, textY, segment.color(), true);
+                    textX += font.width(segment.text());
+                }
             }
             textY += LINE_HEIGHT;
         }
@@ -169,36 +177,37 @@ public final class MedalQuestOverlay {
                 .orElse(ItemStack.EMPTY);
     }
 
-    /** 单行超宽时按字符换行，保证文字不会越界；换行后统一使用首段颜色。 */
-    private static List<Line> wrap(Line line, Font font, int maxWidth) {
-        if (line.width(font) <= maxWidth || line.segments().size() == 1) {
-            if (line.width(font) <= maxWidth) {
-                return List.of(line);
-            }
-            int fallbackColor = line.segments().get(0).color();
-            return wrapPlain(line.segments().get(0).text(), font, maxWidth, fallbackColor);
-        }
-        StringBuilder plain = new StringBuilder();
-        for (Segment segment : line.segments()) {
-            plain.append(segment.text());
-        }
-        return wrapPlain(plain.toString(), font, maxWidth, line.segments().get(0).color());
-    }
-
-    private static List<Line> wrapPlain(String text, Font font, int maxWidth, int color) {
+    /** 保留每个分段各自颜色的自动换行算法。 */
+    private static List<Line> wrapSegments(List<Segment> segments, Font font, int maxWidth) {
         List<Line> result = new ArrayList<>();
-        StringBuilder current = new StringBuilder();
-        for (int i = 0; i < text.length(); i++) {
-            char c = text.charAt(i);
-            if (current.length() > 0
-                    && font.width(current.toString() + c) > maxWidth) {
-                result.add(new Line(List.of(new Segment(current.toString(), color))));
-                current.setLength(0);
+        List<Segment> currentLine = new ArrayList<>();
+        int currentWidth = 0;
+
+        for (Segment segment : segments) {
+            String text = segment.text();
+            int color = segment.color();
+            StringBuilder chunk = new StringBuilder();
+            for (int i = 0; i < text.length(); i++) {
+                char c = text.charAt(i);
+                int charWidth = font.width(String.valueOf(c));
+                if (currentWidth + charWidth > maxWidth && (currentWidth > 0 || chunk.length() > 0)) {
+                    if (chunk.length() > 0) {
+                        currentLine.add(new Segment(chunk.toString(), color));
+                        chunk.setLength(0);
+                    }
+                    result.add(new Line(List.copyOf(currentLine)));
+                    currentLine.clear();
+                    currentWidth = 0;
+                }
+                chunk.append(c);
+                currentWidth += charWidth;
             }
-            current.append(c);
+            if (chunk.length() > 0) {
+                currentLine.add(new Segment(chunk.toString(), color));
+            }
         }
-        if (current.length() > 0) {
-            result.add(new Line(List.of(new Segment(current.toString(), color))));
+        if (!currentLine.isEmpty()) {
+            result.add(new Line(List.copyOf(currentLine)));
         }
         return result;
     }

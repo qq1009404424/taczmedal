@@ -7,6 +7,7 @@
   "mixins": [
     "ModernKineticGunItemMixin",
     "LivingEntityShootMixin",
+    "LivingEntityReloadMixin",
     "ModernKineticGunScriptAPIMixin",
     "EntityKineticBulletMixin"
   ],
