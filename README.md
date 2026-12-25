@@ -28,7 +28,7 @@ A Minecraft 1.20.1 Forge mod: wear WW2 hero medals, complete quests with the mat
 ## Installation
 
 1. Install Forge 1.20.1 and launch once to create the `mods` folder.
-2. Put `taczmedal-0.1.0.jar` and the dependencies above into `.minecraft/versions/<version>/mods`.
+2. Put `taczmedal-0.1.1.jar` and the dependencies above into `.minecraft/versions/<version>/mods`.
 3. Launch the game. All medals are available in the “TACZ Medals” creative tab.
 
 ## Obtaining Medals
@@ -194,7 +194,7 @@ Changes reload live and refresh all online players and loaded maids automaticall
 ./gradlew build --no-daemon --console=plain
 ```
 
-Artifact: `build/libs/taczmedal-0.1.0.jar`. Copy it into `.minecraft/versions/<version>/mods/` (make sure the game is closed first).
+Artifact: `build/libs/taczmedal-0.1.1.jar`. Copy it into `.minecraft/versions/<version>/mods/` (make sure the game is closed first).
 
 ## Notes
 

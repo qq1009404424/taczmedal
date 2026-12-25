@@ -28,7 +28,7 @@
 ## 安装
 
 1. 安装 Forge 1.20.1 并启动一次生成 mods 目录。
-2. 将 `taczmedal-0.1.0.jar` 以及上述依赖模组放入 `.minecraft/versions/<版本>/mods`。
+2. 将 `taczmedal-0.1.1.jar` 以及上述依赖模组放入 `.minecraft/versions/<版本>/mods`。
 3. 启动游戏，创造模式物品栏的“TACZ 勋章”页签即可看到全部勋章。
 
 ## 勋章获取
@@ -203,7 +203,7 @@
 ./gradlew build --no-daemon --console=plain
 ```
 
-产物：`build/libs/taczmedal-0.1.0.jar`，将其放入 `.minecraft/versions/<版本>/mods/` 目录（部署前请确认游戏已关闭）。
+产物：`build/libs/taczmedal-0.1.1.jar`，将其放入 `.minecraft/versions/<版本>/mods/` 目录（部署前请确认游戏已关闭）。
 
 ## 注意事项
 
